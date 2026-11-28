@@ -648,21 +648,26 @@ const CONFIG = {
   // Video incrustado junto a la página (mismo directorio). Si no existe, se muestra el mensaje escrito.
   videoFile: "simulab_docente.mp4",
   maxMin: 120,
+  // Práctica que se abre directamente. Para ver todas: agregar ?modo=todas al enlace (o ?modo=S12, ?modo=S13).
+  modo: "S14",
 };
 const MODES = {
   S12: { t: "Semana 12 · Signos vitales", ic: "🩺", d: "Temperatura, pulso radial y carotídeo, frecuencia respiratoria, SpO₂ y el reto con flechas de presión arterial y pulso.", est: "≈ 90 min" },
   S13: { t: "Semana 13 · Administración de medicamentos", ic: "💉", d: "Inyección intramuscular, inhalador sin cámara y con aerocámara, y reto de vías de administración.", est: "≈ 75 min" },
+  S14: { t: "Semana 14 · Primeros auxilios", ic: "🩹", d: "Repaso teórico (botiquín, heridas y fracturas), manejo de heridas, control de hemorragias y manejo de fracturas, con informe final.", est: "≈ 75 min" },
   MIX: { t: "Itinerario integrado al azar", ic: "🎲", d: "Te tocan 2 estaciones de signos vitales y 2 de medicamentos al azar, más el reto con flechas.", est: "≈ 90 min" },
 };
 const REFLECT = {
   S12: ["¿De qué manera es útil que el fisioterapeuta valore los signos vitales de su paciente?", "¿Es importante valorar los signos vitales antes y después de una actividad física? ¿Por qué?"],
   S13: ["¿Por qué un fisioterapeuta debe conocer los medicamentos que toman o consumen sus pacientes?", "Si tenemos un paciente asmático, ¿podrá realizar actividad física? ¿Qué precauciones tomarías?"],
+  S14: ["Si estuviéramos frente a una emergencia en la que un paciente sangra abundantemente, pero verificamos que también tiene una fractura, ¿qué consideras que debemos atender primero? ¿Por qué?", "¿Para qué y en qué casos consideras que será útil aprender primeros auxilios? Explica tu respuesta."],
   MIX: ["¿Por qué es importante que el fisioterapeuta valore los signos vitales antes y después de la actividad física?", "¿Por qué un fisioterapeuta debe conocer los medicamentos que toman sus pacientes?"],
 };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LSKEY = "simulab_fisio_v1";
+const FIXED = (() => { let q = ""; try { q = (new URLSearchParams(location.search).get("modo") || "").toUpperCase(); } catch (e) { } if (q === "TODAS") return null; if (q && MODES[q]) return q; return MODES[CONFIG.modo] ? CONFIG.modo : null; })();
 let S = null, STC = {}, CLEAN = [], KEY = null;
 
 function hashStr(s) { let h = 2166136261 >>> 0; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
@@ -694,6 +699,7 @@ function station(id) {
 function buildItinerary(mode, rng) {
   if (mode === "S12") return ["temp", "pulse", "resp", "spo2", "game"];
   if (mode === "S13") return ["im", "inh", "inhc", "vias"];
+  if (mode === "S14") return ["teoria", "herida", "hemorragia", "fractura"];
   const a = shuffle(rng, POOL.S12).slice(0, 2), b = shuffle(rng, ["im", "inh", "inhc", "vias"]).slice(0, 2);
   return [...a, ...b, "game"];
 }
@@ -731,8 +737,8 @@ function renderHome() {
       <div class="field"><label for="nm">Nombres y apellidos completos</label><input id="nm" autocomplete="name" placeholder="Como figuran en el aula virtual"></div>
       <div class="twocol"><div class="field"><label for="cd">Código de estudiante</label><input id="cd" placeholder="Ej. a2026xxxx"></div><div class="field"><label for="sc">Sección / grupo</label><input id="sc" placeholder="Ej. 01"></div></div>
       <label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 12px"><input type="checkbox" id="hon" style="width:auto;margin-top:3px"> Declaro que realizaré esta simulación de forma individual y honesta.</label>
-      <h3>Elige la práctica de hoy</h3>
-      <div class="grid3" id="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode" data-m="${k}"><span class="ic">${m.ic}</span><b>${m.t}</b><span class="small muted">${m.d}</span><br><span class="pill" style="margin-top:6px">${m.est}</span></button>`).join("")}</div>
+      <h3>${FIXED ? "Práctica de hoy" : "Elige la práctica de hoy"}</h3>
+      <div class="grid3" id="modes">${Object.entries(MODES).filter(([k]) => !FIXED || k === FIXED).map(([k, m]) => `<button class="mode" data-m="${k}"><span class="ic">${m.ic}</span><b>${m.t}</b><span class="small muted">${m.d}</span><br><span class="pill" style="margin-top:6px">${m.est}</span></button>`).join("")}</div>
       <div class="row" style="margin-top:16px"><button class="btn big" id="go" disabled>Comenzar mi itinerario →</button></div>
       <p class="hint">Tu itinerario y tus casos se generan a partir de tu nombre y código: cada estudiante recibe pacientes y valores distintos.</p>
     </div>
@@ -743,15 +749,16 @@ function renderHome() {
           <li><b>Lee el caso</b> de cada estación: paciente, indicación e instrumento.</li>
           <li><b>Avanza paso a paso</b>: eliges, tocas la zona anatómica, cuentas, cargas o registras.</li>
           <li>Si te equivocas, recibes <b>retroalimentación</b> y vuelves a intentarlo; queda en tu bitácora.</li>
-          <li>Completa el <b>reto con flechas</b> del teclado (presión arterial y pulso), si tu itinerario lo incluye.</li>
-          <li>Responde la <b>reflexión final</b> y <b>descarga tu constancia PDF</b> para subirla al aula virtual.</li>
+          ${FIXED === "S14" ? `<li>En la hemorragia, <b>mantén presionado</b> el botón (o la barra espaciadora) para aplicar presión directa sin soltar.</li>` : `<li>Completa el <b>reto con flechas</b> del teclado (presión arterial y pulso), si tu itinerario lo incluye.</li>`}
+          <li>Responde la <b>reflexión final</b> y <b>descarga tu ${FIXED === "S14" ? "informe" : "constancia"} PDF</b> para subirlo al aula virtual.</li>
         </ol>
-        <p class="hint">Duración máxima: ${CONFIG.maxMin} minutos. Usa audífonos o activa el sonido para los latidos y ruidos de Korotkoff.</p>
+        <p class="hint">Duración máxima: ${CONFIG.maxMin} minutos. ${FIXED === "S14" ? "Al final descargarás tu informe en PDF." : "Usa audífonos o activa el sonido para los latidos y ruidos de Korotkoff."}</p>
       </div>
     </div>
   </div>`;
   const tv = $("#tvid"); if (tv) tv.addEventListener("error", () => { const c = $("#vcard"); if (c) c.innerHTML = `<h3>🎬 Mensaje del docente</h3><p class="small" style="margin:0">Bienvenido(a) al laboratorio de simulación. Practicarás paso a paso, con casos, instrumentos simulados y decisiones clínicas. Cada error te dará retroalimentación. Al terminar, descarga tu constancia en PDF y súbela al aula virtual.<br><b>— ${esc(CONFIG.docente)}</b></p>`; });
-  let mode = null;
+  let mode = FIXED;
+  if (FIXED) { const b0 = $(`#modes .mode[data-m="${FIXED}"]`); if (b0) b0.classList.add("sel"); }
   const check = () => ($("#go").disabled = !(mode && $("#nm").value.trim().length > 5 && $("#cd").value.trim().length > 2 && $("#hon").checked));
   $$("#modes .mode").forEach((b) => (b.onclick = () => { $$("#modes .mode").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); mode = b.dataset.m; check(); }));
   ["#nm", "#cd", "#hon"].forEach((s) => $(s).addEventListener("input", check));
@@ -821,7 +828,7 @@ function renderStation() {
   $("#app").innerHTML = `
   <div class="layout">
     <aside class="card case">
-      <div class="row" style="justify-content:space-between"><span class="pill">${st.week === "S12" ? "Semana 12" : "Semana 13"}</span><button class="btn ghost" id="back" style="padding:6px 10px;font-size:13px">← Itinerario</button></div>
+      <div class="row" style="justify-content:space-between"><span class="pill">${({ S12: "Semana 12", S13: "Semana 13", S14: "Semana 14" })[st.week] || ""}</span><button class="btn ghost" id="back" style="padding:6px 10px;font-size:13px">← Itinerario</button></div>
       <h3 style="margin-top:10px">${st.icon} ${esc(st.title)}</h3>
       <div class="patient"><div class="avatar">${p.av}</div><div><b>${esc(p.n)}</b>${p.e ? `<br><span class="small muted">${p.e} años</span>` : ""}<br><span class="small">${esc(p.ctx)}</span></div></div>
       ${st.extra ? `<div class="small">${st.extra}</div>` : ""}
@@ -958,8 +965,8 @@ const TYPES = {
     $("#pk").onclick = () => {
       const miss = s.items.filter((it, i) => it[2] && !sel.has(i)).map((x) => x[1]), extra = s.items.filter((it, i) => !it[2] && sel.has(i)).map((x) => x[1]);
       $$(".mat", area).forEach((b) => { const i = +b.dataset.i; if (sel.has(i)) b.classList.add(s.items[i][2] ? "right" : "wrong"); });
-      if (!miss.length && !extra.length) { $$(".mat", area).forEach((b) => (b.disabled = true)); api.ok("Material completo y adecuado para la vía intramuscular.", s.items.filter((x) => x[2]).map((x) => x[1]).join(", ")); }
-      else api.bad(`${miss.length ? `Te falta: <b>${miss.length}</b> elemento(s) necesario(s). ` : ""}${extra.length ? `Sobra: <b>${extra.join(", ")}</b> (no corresponde a la vía IM).` : ""}`);
+      if (!miss.length && !extra.length) { $$(".mat", area).forEach((b) => (b.disabled = true)); api.ok(s.okMsg || "Material completo y adecuado para la vía intramuscular.", s.items.filter((x) => x[2]).map((x) => x[1]).join(", ")); }
+      else api.bad(`${miss.length ? `Te falta: <b>${miss.length}</b> elemento(s) necesario(s). ` : ""}${extra.length ? `Sobra: <b>${extra.join(", ")}</b> (${s.extraMsg || "no corresponde a la vía IM"}).` : ""}`);
     };
   },
   order(s, area, api) {
@@ -1260,16 +1267,16 @@ function renderCert() {
     <p><span class="pill ok">${sm.nFirst} de ${sm.nSteps} pasos al primer intento (${sm.pct} %)</span> <span class="pill">Tiempo total: ${sm.dur}</span></p></div>
     <table class="sum"><thead><tr><th>Estación</th><th>Primer intento</th><th>Errores corregidos</th><th>Tiempo</th></tr></thead><tbody>
     ${sm.rows.map((r) => `<tr><td>${itemIcon(r.id)} ${esc(r.title)}${r.txt ? `<br><span class="small muted">${esc(r.txt)}</span>` : ""}</td><td>${r.first}</td><td>${r.err}</td><td>${r.dur}</td></tr>`).join("")}</tbody></table>
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="pdf">⬇ Descargar constancia PDF</button><button class="btn ghost" id="cb">← Itinerario</button></div>
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="pdf">⬇ Descargar ${S.mode === "S14" ? "informe" : "constancia"} PDF</button><button class="btn ghost" id="cb">← Itinerario</button></div>
     <p class="hint" style="text-align:center">Código de verificación: <b>${sm.code}</b>. Sube el PDF a la tarea del aula virtual.</p>
     <div class="feedback" id="fb"></div>
     <details style="margin-top:12px"><summary class="small">Ver mi bitácora (${S.log.length} registros)</summary><div class="log">${S.log.map((l) => `${fmtT(l.t)} · ${esc(l.m)}`).join("<br>")}</div></details></div>`;
   $("#cb").onclick = renderItin;
   $("#pdf").onclick = async () => {
     const b = $("#pdf"); b.disabled = true; b.textContent = "Generando…";
-    try { const bytes = await buildPDF(sm); const fn = `Constancia_SimuLab_${S.mode}_${norm(S.student.name).replace(/[^a-z0-9]+/g, "_")}.pdf`; const r = await saveFile(fn, bytes); if (r === "declined") showFb("info", "Descarga cancelada", "Puedes volver a intentarlo."); else { showFb("ok", "Constancia generada", `Archivo: <b>${esc(fn)}</b>. Súbelo al aula virtual.`); log("Descarga la constancia PDF"); } }
+    try { const bytes = await buildPDF(sm); const fn = `${S.mode === "S14" ? "Informe" : "Constancia"}_SimuLab_${S.mode}_${norm(S.student.name).replace(/[^a-z0-9]+/g, "_")}.pdf`; const r = await saveFile(fn, bytes); if (r === "declined") showFb("info", "Descarga cancelada", "Puedes volver a intentarlo."); else { showFb("ok", "Constancia generada", `Archivo: <b>${esc(fn)}</b>. Súbelo al aula virtual.`); log("Descarga la constancia PDF"); } }
     catch (e) { showFb("bad", "No se pudo generar el PDF", esc(e && e.message || e)); }
-    b.disabled = false; b.textContent = "⬇ Descargar constancia PDF";
+    b.disabled = false; b.textContent = `⬇ Descargar ${S.mode === "S14" ? "informe" : "constancia"} PDF`;
   };
 }
 async function saveFile(name, bytes) {
@@ -1317,7 +1324,7 @@ async function buildPDF(sm) {
     y -= h; pg.drawLine({ start: { x: M, y: y + 1 }, end: { x: W - M, y: y + 1 }, thickness: o.bold ? 1.2 : 0.4, color: o.bold ? TEAL : rgb(0.8, 0.84, 0.88) });
   };
   newPage();
-  text("CONSTANCIA DE PRÁCTICA SIMULADA", { size: 18, bold: true, color: NAVY }); gap(2);
+  text(S.mode === "S14" ? "INFORME DE PRÁCTICA SIMULADA" : "CONSTANCIA DE PRÁCTICA SIMULADA", { size: 18, bold: true, color: NAVY }); gap(2);
   text(MODES[S.mode].t, { size: 12, bold: true, color: TEAL }); gap(6);
   text(`Se deja constancia de que ${S.student.name}, código ${S.student.code}${S.student.sec ? `, sección ${S.student.sec}` : ""}, ${sm.allDone ? "completó" : "realizó parcialmente"} el itinerario de simulación práctica del curso ${CONFIG.curso}, siguiendo los pasos y checklists de las guías de práctica, con retroalimentación inmediata en cada decisión.`, { size: 10.5 }); gap(6);
   const fd = new Date(S.startedAt), ff = new Date(S.finishedAt || Date.now());
@@ -1345,6 +1352,260 @@ async function buildPDF(sm) {
   text(`Código de verificación: ${sm.code}. Este documento fue generado automáticamente por SimuLab Fisioterapia al finalizar el itinerario; el código se calcula a partir de los datos del estudiante y de sus resultados.`, { size: 8.5, color: GRAY });
   return await pdf.save();
 }
+
+// ═════════════════════════ S14 · Primeros auxilios (heridas, hemorragias y fracturas)
+// ───── ilustraciones
+const ARM = (x0 = 10) => `<path d="M${x0} 75 L230 66 Q262 64 278 76 L282 160 Q262 172 230 170 L${x0} 162 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+  <path d="M276 72 Q330 56 380 78 L384 156 Q330 178 282 160 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+  <path d="M294 70 Q302 36 332 28 Q350 28 344 44 Q327 56 318 74 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>`;
+const DIRT = [[110, 95], [128, 140], [205, 92], [190, 146], [95, 120], [230, 118], [150, 82], [172, 152], [118, 108], [214, 132]];
+Object.assign(SV, {
+  wound(state = "sucia", zones = false, cleaned = 0) {
+    const cx = 165, cy = 116;
+    return `<svg viewBox="0 0 400 220" width="460" role="img" aria-label="Antebrazo con herida">${ARM()}
+      ${state === "vendada" ? `<g>${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${70 + k * 30} 64 L${100 + k * 30} 172" stroke="#f4f1ea" stroke-width="30"/><path d="M${70 + k * 30} 64 L${100 + k * 30} 172" stroke="#d9d3c4" stroke-width="1.5" fill="none"/>`).join("")}</g>` : ""}
+      ${state === "vendada" ? "" : `
+        ${state === "sucia" ? DIRT.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${2 + (i % 3)}" fill="#7a5a3a" opacity=".8"/>`).join("") : ""}
+        <ellipse cx="${cx}" cy="${cy}" rx="36" ry="9" fill="#c0392b"/><path d="M${cx - 30} ${cy} Q${cx} ${cy - 4} ${cx + 30} ${cy}" stroke="#7b1f16" stroke-width="2" fill="none"/>
+        ${state === "crema" ? `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="15" fill="rgba(255,255,255,.55)" stroke="#e8e8e8"/>` : ""}
+        ${state === "aposito" ? `<rect x="${cx - 52}" y="${cy - 24}" width="104" height="48" rx="8" fill="#fbfbfb" stroke="#cfd6dc" stroke-width="2"/><path d="M${cx - 44} ${cy - 14} H${cx + 44} M${cx - 44} ${cy} H${cx + 44} M${cx - 44} ${cy + 14} H${cx + 44}" stroke="#e5e9ec"/><rect x="${cx - 66}" y="${cy - 10}" width="16" height="20" fill="#f2e6c9"/><rect x="${cx + 50}" y="${cy - 10}" width="16" height="20" fill="#f2e6c9"/>` : ""}
+        ${zones ? `
+          <ellipse class="hz" data-z="c2" cx="${cx}" cy="${cy}" rx="104" ry="50" fill="${cleaned >= 3 ? "rgba(30,158,90,.18)" : "rgba(7,169,173,.10)"}" stroke="#07a9ad" stroke-dasharray="5 4"/>
+          <ellipse class="hz" data-z="c1" cx="${cx}" cy="${cy}" rx="74" ry="34" fill="${cleaned >= 2 ? "rgba(30,158,90,.22)" : "rgba(7,169,173,.14)"}" stroke="#07a9ad" stroke-dasharray="5 4"/>
+          <ellipse class="hz" data-z="c0" cx="${cx}" cy="${cy}" rx="44" ry="17" fill="${cleaned >= 1 ? "rgba(30,158,90,.28)" : "rgba(7,169,173,.18)"}" stroke="#07a9ad" stroke-dasharray="5 4"/>
+          <text x="${cx}" y="${cy + 64}" font-size="12" text-anchor="middle" fill="#5d6b78">centro (herida) · zona media · periferia</text>` : ""}`}
+      <text x="40" y="205" font-size="12" fill="#5d6b78">antebrazo</text><text x="300" y="205" font-size="12" fill="#5d6b78">mano</text></svg>`;
+  },
+  bleed(type = "venosa", level = 3, pressing = false) {
+    const cx = 165, cy = 116, col = type === "arterial" ? "#e3191c" : type === "venosa" ? "#7d0f12" : "#c0392b";
+    let flow = "";
+    if (level > 0) {
+      if (type === "arterial") flow = [0, 1, 2].slice(0, level).map((k) => `<circle cx="${cx}" cy="${cy}" r="${5 - k}" fill="${col}"><animate attributeName="cx" values="${cx};${cx + 30 + k * 18}" dur="0.9s" begin="${k * 0.12}s" repeatCount="indefinite"/><animate attributeName="cy" values="${cy};${cy - 40 + k * 6};${cy + 10}" dur="0.9s" begin="${k * 0.12}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="0.9s" begin="${k * 0.12}s" repeatCount="indefinite"/></circle>`).join("");
+      else if (type === "venosa") flow = `<path d="M${cx - 10} ${cy + 6} Q${cx - 6} ${cy + 30} ${cx - 2} ${cy + 52 + level * 6}" stroke="${col}" stroke-width="${3 + level * 2}" fill="none" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 200;80 200" dur="1.4s" repeatCount="indefinite"/></path>`;
+      else flow = Array.from({ length: level * 6 }, (_, k) => `<circle cx="${cx - 30 + (k * 13) % 62}" cy="${cy - 6 + (k * 7) % 14}" r="2.2" fill="${col}"><animate attributeName="opacity" values=".2;1;.2" dur="${1 + (k % 4) * 0.3}s" repeatCount="indefinite"/></circle>`).join("");
+    }
+    return `<svg viewBox="0 0 400 220" width="460" role="img" aria-label="Antebrazo con hemorragia ${type}">${ARM()}
+      <ellipse cx="${cx}" cy="${cy}" rx="34" ry="8" fill="${col}"/>${pressing ? "" : flow}
+      ${pressing ? `<rect x="${cx - 46}" y="${cy - 22}" width="92" height="44" rx="6" fill="#fff" stroke="#cfd6dc"/><ellipse cx="${cx}" cy="${cy}" rx="${10 + level * 9}" ry="${4 + level * 4}" fill="${col}" opacity=".55"/>
+        <path d="M${cx - 50} ${cy - 30} Q${cx} ${cy - 46} ${cx + 50} ${cy - 30} L${cx + 46} ${cy - 6} Q${cx} ${cy - 16} ${cx - 46} ${cy - 6} Z" fill="#7fb3e6" stroke="#4a86c5" stroke-width="2"/><text x="${cx}" y="${cy - 52}" font-size="12" text-anchor="middle" fill="#1f3a5f" font-weight="700">presión directa</text>` : ""}
+      <text x="40" y="205" font-size="12" fill="#5d6b78">antebrazo</text></svg>`;
+  },
+  armFull() {
+    return `<svg viewBox="0 0 440 220" width="480" role="img" aria-label="Miembro superior completo con herida en el antebrazo">
+      <path d="M10 70 L190 74 Q205 76 212 90 L214 150 Q205 162 190 162 L10 168 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M208 78 L350 70 Q370 70 378 80 L380 150 Q370 160 350 160 L208 158 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M376 76 Q410 66 432 84 L434 146 Q410 164 380 152 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <ellipse cx="300" cy="112" rx="24" ry="6" fill="#c0392b"/><text x="300" y="98" font-size="11" text-anchor="middle" fill="#7b1f16">herida</text>
+      <rect class="hz" data-z="braquial" x="70" y="132" width="90" height="28" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+      <rect class="hz" data-z="hombro" x="12" y="78" width="46" height="40" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+      <rect class="hz" data-z="radial" x="340" y="74" width="36" height="28" rx="8" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+      <rect class="hz" data-z="encima" x="80" y="76" width="90" height="26" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+      <text x="115" y="190" font-size="12" text-anchor="middle" fill="#5d6b78">brazo (cara interna abajo)</text><text x="300" y="190" font-size="12" text-anchor="middle" fill="#5d6b78">antebrazo</text><text x="405" y="190" font-size="12" text-anchor="middle" fill="#5d6b78">mano</text></svg>`;
+  },
+  fracture(limb = "antebrazo", state = "inicial", zones = false, open = false) {
+    if (state === "cabestrillo") return `<svg viewBox="0 0 300 260" width="320" role="img" aria-label="Paciente con cabestrillo">
+      <circle cx="150" cy="40" r="26" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/><path d="M95 80 Q150 66 205 80 L215 240 L85 240 Z" fill="${CLOTH}" stroke="#5f97b6" stroke-width="2"/>
+      <path d="M95 84 L70 160 L84 168 L108 100" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M205 84 L222 150 L150 168 L146 156 L206 138 L190 96" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M128 70 L232 160 L134 178 Z" fill="#f1e3b8" stroke="#c9a85a" stroke-width="2" opacity=".95"/><path d="M128 70 Q150 62 176 74" stroke="#c9a85a" stroke-width="5" fill="none"/>
+      <rect x="168" y="128" width="50" height="14" rx="3" fill="#c49a6c" stroke="#8c6a43" transform="rotate(-14 193 135)"/>
+      <text x="150" y="256" font-size="12" text-anchor="middle" fill="#5d6b78">codo en flexión, mano algo más alta que el codo</text></svg>`;
+    const leg = limb === "pierna";
+    const L = leg ? ["rodilla", "tobillo", "pie"] : ["codo", "muñeca", "mano"];
+    const splint = state === "ferula";
+    return `<svg viewBox="0 0 420 220" width="460" role="img" aria-label="${limb} con sospecha de fractura">
+      <path d="M20 78 L150 72 L178 92 L300 76 Q320 74 332 84 L334 150 Q320 160 300 158 L178 150 L150 166 L20 160 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M330 82 Q370 ${leg ? 40 : 66} 404 ${leg ? 52 : 84} L406 ${leg ? 110 : 148} Q370 168 334 152 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <ellipse cx="164" cy="118" rx="26" ry="30" fill="#8e44ad" opacity=".22"/>
+      ${open ? `<ellipse cx="164" cy="104" rx="16" ry="6" fill="#c0392b"/><path d="M158 102 L170 86 L176 90 L166 104 Z" fill="#f5f0e1" stroke="#b9ad8f"/>` : ""}
+      ${splint ? `<rect x="14" y="60" width="330" height="12" rx="4" fill="#c49a6c" stroke="#8c6a43"/><rect x="14" y="160" width="330" height="12" rx="4" fill="#c49a6c" stroke="#8c6a43"/>
+        ${[40, 110, 240, 300].map((x) => `<rect x="${x}" y="56" width="18" height="120" fill="#f4f1ea" stroke="#d9d3c4"/>`).join("")}` : ""}
+      ${zones ? `<rect class="hz" data-z="prox" x="14" y="80" width="56" height="74" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="foco" x="138" y="86" width="54" height="64" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="dist" x="290" y="80" width="54" height="74" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="punta" x="356" y="${leg ? 60 : 92}" width="44" height="50" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>` : ""}
+      <text x="42" y="205" font-size="12" text-anchor="middle" fill="#5d6b78">${L[0]}</text><text x="164" y="205" font-size="12" text-anchor="middle" fill="#5d6b78">deformidad</text><text x="316" y="205" font-size="12" text-anchor="middle" fill="#5d6b78">${L[1]}</text><text x="384" y="205" font-size="12" text-anchor="middle" fill="#5d6b78">${L[2]}</text></svg>`;
+  },
+});
+const MI = (emoji, bg = "#eef3f6") => `<svg width="70" height="34" viewBox="0 0 70 34"><rect x="18" y="1" width="34" height="32" rx="8" fill="${bg}"/><text x="35" y="24" font-size="20" text-anchor="middle">${emoji}</text></svg>`;
+Object.assign(ICON, {
+  gasa: MI("▦", "#f7f7f7"), suero: MI("💧", "#e3f0fb"), jabon: MI("🧼", "#eaf6f0"), crema: MI("🧴", "#fff4d6"), aposito: MI("🩹", "#fdf1e6"),
+  venda: MI("🧻", "#f4f1ea"), espara: MI("🎞️", "#f2e6c9"), tablilla: MI("📏", "#efe2d0"), triangular: MI("🔺", "#f1e3b8"), tijera: MI("✂️"),
+  pinza: MI("🗜️"), mascarilla: MI("😷"), linterna: MI("🔦"), telefono: MI("📋"), yodo: MI("🟤", "#f6e7da"), vidrio: MI("🍾"), cafe: MI("☕"), perfume: MI("🌸"), cinturon: MI("➰"),
+});
+
+// ───── casos
+const PA_HER = [
+  { n: "Diego Salazar", e: 19, s: "M", av: "🧑🏽", ctx: "se cortó el antebrazo con el borde de un vidrio al cerrar una ventana", tipo: "corte", clase: "Herida cortante, superficial y limpia-contaminada (tipo II)" },
+  { n: "Milagros Chávez", e: 34, s: "F", av: "👩🏽", ctx: "se raspó el antebrazo al caer de su bicicleta sobre la pista; la herida tiene tierra", tipo: "abrasion", clase: "Excoriación (abrasión) contaminada (tipo III)" },
+  { n: "Héctor Paredes", e: 70, s: "M", av: "👴🏽", ctx: "se golpeó el antebrazo contra el borde metálico de una mesa durante su sesión", tipo: "contusa", clase: "Herida contusa, superficial y limpia-contaminada (tipo II)" },
+];
+const PA_HEM = [
+  { n: "Ricardo Ñique", e: 41, s: "M", av: "👨🏽", ctx: "se hizo un corte profundo en el antebrazo con una sierra en su taller", tipo: "arterial" },
+  { n: "Sofía Mendoza", e: 27, s: "F", av: "👩🏻", ctx: "se cortó el antebrazo con una botella rota", tipo: "venosa" },
+  { n: "Andrés Llanos", e: 16, s: "M", av: "👦🏽", ctx: "se raspó ampliamente el antebrazo al caer jugando fútbol en losa", tipo: "capilar" },
+];
+const PA_FRA = [
+  { n: "Camila Rojas", e: 12, s: "F", av: "👧🏽", ctx: "cayó patinando sobre la mano extendida; dolor intenso y deformidad en el antebrazo", limb: "antebrazo", open: false },
+  { n: "Luis Ccori", e: 23, s: "M", av: "🧑🏾", ctx: "recibió una patada en la pierna jugando fútbol; no puede apoyar y hay deformidad", limb: "pierna", open: false },
+  { n: "Teresa Huanca", e: 58, s: "F", av: "👩🏽‍🦱", ctx: "cayó de una escalera; tiene una herida en el antebrazo por la que asoma un fragmento óseo", limb: "antebrazo", open: true },
+];
+const HEM_TXT = {
+  arterial: ["Arterial: sangre roja brillante que sale a chorros, al ritmo del pulso", "Es la más grave: la presión arterial la expulsa en chorros sincrónicos con el latido."],
+  venosa: ["Venosa: sangre rojo oscuro que sale de forma continua, sin chorros", "La sangre venosa es más oscura (menos oxigenada) y fluye de forma continua."],
+  capilar: ["Capilar: sangre que brota en pequeños puntos o «en sábana», poco abundante", "Es la más frecuente en raspones: sangra en superficie y suele ceder con presión."],
+};
+const GLOVES = (what) => ({ check: "Se coloca los guantes según la técnica", type: "choice", prompt: `Antes de ${what}, ¿cómo te colocas los guantes?`,
+  opts: [ch("Después de la higiene de manos, tomo el guante por el puño y lo ajusto sin tocar superficies", 1, "Correcto: los guantes te protegen de la sangre y protegen la herida."), ch("Me pongo los guantes que estaban abiertos sobre la camilla", 0, "Pueden estar contaminados: usa guantes nuevos de su envase."), ch("No uso guantes: es una herida pequeña", 0, "Siempre hay riesgo de contacto con sangre: usa guantes.")] });
+const DOFF = (extra) => ({ check: "Retira los guantes y realiza la higiene de manos", type: "order", prompt: "Termina el procedimiento. Ordena los pasos finales.",
+  items: [extra || "Desechar el material contaminado en el tacho rojo de residuos biocontaminados", "Retirar el primer guante tomándolo por fuera, a la altura de la muñeca", "Retirar el segundo guante por dentro, sin tocar la cara externa", "Realizar la higiene de manos"] });
+
+function stHerida(rng) {
+  const p = pick(rng, PA_HER);
+  const clases = shuffle(rng, PA_HER.map((x) => x.clase).filter((c) => c !== p.clase));
+  let cleaned = 0;
+  return { id: "herida", title: "Manejo de heridas", icon: "🩹", week: "S14", est: 20, patient: p,
+    extra: `<b>Situación:</b> el paciente llega a la sala de fisioterapia con una herida en el antebrazo. Brindarás los primeros auxilios.<div class="fig">${SV.wound("sucia")}</div>`, truth: { tipo: p.tipo },
+    steps: [
+      stepPresent(p, "limpiar y cubrir su herida"),
+      stepHands("Revisar la herida con las manos descubiertas"),
+      GLOVES("tocar la herida"),
+      { check: "Prepara el material de curación", type: "pick", prompt: "Selecciona <b>solo</b> el material que necesitas para curar la herida.",
+        items: [["guantes", "Guantes", 1], ["gasa", "Gasas estériles", 1], ["suero", "Suero fisiológico", 1], ["jabon", "Jabón líquido", 1], ["crema", "Crema indicada por el médico", 1], ["aposito", "Apósito estéril", 1], ["venda", "Venda", 1], ["espara", "Esparadrapo", 1], ["algodon", "Algodón para limpiar la herida", 0], ["cinturon", "Cinturón como torniquete", 0], ["perfume", "Colonia o perfume", 0]],
+        okMsg: "Material completo. El algodón deja fibras en la herida y el torniquete no corresponde a una herida que no sangra activamente.", extraMsg: "no corresponde a la curación de esta herida" },
+      { check: "Clasifica la herida", type: "choice", prompt: `Observa la herida de ${p.n.split(" ")[0]}: ${p.ctx}. ¿Cómo la clasificas?`,
+        opts: [ch(p.clase, 1, "Correcto: la clasificación orienta la limpieza y el seguimiento."), ...clases.slice(0, 2).map((c) => ch(c, 0, "Revisa el mecanismo y el grado de contaminación del caso."))] },
+      { check: "Elige la técnica de limpieza correcta", type: "choice", prompt: "La guía contiene dos formas de limpiar. ¿Cuál es la correcta?",
+        opts: [ch("Desde la zona más limpia (el CENTRO, la herida) hacia la más sucia (ALREDEDOR), con una gasa por pasada, en un solo sentido, y desecharla", 1, "Correcto: así no arrastras gérmenes de la piel hacia la herida."), ch("Desde la zona más sucia (ALREDEDOR) hacia el CENTRO, con la misma gasa varias veces", 0, "Así llevarías la suciedad de la piel hacia la herida."), ch("Frotando con movimientos de ida y vuelta para retirar todo", 0, "El vaivén devuelve la suciedad a la herida: un solo sentido y una gasa por pasada.")] },
+      { check: "Limpia la herida del centro a la periferia", type: "seq", prompt: "Limpia con gasa humedecida (suero o agua y jabón): toca las zonas <b>en el orden correcto</b>; cada toque es una pasada con una gasa nueva.",
+        draw: (k) => SV.wound(k >= 3 ? "limpia" : "sucia", true, k), order: ["c0", "c1", "c2"], wrong: "Empieza por la zona más limpia: el centro (la herida) y avanza hacia afuera.", done: "Limpieza correcta del centro a la periferia, con una gasa por pasada.", after: () => SV.wound("limpia") },
+      { check: "Seca el área absorbiendo la humedad", type: "choice", prompt: "La herida está limpia. ¿Cómo la secas?",
+        opts: [ch("Con una gasa estéril, a toques suaves, absorbiendo la humedad", 1, "Correcto: no dañas el tejido ni reintroduces suciedad.", "▦"), ch("Frotando con una toalla", 0, "Frotar irrita y contamina.", "🧺"), ch("Soplando para que seque rápido", 0, "Soplar contamina la herida.", "💨")] },
+      { check: "Aplica la crema según la orden médica", type: "choice", prompt: "¿Aplicas crema sobre la herida?",
+        opts: [ch("Solo si hay una indicación médica, en capa fina, con técnica limpia", 1, "Correcto: la crema (antibiótica o cicatrizante) se aplica según la orden médica."), ch("Siempre, la que tenga el paciente en su bolso", 0, "No se aplican productos sin indicación."), ch("Pasta dental o café para que cierre", 0, "Remedios caseros que contaminan la herida.")]  },
+      { check: "Cubre la herida con gasa o apósito estéril", type: "choice", prompt: "Cubre la herida.", figure: SV.wound("crema"),
+        opts: [ch("Apósito o gasa estéril que sobrepase los bordes de la herida, fijado con esparadrapo sin tocar la cara interna", 1, "Correcto.", "🩹"), ch("Algodón directamente sobre la herida", 0, "El algodón se adhiere y deja fibras.", "☁️"), ch("Dejarla siempre descubierta", 0, "En primeros auxilios se cubre para protegerla de la contaminación.", "🚫")] },
+      { check: "Coloca el vendaje según se requiera", type: "choice", prompt: "Vas a vendar el antebrazo sobre el apósito.", figure: SV.wound("aposito"),
+        opts: [ch("De distal a proximal (de la mano hacia el codo), con presión uniforme, dejando los dedos visibles para vigilar la circulación", 1, "Correcto: así controlas color, temperatura y sensibilidad de los dedos."), ch("De proximal a distal y bien apretado para que no se mueva", 0, "Un vendaje apretado de arriba hacia abajo dificulta el retorno venoso."), ch("Cubriendo también los dedos", 0, "Deja los dedos visibles para vigilar la circulación.")] },
+      { check: "Da recomendaciones al paciente", type: "choice", prompt: "¿Qué le recomiendas al terminar?", figure: SV.wound("vendada"),
+        opts: [ch("Mantener la herida limpia y seca, cambiar el apósito según indicación y acudir al médico si hay enrojecimiento, calor, pus, fiebre o dolor creciente; verificar su vacuna antitetánica", 1, "Correcto: son los signos de alarma de infección y la prevención del tétanos."), ch("Retirar el vendaje y rascar la costra para que cicatrice más rápido", 0, "Retirar la costra retrasa la cicatrización y favorece la infección."), ch("No necesita ninguna recomendación", 0, "La educación al paciente es parte de la atención.")] },
+      DOFF(),
+    ] };
+}
+function stHemorragia(rng) {
+  const p = pick(rng, PA_HEM), T = p.tipo;
+  const stops = T === "capilar";
+  return { id: "hemorragia", title: "Control de hemorragias", icon: "🩸", week: "S14", est: 20, patient: p,
+    extra: `<b>Situación:</b> llega a la sala con una herida sangrante en el antebrazo. No hay sospecha de fractura.`, truth: { tipo: T },
+    steps: [
+      { check: "Coloca al paciente en una posición adecuada y cómoda", type: "choice", prompt: `${p.n.split(" ")[0]} está de pie, pálido y nervioso. ¿Qué haces primero?`,
+        opts: [ch("Lo siento o lo acuesto en la camilla, lo tranquilizo y le explico lo que haré", 1, "Correcto: evitas una caída si se marea y ganas su colaboración."), ch("Le pido que camine hasta el tópico del otro piso", 0, "Podría desmayarse en el camino."), ch("Lo dejo de pie y empiezo de inmediato", 0, "De pie hay riesgo de lipotimia y caída.")] },
+      stepHands("Revisar la herida sin protección"),
+      GLOVES("descubrir la herida"),
+      { check: "Descubre la lesión y verifica el tipo de hemorragia", type: "choice", prompt: "Descubres la zona. Observa la hemorragia: ¿de qué tipo es?", figure: SV.bleed(T, 3),
+        opts: ["arterial", "venosa", "capilar"].map((k) => ch(HEM_TXT[k][0], k === T, k === T ? HEM_TXT[k][1] : "Observa el color de la sangre y la forma en que sale.")) },
+      { check: "Realiza presión directa sobre la herida", type: "press", prompt: "Coloca la gasa y <b>mantén presión directa firme</b> sobre la herida sin soltar ni levantar la gasa para mirar.", tipo: T, secs: 8, sim: "10 minutos" },
+      { check: "Si la gasa se empapa, no la retira y agrega otra", type: "choice", prompt: stops ? "Si la gasa se empapara de sangre durante la presión, ¿qué harías?" : "La gasa se empapa de sangre. ¿Qué haces?", figure: SV.bleed(T, stops ? 1 : 2, true),
+        opts: [ch("No retiro la gasa: coloco otra encima y continúo la presión firme", 1, "Correcto: retirar la gasa arranca el coágulo que se está formando."), ch("Retiro la gasa empapada y pongo una limpia", 0, "Al retirarla se desprende el coágulo y vuelve a sangrar."), ch("Suelto para ver si ya paró", 0, "Mantén la presión continua sin levantar la gasa.")] },
+      { check: "Eleva la parte lesionada si no hay sospecha de fractura", type: "choice", prompt: stops ? "La hemorragia capilar cedió con la presión. Si continuara, ¿qué indica la guía de la práctica como siguiente medida?" : "La hemorragia continúa. ¿Qué indica la guía de la práctica como siguiente medida?",
+        opts: [ch("Elevar el miembro por encima del corazón, sin soltar la presión directa, si no se sospecha fractura", 1, "Correcto según la guía: la elevación reduce la presión de la sangre en la herida. Recuerda: la presión directa sostenida es siempre la medida principal."), ch("Elevar el miembro aunque se sospeche fractura", 0, "Con sospecha de fractura no se moviliza el miembro."), ch("Bajar el brazo para que drene la sangre", 0, "Aumentaría la hemorragia.")] },
+      { check: "Ubica el punto de presión arterial", type: "hotspot", prompt: stops ? "Si aun así continuara, ¿dónde comprimirías la arteria contra el hueso para una herida del antebrazo?" : "Sigue sangrando. ¿Dónde comprimes la arteria contra el hueso para una herida del antebrazo?", svg: SV.armFull(),
+        zones: { braquial: { ok: 1, fb: "Correcto: arteria braquial, en la cara interna del brazo, comprimida con la yema de los dedos contra el húmero, por encima de la herida." }, radial: { fb: "La arteria radial está por debajo (distal) de la herida: comprimirla no detiene el sangrado del antebrazo." }, hombro: { fb: "Es demasiado proximal y no hay un punto de compresión útil aquí." }, encima: { fb: "La arteria braquial recorre la cara interna del brazo, no la externa." } } },
+      { check: "Activa la ayuda si la hemorragia no se controla", type: "choice", prompt: "¿Cuándo debes activar el sistema de emergencias (SAMU 106 o bomberos 116)?",
+        opts: [ch("Si la hemorragia es abundante o no cede con presión directa sostenida, o el paciente muestra signos de shock (palidez, sudor frío, pulso rápido, confusión)", 1, "Correcto: una hemorragia que no cede es una emergencia."), ch("Solo si el paciente lo pide", 0, "La gravedad la determinan los signos, no la solicitud."), ch("Nunca: los primeros auxilios bastan", 0, "Los primeros auxilios no reemplazan la atención de emergencia.")] },
+      DOFF("Desechar las gasas con sangre en el tacho rojo de residuos biocontaminados"),
+    ] };
+}
+function stFractura(rng) {
+  const p = pick(rng, PA_FRA), leg = p.limb === "pierna";
+  const steps = [
+    { check: "Valora la seguridad de la escena", type: "choice", prompt: `${p.n.split(" ")[0]}: ${p.ctx}. ¿Qué haces antes de acercarte?`,
+      opts: [ch("Verifico que la escena sea segura para el paciente y para mí (tránsito, objetos, superficie)", 1, "Correcto: no debes convertirte en una segunda víctima."), ch("Corro a levantar al paciente", 0, "Moverlo puede agravar la lesión; primero, seguridad de la escena."), ch("Tomo fotos para el informe", 0, "Lo prioritario es la seguridad y la atención.")] },
+    { check: "Comprueba la capacidad de respuesta del paciente", type: "choice", prompt: "Te acercas. ¿Cómo compruebas su estado de conciencia?",
+      opts: [ch("Me presento y le hago preguntas simples: «¿Cómo te llamas? ¿Qué pasó? ¿Dónde te duele?»", 1, "Correcto: si responde con coherencia está consciente y orientado."), ch("Lo sacudo con fuerza", 0, "Sacudirlo puede agravar lesiones."), ch("Le doy agua para que se calme", 0, "No se da nada por boca: podría necesitar cirugía.")] },
+    { check: "Activa la cadena de socorro si es necesario", type: "choice", prompt: "Hay deformidad evidente y dolor intenso. ¿Qué haces?",
+      opts: [ch("Pido a alguien que llame al SAMU (106) o a los bomberos (116), indicando lugar y lo que ocurrió, mientras atiendo", 1, "Correcto: activas la ayuda sin dejar solo al paciente."), ch("Lo llevo yo en un taxi sin inmovilizar", 0, "Trasladar sin inmovilizar puede agravar la fractura."), ch("Espero a ver si mejora", 0, "Una fractura con deformidad requiere atención.")] },
+    { check: "Reconoce los signos de fractura", type: "pick", prompt: "¿Qué signos y síntomas sugieren una fractura? Selecciónalos.",
+      items: [["", "Dolor localizado y a la palpación", 1], ["", "Deformidad", 1], ["", "Crepitación", 1], ["", "Tumefacción", 1], ["", "Impotencia funcional (no puede mover o apoyar)", 1], ["", "Fiebre alta inmediata", 0], ["", "Tos", 0]],
+      okMsg: "Correcto: también pueden aparecer movilidad anormal, alteración de la sensibilidad y de la circulación distal.", extraMsg: "no es un signo de fractura" },
+  ];
+  if (p.open) steps.push({ check: "Controla el sangrado de la fractura abierta sin presionar el hueso", type: "choice", prompt: "Hay una herida con un fragmento óseo que asoma y sangra. ¿Qué haces?", figure: SV.fracture(p.limb, "inicial", false, true),
+    opts: [ch("Presiono alrededor de la herida, no sobre el hueso, y la cubro con un apósito estéril; no intento reintroducir el hueso", 1, "Correcto: controlas la hemorragia y reduces la contaminación sin dañar más."), ch("Empujo el hueso hacia adentro para cerrar la herida", 0, "Nunca se reintroduce el hueso: aumenta el daño y la infección."), ch("Lavo la herida a chorro para retirar el hueso", 0, "No se manipula el fragmento.")] });
+  steps.push(
+    { check: "No moviliza ni intenta alinear la zona", type: "choice", prompt: "La zona está deformada. ¿Intentas alinearla?", figure: SV.fracture(p.limb, "inicial", false, p.open),
+      opts: [ch("No: inmovilizo en la posición en que la encuentro, sin intentar alinear", 1, "Correcto: alinear puede lesionar vasos y nervios."), ch("Sí: tiro suavemente para enderezarla", 0, "Tracciones sin formación pueden dañar vasos y nervios."), ch("Le pido que mueva la extremidad para comprobar", 0, "No se moviliza: podría desplazar la fractura.")] },
+    { check: "Elige el material para entablillar", type: "pick", prompt: "Busca material para inmovilizar. Selecciona lo adecuado.",
+      items: [["tablilla", "Tablillas rígidas (madera, cartón grueso, revistas enrolladas)", 1], ["venda", "Vendas o tiras de tela", 1], ["gasa", "Almohadillado (toallas, telas)", 1], ...(leg ? [] : [["triangular", "Tela triangular para cabestrillo", 1]]), ["cinturon", "Cinturón bien apretado sobre la fractura", 0], ["vidrio", "Tubo de vidrio", 0]],
+      okMsg: "Material adecuado: rígido, almohadillado y de sujeción.", extraMsg: "no es seguro para inmovilizar" },
+    { check: "Inmoviliza abarcando las articulaciones por encima y por debajo", type: "seq", any: true, prompt: `Toca las zonas que <b>debe abarcar la férula</b> además del foco de fractura (la articulación por encima y la de abajo).`,
+      draw: () => SV.fracture(p.limb, "inicial", true, p.open), order: ["prox", "dist"], wrongZones: { foco: "El foco se protege, pero la férula debe extenderse a las articulaciones vecinas.", punta: leg ? "El pie debe quedar visible para vigilar la circulación." : "Los dedos deben quedar visibles para vigilar la circulación." }, wrong: "Esa zona no es una de las articulaciones vecinas.", done: `Correcto: la férula abarca ${leg ? "rodilla y tobillo" : "codo y muñeca"}.`, after: () => SV.fracture(p.limb, "ferula", false, p.open) },
+    { check: "Ata el entablillado sin presionar el hueso roto", type: "choice", prompt: "¿Cómo atas la férula?", figure: SV.fracture(p.limb, "ferula", false, p.open),
+      opts: [ch("Con vendas o tiras por encima y por debajo de la fractura, sin anudar sobre el foco", 1, "Correcto: no haces presión sobre el hueso roto."), ch("Con un nudo fuerte justo sobre la fractura", 0, "La presión sobre el foco causa dolor y daño."), ch("Solo en un punto para que sea rápido", 0, "Un solo amarre no evita el movimiento.")] },
+    { check: "Verifica que la inmovilización no comprima la circulación", type: "choice", prompt: `Revisas ${leg ? "los dedos del pie" : "los dedos de la mano"} tras inmovilizar: están pálidos, fríos y con hormigueo.`,
+      opts: [ch("Aflojo las ataduras y vuelvo a controlar color, temperatura, sensibilidad y llenado capilar", 1, "Correcto: una inmovilización apretada corta la circulación."), ch("Es normal: lo dejo así", 0, "Son signos de compresión: hay que aflojar."), ch("Ajusto más para que no se mueva", 0, "Empeorarías la isquemia.")] },
+  );
+  if (!leg) steps.push({ check: "Coloca el cabestrillo", type: "order", prompt: "Coloca el cabestrillo: ordena los pasos.",
+    items: ["Colocar el brazo en flexión, pegado al cuerpo", "Pasar la tela triangular por debajo del antebrazo, con el vértice hacia el codo", "Llevar los extremos hacia el cuello y atarlos a un lado, no sobre la columna", "Dejar la mano ligeramente más alta que el codo y los dedos visibles"], after: () => SV.fracture(p.limb, "cabestrillo") });
+  steps.push({ check: "Transporta al paciente evitando movimientos bruscos", type: "choice", prompt: "Llega la ayuda. ¿Cómo se realiza el traslado?", figure: leg ? SV.fracture(p.limb, "ferula") : SV.fracture(p.limb, "cabestrillo"),
+    opts: [ch(leg ? "En camilla o tabla, entre varias personas, sin que apoye la pierna y evitando movimientos bruscos" : "Sentado o caminando acompañado, con el cabestrillo, evitando movimientos bruscos", 1, "Correcto: el traslado no debe movilizar el foco de fractura."), ch(leg ? "Caminando apoyado en un hombro" : "Sujetando la mano y balanceando el brazo", 0, "Moviliza el foco de fractura."), ch("Lo más rápido posible, aunque se mueva la férula", 0, "La rapidez no justifica movilizar la fractura.")] });
+  return { id: "fractura", title: "Manejo de fracturas", icon: "🦴", week: "S14", est: 20, patient: p, extra: `<b>Situación:</b> primeros auxilios ante una sospecha de fractura ${p.open ? "abierta" : "cerrada"} de ${p.limb}.`, truth: { limb: p.limb, open: p.open }, steps };
+}
+function stTeoria(rng) {
+  const bank = [
+    { check: "Distingue urgencia de emergencia", type: "choice", prompt: "Un paciente presenta una hemorragia abundante y está pálido y confundido. ¿Es urgencia o emergencia?", opts: [ch("Emergencia: hay riesgo de muerte inminente o de secuelas invalidantes", 1, "Correcto."), ch("Urgencia: se altera la salud sin riesgo de muerte", 0, "Con signos de shock hay riesgo vital: es una emergencia."), ch("Ninguna: basta con observar", 0, "Requiere atención inmediata.")] },
+    { check: "Define primeros auxilios", type: "choice", prompt: "Los primeros auxilios son…", opts: [ch("Los cuidados inmediatos, adecuados y provisionales que se prestan a una persona accidentada o con enfermedad repentina hasta que llegue la atención especializada", 1, "Correcto."), ch("El tratamiento definitivo de las lesiones", 0, "Son provisionales: no reemplazan la atención especializada."), ch("Los cuidados que solo puede brindar un médico", 0, "Cualquier persona capacitada puede brindarlos.")] },
+    { check: "Ubica correctamente el botiquín", type: "choice", prompt: "¿Dónde conviene guardar el botiquín en casa o en el centro de trabajo?", opts: [ch("En un lugar fresco, seguro y conocido, lejos del alcance de los niños; no en el baño ni en la cocina", 1, "Correcto: la humedad y el calor alteran los medicamentos."), ch("En el baño, porque ahí se curan las heridas", 0, "La humedad altera el contenido."), ch("En la cocina, cerca de la estufa", 0, "El calor altera el contenido.")] },
+    { check: "Reconoce los antisépticos del botiquín", type: "choice", prompt: "¿Cuál de estos grupos corresponde a los antisépticos del botiquín?", opts: [ch("Yodopovidona, alcohol, suero fisiológico y jabón", 1, "Correcto: previenen la infección al limpiar las lesiones."), ch("Gasas, vendas y esparadrapo", 0, "Ese es el material de curación."), ch("Tijeras, pinzas y linterna", 0, "Ese es el instrumental.")] },
+    { check: "Clasifica heridas por profundidad", type: "choice", prompt: "Una herida que atraviesa la piel y el tejido subcutáneo hasta el músculo, sin entrar en una cavidad, se clasifica como…", opts: [ch("Herida profunda", 1, "Correcto: la penetrante llega a una cavidad."), ch("Excoriación", 0, "La excoriación solo afecta la capa superficial de la piel."), ch("Herida penetrante", 0, "La penetrante entra en una cavidad (tórax, abdomen).")] },
+    { check: "Clasifica heridas por su estado bacteriológico", type: "choice", prompt: "Una herida con pus, de varios días, corresponde a…", opts: [ch("Tipo IV: sucia o infectada", 1, "Correcto."), ch("Tipo I: limpia", 0, "Una herida con pus está infectada."), ch("Tipo II: limpia-contaminada", 0, "Hay signos de infección: tipo IV.")] },
+    { check: "Reconoce las funciones de la piel", type: "choice", prompt: "¿Qué funciones cumple la piel?", opts: [ch("Inmunológica, regulación térmica, sensibilidad y producción de vitaminas", 1, "Correcto: por eso una herida rompe una barrera de protección."), ch("Solo de cubierta estética", 0, "Cumple muchas funciones protectoras."), ch("Producción de glóbulos rojos", 0, "Esa función es de la médula ósea.")] },
+    { check: "Distingue fractura abierta y cerrada", type: "choice", prompt: "En una fractura abierta…", opts: [ch("El hueso se comunica con el exterior a través de una herida, con riesgo de infección", 1, "Correcto."), ch("El hueso no atraviesa la piel", 0, "Esa es la fractura cerrada."), ch("Solo hay dolor sin lesión ósea", 0, "Eso no es una fractura.")] },
+    { check: "Reconoce la fractura en tallo verde", type: "choice", prompt: "¿Qué fractura es incompleta y frecuente en los niños?", opts: [ch("En tallo verde", 1, "Correcto: el hueso se rompe sin separarse en dos partes."), ch("Conminuta", 0, "La conminuta tiene varios fragmentos."), ch("Transversa", 0, "La transversa describe el trazo perpendicular al eje del hueso.")] },
+    { check: "Identifica el trazo de fractura", type: "choice", prompt: "Un trazo que gira alrededor del eje del hueso, típico de un mecanismo de torsión, es una fractura…", opts: [ch("En espiral", 1, "Correcto."), ch("Transversa", 0, "La transversa es perpendicular al eje mayor."), ch("Lineal", 0, "La lineal sigue el eje mayor del hueso.")] },
+    { check: "Reconoce la fractura patológica", type: "choice", prompt: "Una fractura que ocurre con un golpe mínimo en un hueso debilitado por osteoporosis es…", opts: [ch("Patológica", 1, "Correcto: se debe a la debilidad ósea."), ch("Por fatiga o estrés", 0, "La de estrés se debe a cargas repetidas."), ch("Traumática habitual", 0, "Requeriría un traumatismo de mayor energía.")] },
+    { check: "Aplica lo que no se debe hacer ante una fractura", type: "choice", prompt: "Ante una sospecha de lesión de columna, ¿qué NO se debe hacer?", opts: [ch("Movilizar a la víctima", 1, "Correcto: se inmoviliza y se espera a personal capacitado."), ch("Activar el sistema de emergencias", 0, "Sí se debe activar."), ch("Tranquilizar a la víctima", 0, "Sí se debe hacer.")] },
+    { check: "Prioriza la atención: hemorragia y fractura", type: "choice", prompt: "Un paciente sangra abundantemente y además tiene una fractura. ¿Qué atiendes primero?", opts: [ch("La hemorragia: amenaza la vida en minutos; luego inmovilizo la fractura", 1, "Correcto: primero lo que compromete la vida."), ch("La fractura, porque duele más", 0, "El dolor no define la prioridad: la hemorragia puede ser mortal."), ch("Espero a la ambulancia sin intervenir", 0, "La presión directa puede salvar la vida mientras llega la ayuda.")] },
+  ];
+  const steps = shuffle(rng, bank).slice(0, 8);
+  steps.unshift({ check: "Arma un botiquín básico de primeros auxilios", type: "pick", prompt: "Arma el botiquín de la sala de fisioterapia: selecciona lo que <b>sí</b> debe contener.",
+    items: [["yodo", "Yodopovidona", 1], ["suero", "Suero fisiológico", 1], ["jabon", "Jabón líquido", 1], ["gasa", "Gasas estériles", 1], ["venda", "Vendas", 1], ["espara", "Esparadrapo", 1], ["aposito", "Apósitos", 1], ["guantes", "Guantes descartables", 1], ["tijera", "Tijeras", 1], ["pinza", "Pinzas", 1], ["mascarilla", "Mascarillas", 1], ["linterna", "Linterna", 1], ["termometro", "Termómetro", 1], ["telefono", "Lista de teléfonos de emergencia", 1], ["vidrio", "Antisépticos en frascos de vidrio", 0], ["cafe", "Termo de café", 0], ["perfume", "Perfume", 0]],
+    okMsg: "Botiquín completo. Los líquidos van en envases plásticos (el vidrio se rompe) y conviene pegar la lista del contenido en la tapa.", extraMsg: "no corresponde al botiquín" });
+  return { id: "teoria", title: "Repaso teórico de primeros auxilios", icon: "📚", week: "S14", est: 15, patient: { n: "Repaso teórico", e: "", av: "📚", ctx: "botiquín, heridas, fracturas y prioridades de atención" }, extra: "Conceptos de la teoría de la semana 14.", truth: {}, steps };
+}
+Object.assign(BUILD, { teoria: stTeoria, herida: stHerida, hemorragia: stHemorragia, fractura: stFractura });
+POOL.S14 = ["teoria", "herida", "hemorragia", "fractura"];
+
+// ───── tipos de paso nuevos
+TYPES.seq = function (s, area, api) {
+  let k = 0; const got = new Set();
+  const draw = () => {
+    $("#sqf").innerHTML = s.draw(k);
+    $$(".hz", $("#sqf")).forEach((el) => el.addEventListener("click", (e) => {
+      e.stopPropagation(); if ($("#next").hidden === false) return; const z = el.dataset.z;
+      if (s.any) {
+        if (s.order.includes(z) && !got.has(z)) { got.add(z); k = got.size; beep(700, 0.05, 0.06); if (got.size === s.order.length) { if (s.after) $("#sqf").innerHTML = s.after(); return api.ok(s.done, [...got].join(", ")); } draw(); $$(".hz", $("#sqf")).forEach((x) => got.has(x.dataset.z) && x.classList.add("right")); }
+        else if (!got.has(z)) { el.classList.add("wrong"); api.bad((s.wrongZones && s.wrongZones[z]) || s.wrong); }
+        return;
+      }
+      if (z === s.order[k]) { k++; beep(700, 0.05, 0.06); if (k === s.order.length) { if (s.after) $("#sqf").innerHTML = s.after(); return api.ok(s.done, "secuencia correcta"); } draw(); }
+      else { el.classList.add("wrong"); api.bad(s.wrong); }
+    }));
+  };
+  area.innerHTML = `<div class="fig" id="sqf"></div><p class="hint" style="text-align:center">Toca las zonas resaltadas.</p>`; draw();
+};
+TYPES.press = function (s, area, api) {
+  let t0 = 0, iv = null, done = false, lvl = 3;
+  area.innerHTML = `<div class="fig" id="prf">${SV.bleed(s.tipo, 3)}</div><div class="bar"><i id="prb"></i></div>
+    <div class="row" style="justify-content:center"><span class="counter" id="prn">0 s</span></div>
+    <button class="tap" id="prh">Mantén presionado: presión directa con la gasa (o mantén ESPACIO)</button>
+    <p class="hint">Tiempo de presión recomendado: ${s.sim} sin soltar (en la simulación se acelera a ${s.secs} s).</p>`;
+  const down = () => { if (done || iv) return; audio(); t0 = performance.now(); $("#prf").innerHTML = SV.bleed(s.tipo, 3, true);
+    iv = setInterval(() => { const t = (performance.now() - t0) / 1000, p = Math.min(1, t / s.secs); $("#prb").style.width = p * 100 + "%"; $("#prn").textContent = `${Math.floor(t)} s`; const nl = p < 0.34 ? 3 : p < 0.67 ? 2 : 1; if (nl !== lvl) { lvl = nl; $("#prf").innerHTML = SV.bleed(s.tipo, lvl, true); } if (p >= 1) { done = true; clearInterval(iv); iv = null; $("#prf").innerHTML = SV.bleed(s.tipo, s.tipo === "capilar" ? 0 : 1, true); api.ok(s.tipo === "capilar" ? "Presión sostenida: la hemorragia capilar se detuvo." : "Presión sostenida correctamente: el sangrado disminuye, pero aún no se detiene por completo.", `${s.sim} de presión directa`); } }, 60); };
+  const up = () => { if (!iv || done) return; clearInterval(iv); iv = null; lvl = 3; $("#prb").style.width = "0%"; $("#prf").innerHTML = SV.bleed(s.tipo, 3); api.bad("Soltaste la presión antes de tiempo: el coágulo se desprende y vuelve a sangrar. Mantén la presión continua, sin levantar la gasa para mirar."); };
+  const b = $("#prh"); b.style.touchAction = "none"; b.style.userSelect = "none"; b.addEventListener("contextmenu", (e) => e.preventDefault()); b.addEventListener("pointerdown", (e) => { try { b.setPointerCapture(e.pointerId); } catch (x) { } down(); }); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+  KEY = (e) => { if (e.code === "Space") { e.preventDefault(); e.type === "keydown" ? (!e.repeat && down()) : up(); } };
+  CLEAN.push(() => clearInterval(iv));
+};
 
 // ───────── teclado global
 ["keydown", "keyup"].forEach((t) => document.addEventListener(t, (e) => {
