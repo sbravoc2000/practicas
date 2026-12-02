@@ -648,8 +648,7 @@ const CONFIG = {
   // Video incrustado junto a la página (mismo directorio). Si no existe, se muestra el mensaje escrito.
   videoFile: "simulab_docente.mp4",
   maxMin: 120,
-  // Práctica que se abre directamente. Para ver todas: agregar ?modo=todas al enlace (o ?modo=S12, ?modo=S13).
-  modo: "S14",
+  modo: "",  // vacío = el estudiante elige (S12, S13, S14 o integrado). Para fijar una: "S14" o ?modo=S14 en el enlace
 };
 const MODES = {
   S12: { t: "Semana 12 · Signos vitales", ic: "🩺", d: "Temperatura, pulso radial y carotídeo, frecuencia respiratoria, SpO₂ y el reto con flechas de presión arterial y pulso.", est: "≈ 90 min" },
