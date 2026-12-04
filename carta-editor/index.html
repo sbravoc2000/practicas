@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CartaLab · Taller de carta al editor</title>
+<meta name="description" content="Práctica colaborativa para escribir, verificar y enviar una carta al editor a revistas de ciencias de la salud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b0442a'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='Georgia' font-style='italic' font-weight='700'>C</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">C</div>
+    <div class="brand-text"><b>CartaLab</b><small>Taller de herramientas de investigación en salud</small></div>
+  </div>
+  <input class="proj-title" id="projTitle" aria-label="Nombre del proyecto" placeholder="Nombre del proyecto">
+  <div class="team-avatars" id="teamAvatars"></div>
+  <select class="whoami" id="whoami" title="¿Quién está escribiendo ahora?"></select>
+  <span class="save-state" id="saveState">Guardado</span>
+  <button class="tb-btn" id="btnShare" title="Copiar enlace con el proyecto">Compartir</button>
+  <button class="tb-btn" id="btnMerge" title="Importar o fusionar el aporte de un compañero">Fusionar</button>
+  <button class="tb-btn" id="btnMore" title="Más opciones">⋯</button>
+  <button class="tb-btn primary" id="btnTools" title="Conectores, sinónimos y tips">Herramientas</button>
+</header>
+
+<div class="layout" id="layout">
+  <nav class="sidebar" aria-label="Pasos de la práctica">
+    <ol class="steps" id="steps"></ol>
+    <div class="side-card" id="sideStatus"></div>
+    <div class="side-card">
+      <h4>Colores de las oraciones</h4>
+      <div class="legend" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <span class="lg principal"><i></i>Principal</span>
+        <span class="lg subsidiaria"><i></i>Subsidiaria</span>
+        <span class="lg cita"><i></i>Con cita</span>
+        <span class="lg final"><i></i>Final / conectora</span>
+        <span class="lg tok"><i></i>Marca de cita [@clave]</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main" id="main" tabindex="-1"></main>
+
+  <aside class="tools" id="tools" aria-label="Herramientas de redacción">
+    <div class="tools-tabs" id="toolsTabs">
+      <button data-t="conectores" class="on">Conectores</button>
+      <button data-t="sinonimos">Sinónimos</button>
+      <button data-t="tips">Tips</button>
+      <button data-t="citar">Citar</button>
+    </div>
+    <div class="tools-head"><span id="toolsTarget">Inserta en: —</span><button class="btn ghost sm" id="btnCloseTools">Cerrar ✕</button></div>
+    <div class="tools-body" id="toolsBody"></div>
+  </aside>
+</div>
+
+<div id="modalRoot"></div>
+<input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+
+<script src="js/data.js"></script>
+<script src="js/refs.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
