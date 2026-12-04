@@ -17,8 +17,8 @@
     { id: 'revista', t: 'Revista', s: 'Normas y requisitos' },
     { id: 'enfoque', t: 'Enfoque', s: 'Tema o respuesta a un artículo' },
     { id: 'busqueda', t: 'Búsqueda', s: 'Bases, IA y bitácora' },
-    { id: 'redaccion', t: 'Redacción', s: 'Hasta cuatro párrafos' },
-    { id: 'referencias', t: 'Referencias', s: 'Citas y conversor' },
+    { id: 'referencias', t: 'Referencias', s: 'Guardar fuentes y claves' },
+    { id: 'redaccion', t: 'Redacción', s: 'Párrafos y citas unidas' },
     { id: 'verificacion', t: 'Verificación', s: 'Requisitos de la revista' },
     { id: 'envio', t: 'Envío e informe', s: 'Documentos y decisión' }
   ];
@@ -504,6 +504,9 @@
           </div>
           <datalist id="basesList">${BUSQUEDA.bases.flatMap(g => g.items).map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>
           <button class="btn sm primary" style="margin-top:8px" data-act="addReg">Agregar a la bitácora</button>
+          <h3 style="margin-top:16px">¿Seleccionaste un artículo? Guárdalo ya</h3>
+          <div class="row"><input class="inp" id="bqRef" style="flex:1" placeholder="DOI o PMID del artículo seleccionado"><button class="btn sm accent" data-act="bqAddRef">Guardar en Referencias</button></div>
+          <p class="tiny muted">${st.refs.length} referencia(s) guardada(s). En la Redacción las unirás a cada oración con «❝ Citar».</p>
         </div>
       </div>`;
   }
@@ -513,7 +516,7 @@
   function vRedaccion() {
     const tp = M.tipo();
     const nAct = st.parrafos.length;
-    return head('Paso 5', 'Redacción colaborativa', 'Cada ventana es un párrafo. La app colorea la oración principal, las subsidiarias, las que llevan cita y la oración final o conectora. Haz clic en la etiqueta de una oración para corregir su tipo.',
+    return head('Paso 6', 'Redacción colaborativa', 'Cada ventana es un párrafo. La app colorea la oración principal, las subsidiarias, las que llevan cita y la oración final o conectora. Aquí se <b>une cada cita a su referencia</b>: coloca el cursor donde termina la afirmación y pulsa «❝ Citar».',
       `<button class="btn" data-act="togglePlain">${plain ? 'Ver colores' : 'Ocultar colores'}</button><button class="btn" data-act="preview">Vista previa</button>`) +
       `<div class="card" style="position:sticky;top:64px;z-index:20;padding:12px 16px"><div class="stat-strip" id="statStrip"></div></div>
       <div class="letter-sheet" style="margin-top:14px">
@@ -545,6 +548,7 @@
       </div>
       <div class="hl-wrap"><div class="hl-back" data-back="${i}"></div><textarea class="hl-area" data-par="${i}" spellcheck="true" lang="es" placeholder="${esc(fn.ejemplo)}">${esc(p.texto)}</textarea></div>
       <div class="pchecks" data-pchecks="${i}"></div>
+      <div class="plinks" data-plinks="${i}"></div>
       <div class="smap" data-smap="${i}"></div>
       <div class="para-foot"><div class="approvals" data-appr="${i}"></div><span class="spacer"></span><button class="btn ghost sm" data-togglecmt="${i}">💬 Comentarios (${p.coment.length})</button></div>
       <div class="comments hidden" data-cmts="${i}"></div>
@@ -581,7 +585,26 @@
         <div class="sflags">${s.flags.map(f => `<span class="badge ${f.t}">${esc(f.m)}</span>`).join('')}${s.citas.length ? `<span class="badge acc">${s.citas.length} cita</span>` : ''}</div></div>`).join('')
       : '<div class="tiny muted">Escribe el párrafo: la primera oración será la principal, la última la final y las intermedias, subsidiarias.</div>';
     renderAppr(i);
+    renderLinks();
     renderStats();
+  }
+
+  /* Panel de unión cita ↔ referencia (los números dependen de todos los párrafos) */
+  function renderLinks() {
+    const ctx = M.citeCtx();
+    st.parrafos.forEach((p, i) => {
+      const el = document.querySelector(`[data-plinks="${i}"]`); if (!el) return;
+      const keys = [...new Set(Analysis.citKeys(p.texto))];
+      const lbl = n => M.estilo() === 'apa' ? '' : ({ paren: '(' + n + ')', super: n, superparen: '(' + n + ')', bracket: '[' + n + ']' })[M.enTexto()] || '(' + n + ')';
+      el.innerHTML = '<b class="tiny">Citas unidas:</b> ' + (keys.length ? keys.map(k => {
+        const r = ctx.byKey[k];
+        if (!r) return `<span class="link bad" title="Esta clave no existe en Referencias">[@${esc(k)}] → ✗ sin referencia: agrégala en el paso 5 o corrige la clave</span>`;
+        const a = r.authors && r.authors[0] ? (r.authors[0].family || r.authors[0].literal) : (r.org || '');
+        return `<span class="link ok" title="${esc(Refs.toText(Refs.format(r, M.estilo())))}">[@${esc(k)}] → <b>${M.estilo() === 'apa' ? '(' + esc(Refs.apaInText(r)) + ')' : esc(lbl(ctx.num[k]))}</b> ${esc(a)}${r.authors && r.authors.length > 1 ? ' et al.' : ''}, ${esc(r.year || 's.f.')}</span>`;
+      }).join('') : '<span class="tiny muted">ninguna. Coloca el cursor al final de la afirmación y usa «❝ Citar» para unirla a su referencia.</span>');
+      const back = document.querySelector(`[data-back="${i}"]`);
+      if (back) back.querySelectorAll('.tok').forEach(t => { const ks = Analysis.citKeys(t.textContent); t.classList.toggle('bad', ks.some(k => !ctx.byKey[k])); });
+    });
   }
 
   function renderAppr(i) {
@@ -627,9 +650,16 @@
   function vReferencias() {
     const fr = M.referenciasFormateadas();
     const num = M.citeCtx().num;
-    return head('Paso 6', 'Referencias', 'Agrega referencias por DOI, PMID o texto libre. La lista se numera según el orden de aparición en la carta y se formatea en el estilo de la revista. Inserta las citas en los párrafos con el botón «Citar».',
+    return head('Paso 5', 'Referencias', 'Guarden aquí las fuentes que seleccionaron en la búsqueda, antes de redactar. Cada referencia recibe una clave [@Apellido2024] que luego se coloca en el párrafo para unir la cita con su referencia.',
       `<button class="btn" data-act="copyRefs">Copiar lista</button>`) +
-      `<div class="grid g2">
+      `<div class="card" style="margin-bottom:14px"><h3>¿En qué momento se une una cita a su referencia?</h3>
+        <ol class="flow">
+          <li><span><b>Paso 5 · Referencias (aquí).</b> Guardas la fuente por DOI, PMID o texto. La app la verifica en Crossref/OpenAlex y le asigna una <b>clave</b>, p. ej. <span class="r-key">[@Perez2025]</span>. El artículo elegido en «Enfoque» ya se guardó solo.</span></li>
+          <li><span><b>Paso 6 · Redacción: aquí ocurre la unión.</b> En cada oración que necesita respaldo, colocas el cursor al final de la afirmación y eliges la fuente en <b>❝ Citar</b>. La clave queda dentro del texto y, debajo del párrafo, el panel <b>Citas unidas</b> muestra a qué referencia y con qué número quedó enlazada.</span></li>
+          <li><span><b>Automático.</b> En la vista previa y al exportar, cada clave se convierte en ${M.estilo() === 'apa' ? '(Autor, año)' : 'su número según el orden de <i>primera aparición</i>'} con el formato de ${esc(M.revista().abrev || M.revista().nombre)} (${({ paren: '(1)', super: '¹', superparen: '⁽¹⁾', bracket: '[1]', apa: '(Autor, año)' })[M.enTexto()]}); la lista final se ordena sola.</span></li>
+          <li><span><b>Paso 7 · Verificación.</b> Se comprueba que toda clave tenga su referencia y que toda referencia esté citada al menos una vez.</span></li>
+        </ol></div>
+      <div class="grid g2">
         <div class="card"><h3>Agregar referencia</h3>
           <div class="field"><label>DOI, PMID, enlace o referencia completa en cualquier estilo</label><textarea class="inp" id="refIn" placeholder="10.1016/j.physio.2020.01.001 · PMID 31234567 · o pega una cita en APA/Vancouver"></textarea></div>
           <div class="row"><button class="btn primary" data-act="refAdd">Buscar y agregar</button><button class="btn" data-act="refManual">Ingresar manualmente</button></div>
@@ -639,9 +669,13 @@
       </div>
       <div class="card" style="margin-top:14px"><div class="row between"><h3>Lista de referencias <small>· ${esc(M.estilo() === 'apa' ? 'APA 7, orden alfabético' : 'Vancouver, orden de aparición')}</small></h3><span class="small muted">${st.refs.length}${M.tipo().refs != null ? ' de ' + M.tipo().refs + ' permitidas' : ''}</span></div>
         ${fr.length ? fr.map((x, i) => `<div class="ref"><div class="r-n">${M.estilo() === 'apa' ? '•' : (num[x.r.key] ? num[x.r.key] + '.' : '—')}</div>
-          <div><div class="r-txt">${Refs.toHTML(x.seg)}</div><div class="row" style="margin-top:4px"><span class="r-key">[@${esc(x.r.key)}]</span>${num[x.r.key] ? '<span class="badge ok">citada</span>' : '<span class="badge warn">aún no citada</span>'}${x.r.doi ? '' : '<span class="badge warn">sin DOI</span>'}</div></div>
+          <div><div class="r-txt">${Refs.toHTML(x.seg)}</div><div class="row" style="margin-top:4px"><span class="r-key">[@${esc(x.r.key)}]</span>${num[x.r.key] ? '<span class="badge ok">unida en ' + citadaEn(x.r.key) + '</span>' : '<span class="badge warn">aún no unida a ninguna oración</span>'}${x.r.doi ? '' : '<span class="badge warn">sin DOI</span>'}</div></div>
           <div class="row"><button class="btn sm" data-refedit="${x.r.id}">Editar</button><button class="btn ghost sm danger" data-refdel="${x.r.id}">✕</button></div></div>`).join('') : '<div class="empty">Aún no hay referencias.</div>'}
       </div>`;
+  }
+
+  function citadaEn(key) {
+    return st.parrafos.map((p, i) => Analysis.citKeys(p.texto).includes(key) ? 'P' + (i + 1) : null).filter(Boolean).join(', ');
   }
 
   function converterHTML(sfx) {
@@ -819,6 +853,18 @@
       if (atStart) { ins = ins[0].toUpperCase() + ins.slice(1); if (!/^(porque|si|para|como|aunque|ya que|puesto que|dado que|mientras que)$/i.test(txt) && !/,\s*$/.test(ins)) ins += ','; }
       ins = (before && !/\s$/.test(before) ? ' ' : '') + ins + (aft && !/^\s/.test(aft) ? ' ' : (aft ? '' : ' '));
     } else if (kind === 'cite') {
+      const m = before.match(/([.;:])(\s*)$/);
+      if (m && M.revista().id !== 'rcmfr' && M.enTexto() !== 'apa') {
+        // Vancouver: la cita va antes del signo de puntuación que cierra la afirmación
+        const core = before.slice(0, before.length - m[0].length);
+        ins = (core && !/[\s(]$/.test(core) ? ' ' : '') + txt + m[1] + (m[2] || (aft && !/^\s/.test(aft) ? ' ' : ''));
+        ta.value = core + ins + aft;
+        const pos2 = core.length + ins.length - (m[1] + (m[2] || '')).length + 1;
+        ta.focus(); ta.setSelectionRange(pos2, pos2); active.s = active.e = pos2;
+        st.parrafos[i].texto = ta.value; log('unió una cita en el párrafo ' + (i + 1)); updatePara(i); save();
+        toast('Cita unida antes del punto, como indica Vancouver');
+        return;
+      }
       ins = (before && !/[\s(]$/.test(before) ? ' ' : '') + txt;
     } else if (kind === 'syn') {
       const sel = v.slice(s, e);
@@ -1003,9 +1049,10 @@
       <tr><td>1</td><td>Equipo, roles y elección de revista (pasos 1–2)</td><td>15 min</td></tr>
       <tr><td>2</td><td>Lectura crítica del artículo o planificación del tema (paso 3)</td><td>25 min</td></tr>
       <tr><td>3</td><td>Búsqueda y bitácora (paso 4)</td><td>25 min</td></tr>
-      <tr><td>4</td><td>Redacción individual del párrafo asignado (paso 5)</td><td>30 min</td></tr>
-      <tr><td>5</td><td>Fusión, revisión cruzada y referencias (pasos 5–6)</td><td>20 min</td></tr>
-      <tr><td>6</td><td>Verificación, votación y documentos (pasos 7–8)</td><td>15 min</td></tr></tbody></table>
+      <tr><td>4</td><td>Registro de las fuentes seleccionadas como referencias (paso 5)</td><td>10 min</td></tr>
+      <tr><td>5</td><td>Redacción del párrafo asignado y unión de cada cita con su referencia (paso 6)</td><td>30 min</td></tr>
+      <tr><td>6</td><td>Fusión y revisión cruzada (paso 6)</td><td>15 min</td></tr>
+      <tr><td>7</td><td>Verificación, votación y documentos (pasos 7–8)</td><td>15 min</td></tr></tbody></table>
       <p><b>Producto entregable.</b> Informe de la práctica (.docx) + carta en formato de la revista + paquete de envío.</p>
       <p><b>Criterios de evaluación.</b> ${RUBRICA.map(r => esc(r.c)).join(' · ')}. El informe deja una columna para la calificación docente.</p>
       <p><b>Variantes.</b> (a) Asignar la misma revista a todos los equipos y comparar; (b) intercambiar cartas entre equipos para una revisión por pares simulada; (c) pedir la «réplica» del autor aludido como segunda práctica.</p>
@@ -1096,7 +1143,7 @@
       const menu = document.getElementById('dd-' + d.dd);
       const [kind, i] = d.dd.split('-');
       captureSel(+i);
-      if (kind === 'cite') menu.innerHTML = (st.refs.length ? st.refs.map(r => `<button class="dd-item" data-ins-cite="${esc(r.key)}"><span class="r-key">[@${esc(r.key)}]</span>${esc((r.title || '').slice(0, 60))}<small>${esc(Refs.toText(Refs.vancouver(r)).slice(0, 90))}</small></button>`).join('') : '<div class="dd-item muted">Sin referencias todavía</div>') + `<button class="dd-item" data-step="referencias"><b>+ Agregar referencia</b></button>`;
+      if (kind === 'cite') menu.innerHTML = '<div class="tiny muted" style="padding:6px 9px">Une la oración donde está el cursor con la referencia elegida.</div>' + (st.refs.length ? st.refs.map(r => `<button class="dd-item" data-ins-cite="${esc(r.key)}"><span class="r-key">[@${esc(r.key)}]</span>${esc((r.title || '').slice(0, 60))}<small>${esc(Refs.toText(Refs.vancouver(r)).slice(0, 90))}</small></button>`).join('') : '<div class="dd-item muted">Sin referencias todavía: guárdalas primero en el paso 5.</div>') + `<button class="dd-item" data-step="referencias"><b>+ Ir a Referencias (paso 5)</b></button>`;
       else menu.innerHTML = CONECTORES.map(c => `<div class="tiny muted" style="padding:6px 9px 2px;font-weight:700">${esc(c.cat)}</div>` + c.items.slice(0, 8).map(x => `<button class="dd-item" data-ins-conn="${esc(x)}" style="padding:4px 9px">${esc(x)}</button>`).join('')).join('');
       menu.classList.toggle('hidden');
       return;
@@ -1191,6 +1238,17 @@
         return;
       }
       case 'refManual': return refModal(null);
+      case 'bqAddRef': {
+        const v = $('#bqRef').value.trim(); if (!v) return;
+        toast('Buscando…');
+        try {
+          if (Refs.findDOI(v)) addRef(await Refs.byDOI(v));
+          else if (/^\s*(pmid:?\s*)?\d{6,9}\s*$/i.test(v)) addRef(await Refs.byPMID(v.replace(/\D/g, '')));
+          else return toast('Ingresa un DOI o PMID; para texto libre usa el paso 5');
+          render();
+        } catch (er) { toast('No se encontró; agrégala en el paso 5'); }
+        return;
+      }
       case 'copyRefs': navigator.clipboard.writeText(M.referenciasFormateadas().map((x, i) => (M.estilo() === 'apa' ? '' : (i + 1) + '. ') + Refs.toText(x.seg)).join('\n')); return toast('Lista copiada');
       case 'copyLetter': {
         const txt = [st.titulo, '', st.saludo, ...M.cuerpoSegmentos().map(s => s.map(g => g.sup ? '^' + g.t : g.t).join('')), '', 'Referencias', ...M.referenciasFormateadas().map((x, i) => (M.estilo() === 'apa' ? '' : (i + 1) + '. ') + Refs.toText(x.seg))].join('\n');
