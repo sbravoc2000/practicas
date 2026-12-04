@@ -58,7 +58,7 @@
   const lastLog = {};
   function log(a, k) {
     if (k) { const t = Date.now(); if (lastLog[k] && t - lastLog[k] < 120000) return; lastLog[k] = t; }
-    st.log.push({ id: uid('l'), f: nowStr(), q: st.yo, a });
+    st.log.push({ id: uid('l'), t: Date.now(), f: nowStr(), q: st.yo, a });
     if (st.log.length > 400) st.log = st.log.slice(-400);
   }
   function toast(m, ms = 2400) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
@@ -331,7 +331,8 @@
             <li><span>El corresponsal crea el proyecto, elige la revista y pulsa <b>Compartir</b> para enviar el enlace por WhatsApp o correo.</span></li>
             <li><span>Cada integrante abre el enlace, elige su nombre en <b>Escribo yo</b> y redacta el párrafo que tiene asignado.</span></li>
             <li><span>Al terminar, cada uno pulsa <b>Compartir</b> y envía su enlace (o descarga el archivo .json desde ⋯).</span></li>
-            <li><span>El corresponsal usa <b>Fusionar</b> para integrar los aportes, párrafo por párrafo.</span></li>
+            <li><span>El corresponsal usa <b>Fusionar</b> dos veces, una por cada compañero. En cada párrafo con diferencias elige su versión, la del compañero o ambas unidas; las referencias con claves repetidas se renombran solas.</span></li>
+            <li><span>El corresponsal <b>comparte la versión integrada</b> para que los tres trabajen desde el mismo texto.</span></li>
             <li><span>Los tres revisan, comentan y <b>aprueban</b> cada párrafo; luego votan si envían la carta.</span></li>
           </ol>
         </div>
@@ -861,7 +862,7 @@
         ta.value = core + ins + aft;
         const pos2 = core.length + ins.length - (m[1] + (m[2] || '')).length + 1;
         ta.focus(); ta.setSelectionRange(pos2, pos2); active.s = active.e = pos2;
-        st.parrafos[i].texto = ta.value; log('unió una cita en el párrafo ' + (i + 1)); updatePara(i); save();
+        st.parrafos[i].texto = ta.value; st.parrafos[i].ult = { q: st.yo, t: Date.now() }; log('unió una cita en el párrafo ' + (i + 1)); updatePara(i); save();
         toast('Cita unida antes del punto, como indica Vancouver');
         return;
       }
@@ -874,7 +875,7 @@
     const pos = before.length + ins.length;
     ta.focus(); ta.setSelectionRange(pos, pos);
     active.s = active.e = pos;
-    st.parrafos[i].texto = ta.value;
+    st.parrafos[i].texto = ta.value; st.parrafos[i].ult = { q: st.yo, t: Date.now() };
     log('editó el párrafo ' + (i + 1), 'p' + i + st.yo);
     updatePara(i); save();
   }
@@ -983,39 +984,112 @@
     log('compartió el proyecto'); save();
   }
 
+  /* ---------- Fusión por pares (con tres integrantes: el corresponsal fusiona dos veces) ---------- */
+  function emparejar(inc) {
+    const incP = inc.parrafos || [];
+    const usados = new Set();
+    const pares = st.parrafos.map((p, i) => {
+      let k = incP.findIndex(q => q.id === p.id);
+      if (k < 0 && incP[i] && !st.parrafos.some(x => x.id === incP[i].id)) k = i;
+      if (k >= 0) usados.add(k);
+      return { p, i, q: k >= 0 ? incP[k] : null };
+    });
+    const nuevos = incP.filter((q, k) => !usados.has(k) && (q.texto || '').trim());
+    return { pares, nuevos };
+  }
+  function mapaClaves(inc) {
+    const map = {}, agregar = [];
+    const tituloN = t => Analysis.norm(t || '').replace(/[^a-z0-9]/g, '').slice(0, 60);
+    const todas = st.refs.slice();
+    (inc.refs || []).forEach(r => {
+      const porDoi = r.doi && todas.find(x => x.doi && x.doi === r.doi);
+      const porClave = todas.find(x => x.key === r.key);
+      if (porDoi) map[r.key] = porDoi.key;
+      else if (porClave && tituloN(porClave.title) === tituloN(r.title)) map[r.key] = porClave.key;
+      else {
+        const nr = Object.assign({}, r, { id: Refs.uid() });
+        if (porClave) nr.key = Refs.makeKey(nr, todas);
+        map[r.key] = nr.key; todas.push(nr); agregar.push(nr);
+      }
+    });
+    return { map, agregar };
+  }
+  const remap = (txt, map) => (txt || '').replace(/\[@([^\]]*)\]/g, (m, inner) => '[@' + inner.split(/([;,]\s*)/).map(part => { const k = part.trim().replace(/^@/, ''); return map[k] && map[k] !== k ? part.replace(k, map[k]) : part; }).join('') + ']');
+  const ultTxt = u => u ? esc(nombreDe(st, u.q) || '') + ', ' + new Date(u.t).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'sin registro';
+
   function mergeModal(inc) {
-    const rows = st.parrafos.map((p, i) => {
-      const q = (inc.parrafos || [])[i];
-      if (!q || (q.texto || '') === (p.texto || '')) return '';
-      const def = q.owner === inc.yo ? 'suya' : (p.texto ? 'mia' : 'suya');
-      return `<div class="card" style="padding:12px"><b>Párrafo ${i + 1}</b> <span class="tiny muted">responsable: ${esc(M.nombre(p.owner))}</span>
-        <div class="grid g2" style="margin-top:6px"><label class="small"><input type="radio" name="mg${i}" value="mia" ${def === 'mia' ? 'checked' : ''}> <b>Mi versión</b><div class="ex">${esc((p.texto || '(vacío)').slice(0, 260))}</div></label>
-        <label class="small"><input type="radio" name="mg${i}" value="suya" ${def === 'suya' ? 'checked' : ''}> <b>Versión recibida</b> (${esc(nombreDe(inc, inc.yo))})<div class="ex">${esc((q.texto || '(vacío)').slice(0, 260))}</div></label></div></div>`;
+    const quien = nombreDe(inc, inc.yo);
+    const { pares, nuevos } = emparejar(inc);
+    const { map, agregar } = mapaClaves(inc);
+    const renombradas = Object.entries(map).filter(([a, b]) => a !== b);
+    let conflictos = 0;
+    const rows = pares.map(({ p, i, q }) => {
+      if (!q) return '';
+      const qt = remap(q.texto, map);
+      if ((qt || '').trim() === (p.texto || '').trim()) return '';
+      const mt = (p.texto || '').trim(), st2 = (qt || '').trim();
+      let def;
+      if (!st2) def = 'mia';
+      else if (!mt) def = 'suya';
+      else if (q.ult && (!p.ult || q.ult.t > p.ult.t)) def = 'suya';
+      else if (q.ult && p.ult && q.ult.t === p.ult.t) def = q.owner === inc.yo ? 'suya' : 'mia';
+      else def = 'mia';
+      const ambos = mt && st2 && p.ult && q.ult && q.ult.q === inc.yo && p.ult.q !== inc.yo;
+      if (ambos) conflictos++;
+      return `<div class="card" style="padding:12px;${ambos ? 'border-left:4px solid var(--warn)' : ''}"><div class="row between"><b>Párrafo ${i + 1} · ${esc((FUNCIONES_PARRAFO.find(f => f.id === p.funcion) || {}).nombre || '')}</b><span class="tiny muted">responsable: ${esc(M.nombre(p.owner))}${ambos ? ' · <b style="color:var(--warn)">editado por dos personas</b>' : ''}</span></div>
+        <div class="grid g2" style="margin-top:6px">
+          <label class="small"><input type="radio" name="mg${i}" value="mia" ${def === 'mia' ? 'checked' : ''}> <b>Versión actual (mía)</b> <span class="tiny muted">· ${Analysis.words(mt)} pal. · última edición: ${ultTxt(p.ult)}</span><div class="ex">${esc((mt || '(vacío)').slice(0, 300))}${mt.length > 300 ? '…' : ''}</div></label>
+          <label class="small"><input type="radio" name="mg${i}" value="suya" ${def === 'suya' ? 'checked' : ''}> <b>Versión de ${esc(quien)}</b>${q.ult && p.ult && q.ult.t < p.ult.t && q.ult.q !== inc.yo ? ' <span class="badge">más antigua, sin cambios suyos</span>' : ''} <span class="tiny muted">· ${Analysis.words(st2)} pal. · última edición: ${q.ult ? esc(nombreDe(inc, q.ult.q)) + ', ' + new Date(q.ult.t).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'sin registro'}</span><div class="ex">${esc((st2 || '(vacío)').slice(0, 300))}${st2.length > 300 ? '…' : ''}</div></label>
+        </div>
+        ${mt && st2 ? `<label class="small" style="display:block;margin-top:6px"><input type="radio" name="mg${i}" value="ambas"> <b>Unir ambas</b> <span class="tiny muted">(se coloca una a continuación de la otra para editarlas juntas; revisa la estructura después)</span></label>` : ''}
+      </div>`;
     }).join('');
-    const nuevasRefs = (inc.refs || []).filter(r => !st.refs.some(x => x.key === r.key || (r.doi && x.doi === r.doi)));
-    modal('Fusionar aporte de ' + esc(nombreDe(inc, inc.yo)), `<p class="small muted" style="margin-top:0">Elige qué versión conservar en cada párrafo con diferencias. Las referencias, comentarios, aprobaciones, votos y bitácoras se unen automáticamente.</p>
-      ${rows || '<div class="note">Los párrafos son idénticos.</div>'}
-      <div class="note" style="margin-top:10px">Se agregarán <b>${nuevasRefs.length}</b> referencia(s) nueva(s) y se completarán los datos del equipo vacíos.</div>`,
+    const espacio = 4 - st.parrafos.length;
+    const filasNuevos = nuevos.map((q, k) => `<label class="card small" style="display:block;padding:10px"><input type="checkbox" name="mgnew" value="${k}" ${k < espacio ? 'checked' : 'disabled'}> <b>Párrafo nuevo de ${esc(quien)}</b>${k >= espacio ? ' <span class="badge warn">no cabe: la carta ya tiene 4 párrafos</span>' : ''}<div class="ex">${esc(remap(q.texto, map).slice(0, 260))}</div></label>`).join('');
+    modal('Fusionar el aporte de ' + esc(quien), `
+      <div class="note" style="margin-bottom:12px"><b>Con tres integrantes la fusión se hace de dos en dos.</b> El corresponsal fusiona primero el archivo o enlace de un compañero, luego el del otro, y al final pulsa <b>Compartir</b> para que los tres continúen desde la misma versión integrada.</div>
+      <p class="small muted" style="margin-top:0">Solo se muestran los párrafos con diferencias. Por defecto se propone la versión editada más recientemente; nunca se propone una versión vacía sobre una con texto.</p>
+      ${rows || '<div class="note">No hay diferencias de texto en los párrafos.</div>'}
+      ${filasNuevos}
+      <div class="note ${renombradas.length ? 'warn' : ''}" style="margin-top:10px">Referencias: se agregarán <b>${agregar.length}</b> nueva(s).${renombradas.length ? ' Para no confundir fuentes distintas, se renombrarán estas claves en el texto recibido: ' + renombradas.map(([a, b]) => '[@' + esc(a) + '] → [@' + esc(b) + ']').join(', ') + '.' : ' Las citas del texto recibido quedan unidas a sus referencias.'}<br>También se unen comentarios, aprobaciones, votos, la bitácora de búsqueda y el registro de actividad.</div>`,
       [{ t: 'Cancelar' }, {
         t: 'Fusionar', cls: 'primary', fn: () => {
-          st.parrafos.forEach((p, i) => {
-            const q = (inc.parrafos || [])[i]; if (!q) return;
+          agregar.forEach(r => st.refs.push(r));
+          let tomadas = 0, unidas = 0;
+          pares.forEach(({ p, i, q }) => {
+            if (!q) return;
             const sel = document.querySelector(`input[name="mg${i}"]:checked`);
-            if (sel && sel.value === 'suya') { p.texto = q.texto; p.overrides = Object.assign({}, p.overrides, q.overrides); p.funcion = q.funcion; }
+            const qt = remap(q.texto, map);
+            if (sel && sel.value === 'suya') { p.texto = qt; p.overrides = Object.assign({}, p.overrides, q.overrides); p.funcion = q.funcion; p.ult = q.ult || p.ult; tomadas++; }
+            if (sel && sel.value === 'ambas') { p.texto = p.texto.trim() + ' ' + qt.trim(); p.ult = { q: st.yo, t: Date.now() }; unidas++; }
             const ids = new Set(p.coment.map(c => c.id)); (q.coment || []).forEach(c => { if (!ids.has(c.id)) p.coment.push(c); });
             Object.entries(q.aprob || {}).forEach(([m, h]) => { if (!p.aprob[m] || m === inc.yo) p.aprob[m] = h; });
           });
-          for (let i = st.parrafos.length; i < (inc.parrafos || []).length && i < 4; i++) st.parrafos.push(inc.parrafos[i]);
-          nuevasRefs.forEach(r => st.refs.push(r));
-          st.equipo.forEach((m, i) => { const o = (inc.equipo || [])[i]; if (!o) return; Object.keys(m).forEach(k => { if ((!m[k] || (Array.isArray(m[k]) && !m[k].length)) && o[k]) m[k] = o[k]; }); if (m.id === inc.yo) Object.assign(m, o); });
+          document.querySelectorAll('input[name="mgnew"]:checked').forEach(c => {
+            if (st.parrafos.length >= 4) return;
+            const q = nuevos[+c.value];
+            st.parrafos.splice(st.parrafos.length - 1, 0, Object.assign({}, q, { texto: remap(q.texto, map), coment: q.coment || [], aprob: q.aprob || {}, overrides: q.overrides || {} }));
+          });
+          st.equipo.forEach((m, i) => { const o = (inc.equipo || []).find(x => x.id === m.id) || (inc.equipo || [])[i]; if (!o) return; if (m.id === inc.yo) Object.assign(m, o); else Object.keys(m).forEach(k => { if ((!m[k] || (Array.isArray(m[k]) && !m[k].length)) && o[k]) m[k] = o[k]; }); });
           Object.entries(inc.votos || {}).forEach(([m, v]) => { if (m === inc.yo || !st.votos[m]) st.votos[m] = v; });
+          Object.entries(inc.rubrica || {}).forEach(([k, v]) => { if (!st.rubrica[k]) st.rubrica[k] = v; });
+          Object.entries(inc.docsOk || {}).forEach(([k, v]) => { if (v) st.docsOk[k] = true; });
           const lids = new Set(st.log.map(l => l.id)); (inc.log || []).forEach(l => { if (!lids.has(l.id)) st.log.push(l); });
-          st.log.sort((a, b) => (a.f || '').localeCompare(b.f || ''));
-          const regs = new Set(st.busqueda.registros.map(r => r.base + r.cadena)); ((inc.busqueda || {}).registros || []).forEach(r => { if (!regs.has(r.base + r.cadena)) st.busqueda.registros.push(r); });
-          if (!st.articulo && inc.articulo) st.articulo = inc.articulo;
-          if (!st.titulo && inc.titulo) st.titulo = inc.titulo;
-          log('fusionó el aporte de ' + nombreDe(inc, inc.yo));
-          save(); render(); toast('Fusión completada');
+          st.log.sort((a, b) => (a.t || 0) - (b.t || 0));
+          const b = inc.busqueda || {};
+          ['p', 'i', 'c', 'o', 'filtros'].forEach(k => { if (!st.busqueda[k] && b[k]) st.busqueda[k] = b[k]; });
+          const regs = new Set(st.busqueda.registros.map(r => r.base + r.cadena)); (b.registros || []).forEach(r => { if (!regs.has(r.base + r.cadena)) st.busqueda.registros.push(r); });
+          Object.keys(st.tema).forEach(k => { if (!st.tema[k] && inc.tema && inc.tema[k]) st.tema[k] = inc.tema[k]; });
+          ['titulo', 'tituloEn', 'resumen', 'reflexion', 'modo'].forEach(k => { if (!st[k] && inc[k]) st[k] = inc[k]; });
+          if (!st.articulo && inc.articulo) st.articulo = Object.assign({}, inc.articulo, { key: map[inc.articulo.key] || inc.articulo.key });
+          st.fusiones = (st.fusiones || []).concat({ de: inc.yo, nombre: quien, t: Date.now() });
+          log('fusionó el aporte de ' + quien + ' (' + tomadas + ' párrafo(s) tomados, ' + unidas + ' unidos, ' + agregar.length + ' referencia(s) nuevas)');
+          save(); render();
+          const faltan = st.equipo.filter(m => m.id !== st.yo && m.id !== inc.yo && !(st.fusiones || []).some(f => f.de === m.id));
+          setTimeout(() => modal('Fusión completada', `<p>Se integró el aporte de <b>${esc(quien)}</b>: ${tomadas} párrafo(s) tomados${unidas ? ', ' + unidas + ' unidos' : ''} y ${agregar.length} referencia(s) nueva(s).</p>
+            ${faltan.length ? `<div class="note warn">Falta fusionar el aporte de <b>${faltan.map(m => esc(M.nombre(m.id))).join(' y ')}</b>. Usa <b>Fusionar</b> con su archivo o enlace.</div>` : `<div class="note">Ya están integrados los aportes de los tres. Comparte esta versión para que todos revisen y aprueben sobre el mismo texto.</div>`}
+            ${unidas ? '<div class="note warn" style="margin-top:8px">En los párrafos «unidos» revisen la estructura: debe quedar una sola oración principal y una final.</div>' : ''}`,
+            [{ t: 'Cerrar' }].concat(faltan.length ? [] : [{ t: 'Compartir versión integrada', cls: 'primary', fn: () => { setTimeout(share, 50); } }])), 80);
         }
       }], true);
   }
@@ -1271,7 +1345,7 @@
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.par != null) {
-      const i = +t.dataset.par; st.parrafos[i].texto = t.value; captureSel(i);
+      const i = +t.dataset.par; st.parrafos[i].texto = t.value; st.parrafos[i].ult = { q: st.yo, t: Date.now() }; captureSel(i);
       log('editó el párrafo ' + (i + 1), 'p' + i + st.yo);
       updatePara(i); save(); return;
     }
