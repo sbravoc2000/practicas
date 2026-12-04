@@ -267,6 +267,12 @@
     $('#steps').innerHTML = STEPS.map((s, i) => `<li><button class="step-btn ${st.paso === s.id ? 'active' : ''} ${done[s.id] ? 'done' : ''}" data-step="${s.id}"><span class="step-num">${done[s.id] && st.paso !== s.id ? '✓' : i + 1}</span><span class="step-lbl"><b>${s.t}</b><small>${s.s}</small></span></button></li>`).join('');
   }
 
+  function renderAutor() {
+    const el = $('#authorCard'); if (!el) return;
+    el.innerHTML = `<h4>Autor de CartaLab</h4><div class="au-name">${esc(AUTOR.nombre)}</div><div class="au-aff">${esc(AUTOR.afiliacion)}</div>
+      <div class="au-links">${AUTOR.enlaces.map(l => `<a href="${l.u}" target="_blank" rel="noopener" title="${esc(l.d)}">${esc(l.n)} ↗</a>`).join('')}</div>`;
+  }
+
   function renderSide() {
     renderSteps();
     const tp = M.tipo(), w = M.palabras(), sc = M.puntaje();
@@ -1111,6 +1117,7 @@
       <button class="btn" data-mm="import">⬆ Importar / fusionar .json</button>
       <button class="btn" data-mm="guia">👩‍🏫 Guía para el docente</button>
       <button class="btn" data-mm="fuentes">📚 Fuentes de las normas</button>
+      <button class="btn" data-mm="acerca">ℹ Acerca de CartaLab</button>
       <button class="btn" data-mm="restore">↺ Restaurar respaldo anterior</button>
       <button class="btn danger" data-mm="nuevo">✕ Nuevo proyecto (borra el actual)</button></div>
       <p class="tiny muted" style="margin-top:14px">CartaLab guarda todo en este navegador (localStorage). Nada se envía a servidores, salvo las consultas de metadatos bibliográficos a Crossref y OpenAlex.</p>`);
@@ -1209,6 +1216,10 @@
       if (d.mm === 'import') $('#fileInput').click();
       if (d.mm === 'guia') guiaDocente();
       if (d.mm === 'fuentes') fuentes();
+      if (d.mm === 'acerca') modal('Acerca de CartaLab', `<p style="margin-top:0">Aplicativo para la práctica de redacción y envío de una carta al editor del curso <b>Taller de herramientas de investigación en salud</b>.</p>
+        <p><b>Diseño y dirección académica:</b> ${esc(AUTOR.nombre)}<br><span class="small muted">${esc(AUTOR.afiliacion)}</span></p>
+        <table class="open"><thead><tr><th>Perfil</th><th>Identificador</th><th></th></tr></thead><tbody>${AUTOR.enlaces.map(l => `<tr><td>${esc(l.n)}</td><td class="small">${esc(l.d)}</td><td><a class="btn sm" href="${l.u}" target="_blank" rel="noopener">Abrir ↗</a></td></tr>`).join('')}</tbody></table>
+        <p class="tiny muted" style="margin-top:12px">Metadatos bibliográficos: Crossref y OpenAlex. Bibliotecas: docx.js y JSZip (licencia MIT).</p>`);
       if (d.mm === 'restore') { const r = localStorage.getItem(LS + '_respaldo'); if (r) { st = Object.assign(nuevoEstado(), JSON.parse(r)); save(); render(); toast('Respaldo restaurado'); } else toast('No hay respaldo'); }
       if (d.mm === 'nuevo') modal('¿Nuevo proyecto?', '<p>Se borrará el proyecto actual de este navegador. Exporta un respaldo .json si lo necesitas.</p>', [{ t: 'Cancelar' }, { t: 'Borrar y empezar', cls: 'accent', fn: () => { localStorage.setItem(LS + '_respaldo', JSON.stringify(st)); st = nuevoEstado(); save(); render(); } }]);
       return;
@@ -1409,7 +1420,7 @@
 
   /* ---------- Inicio ---------- */
   if (localStorage.getItem(LS + '_tools') === '0' || window.innerWidth < 1100) $('#layout').classList.add('tools-closed');
-  render(); renderTools();
+  render(); renderTools(); renderAutor();
   if (location.hash.startsWith('#p=')) {
     decodeState(location.hash.slice(3)).then(obj => { history.replaceState(null, '', location.pathname); incoming(obj, 'por enlace'); }).catch(() => toast('El enlace está incompleto o dañado'));
   }

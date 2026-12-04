@@ -4,6 +4,8 @@ Web app para que equipos de tres estudiantes escriban, verifiquen y preparen el 
 
 Curso: Taller de herramientas de investigación en salud.
 
+**Autor:** Profesor Sergio Bravo Cucci · [Scopus](https://www.scopus.com/authid/detail.uri?authorId=57204934539) · [Google Académico](https://scholar.google.com/citations?user=ot9ccB0AAAAJ&hl=es) · [CTI Vitae](https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=15712) · [ORCID](https://orcid.org/0000-0001-6357-0308)
+
 ## Qué hace
 
 1. **Equipo**: tres autores, autor corresponsal, ORCID validado (dígito verificador) y contribuciones CRediT.

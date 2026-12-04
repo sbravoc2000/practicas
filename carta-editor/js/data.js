@@ -7,6 +7,17 @@
 
 const VERIFICADO = '04/12/2026';
 
+const AUTOR = {
+  nombre: 'Profesor Sergio Bravo Cucci',
+  afiliacion: 'Universidad Peruana de Ciencias Aplicadas · Laboratorio de Ciencias del Movimiento',
+  enlaces: [
+    { n: 'Scopus', u: 'https://www.scopus.com/authid/detail.uri?authorId=57204934539', d: 'Author ID 57204934539' },
+    { n: 'Google Académico', u: 'https://scholar.google.com/citations?user=ot9ccB0AAAAJ&hl=es', d: 'Perfil de citas' },
+    { n: 'CTI Vitae', u: 'https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=15712', d: 'CONCYTEC · RENACYT P0015712' },
+    { n: 'ORCID', u: 'https://orcid.org/0000-0001-6357-0308', d: '0000-0001-6357-0308' }
+  ]
+};
+
 /* enTexto: 'paren' (1) · 'super' ¹ · 'superparen' ⁽¹⁾ · 'bracket' [1] · 'apa' (Autor, año)
    null en un límite = la revista no lo especifica */
 const REVISTAS = [

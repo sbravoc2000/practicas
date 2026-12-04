@@ -245,7 +245,8 @@ const Docs = (() => {
     const rv = M.revista(), tp = M.tipo();
     const ch = [];
     ch.push(P([R('Informe de la práctica: carta al editor', { bold: true, size: 36 })]));
-    ch.push(P([R('Taller de herramientas de investigación en salud · ' + fecha(), { color: '666666' })]));
+    ch.push(P([R('Taller de herramientas de investigación en salud · ' + fecha(), { color: '666666' })], { spacing: { after: 0 } }));
+    ch.push(P([R('Docente: ' + AUTOR.nombre + ' · CartaLab', { color: '666666', size: 20 })]));
     ch.push(openTable([
       ['Dato', 'Detalle'],
       ['Proyecto', M.st.proyecto || '—'],
