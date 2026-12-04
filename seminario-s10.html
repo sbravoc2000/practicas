@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetodoLab S10 · Seminario de Investigación</title>
+<style>
+:root{color-scheme:light;--ink:#1d1b33;--muted:#5b5875;--line:#d9d6ea;--page:#f4f3fa;--card:#fff;--deep:#14244f;--accent:#1f4fa3;--accent-l:#e6eefb;--amber:#c8162b;--amber-l:#fff4dc;--ok:#1d8a55;--ok-l:#e3f5ec;--bad:#c23a32;--bad-l:#fbe7e5;--shadow:0 2px 10px rgba(30,25,80,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+.brand .dot{width:28px;height:28px;border-radius:8px;background:#c8162b;display:grid;place-items:center;font-size:15px}
+.who{flex:1;min-width:140px;font-size:14px;opacity:.9}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.clock{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px;font-size:14px}
+.progress{height:6px;background:rgba(255,255,255,.18);width:100%;border-radius:4px;overflow:hidden}.progress>i{display:block;height:100%;background:#f2c14e;width:0;transition:width .4s}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 6px;color:var(--deep);line-height:1.15}
+h2{font-size:1.3rem;margin:0 0 10px;color:var(--deep)}h3{font-size:1.05rem;margin:0 0 8px;color:var(--deep)}
+.muted{color:var(--muted)}.small{font-size:.88rem}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.big{padding:14px 24px;font-size:1.05rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.field{display:block;margin-bottom:12px}.field>span{display:block;font-weight:650;font-size:.93rem;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid #b9b5d6;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+.field textarea{resize:vertical;line-height:1.5}
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--bad);background:#fffafa}
+.err{color:var(--bad);font-weight:650;font-size:.88rem;margin:4px 0 0}.err:empty{display:none}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;background:var(--accent-l);color:var(--accent)}
+.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.warn{background:var(--amber-l);color:#8a5a00}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.st{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.st.done{border-color:var(--ok);background:var(--ok-l)}.st.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-l)}
+.st .ic{font-size:28px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.case{position:sticky;top:76px}@media(max-width:900px){.case{position:static}}
+.scene{background:var(--amber-l);border:1px solid #ecc97a;border-radius:12px;padding:12px;font-size:.95rem;margin:8px 0}
+.checklist{list-style:none;margin:10px 0 0;padding:0;font-size:.86rem}
+.checklist li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.checklist li .m{width:18px;flex:none;text-align:center}
+.checklist li.cur{color:var(--ink);font-weight:700}.checklist li.ok{color:var(--ok)}.checklist li.rt{color:#8a5a00}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar>i{display:block;height:100%;background:var(--accent)}
+.prompt{font-size:1.12rem;font-weight:700;margin:6px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--accent)}.opt.right{border-color:var(--ok);background:var(--ok-l)}.opt.wrong{border-color:var(--bad);background:var(--bad-l);opacity:.9}.opt.sel{border-color:var(--accent);background:var(--accent-l)}
+.opt:disabled{cursor:default}
+.cls{display:grid;gap:10px}
+.cls .item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.cls .item.ok{border-color:var(--ok);background:var(--ok-l)}
+.cls .cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cls .cats button{border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:5px 12px;font-weight:650;cursor:pointer;font-size:.9rem}
+.cls .cats button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-l)}
+.cls .cats button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.cls .why{font-size:.86rem;color:var(--ok);margin-top:6px}
+.feedback{margin-top:14px;border-radius:12px;padding:12px 14px;display:none}
+.feedback.ok{display:block;background:var(--ok-l);border:1.5px solid var(--ok)}.feedback.bad{display:block;background:var(--bad-l);border:1.5px solid var(--bad)}.feedback.info{display:block;background:var(--amber-l);border:1.5px solid #e1b350}
+.feedback .ft{display:block;font-weight:800;margin-bottom:3px}
+.next-row{margin-top:14px;display:flex;justify-content:flex-end;gap:10px}
+.tips{list-style:none;padding:0;margin:8px 0 0;font-size:.9rem}
+.tips li{padding:3px 0}.tips li.ok{color:var(--ok)}.tips li.no{color:#8a5a00}
+.counter{font-size:.82rem;color:var(--muted);text-align:right}
+.overlay{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.on{display:flex}.overlay .card{max-width:780px;width:100%;max-height:90vh;overflow:auto}
+.code dl{margin:0}.code dt{font-weight:800;color:var(--accent);margin-top:10px}.code dd{margin:2px 0 0}
+table.sum{width:100%;border-collapse:collapse;font-size:.93rem}
+table.sum th{text-align:left;color:var(--accent);border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:7px 6px}
+table.sum td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.video-box{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.video-box video{width:100%;height:100%}
+.pt{width:100%;border-collapse:collapse;font-size:.92rem}.pt th{text-align:left;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:6px;color:var(--accent)}.pt td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.yn{display:flex;gap:6px}.yn button{border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:3px 12px;font-weight:700;cursor:pointer}.yn button.on{background:var(--accent);color:#fff}
+tr.agree td{background:var(--ok-l)}tr.dis td{background:var(--amber-l)}
+.picog{display:grid;gap:10px}.picog label{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}.picog .L{width:40px;height:40px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.2rem}
+.picog select{width:100%;border:1.5px solid #b9b5d6;border-radius:10px;padding:9px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;text-align:left;font-size:.9rem}.chip small{display:block;color:var(--muted);font-size:.75rem}.chip.on{border-color:var(--accent);background:var(--accent-l)}
+.query{font-family:ui-monospace,Consolas,monospace;background:#0f2730;color:#d9f6fa;border-radius:10px;padding:10px 12px;font-size:.88rem;word-break:break-word;margin:8px 0}
+.art{border-left:4px solid var(--accent);background:var(--accent-l);border-radius:8px;padding:10px 12px;margin:8px 0}
+.clock.late{background:#f2c14e;color:#1d1b33}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:92vw}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.obj{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fbfbfe}
+.obj textarea{width:100%;border:1.5px solid #b9b5d6;border-radius:10px;padding:8px 10px;margin-top:6px}
+.obj select{border:1.5px solid #b9b5d6;border-radius:8px;padding:6px;max-width:100%}
+.obj label.small{display:inline-flex;gap:4px;align-items:center}
+details{margin-top:6px}details summary{cursor:pointer;padding:6px 0}
+.lesson table{margin:8px 0}.lesson p{margin:8px 0}
+.scene{background:#fdeef0;border-color:#f0b8c0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot">🧪</span>MetodoLab S10</div>
+  <div class="who" id="who">Seminario de Investigación</div>
+  <button class="hbtn" id="guideBtn" type="button">📖 Guía UPNW</button>
+  <span class="clock" id="clock" hidden></span>
+  <div class="progress" id="prog" hidden><i></i></div>
+</header>
+<main id="app"></main>
+<div class="overlay" id="ov"><div class="card" id="ovc"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+// ═════════ MetodoLab S10 · contenidos
+const CONFIG = {
+  institucion: "Universidad Privada Norbert Wiener",
+  programa: "Segunda Especialidad en Fisioterapia en el Adulto Mayor",
+  curso: "Seminario de Investigación (FAM2204SP)",
+  sesion: "Semana 10 · Procedimientos, técnicas e instrumentos, plan de análisis y aspectos éticos",
+  docente: "Mg. Sergio Bravo Cucci",
+  periodo: "2026-III",
+  minutos: 90,
+  guia: "Rivera Lozada O, Yangali Vicente JS. Guía para la elaboración de la tesis. Enfoque cuantitativo. Lima: Universidad Privada Norbert Wiener; 2022. doi:10.37768/unw.vri.0004",
+};
+
+// ───────── escalas y pruebas
+const ESCALAS = { nom: "Nominal", ord: "Ordinal", int: "Intervalo o razón" };
+const PRUEBAS = ["Solo estadística descriptiva", "r de Pearson", "Rho de Spearman", "Tau-b de Kendall", "Chi-cuadrado de Pearson", "Prueba exacta de Fisher", "t de Student para muestras independientes", "U de Mann-Whitney", "ANOVA de un factor", "H de Kruskal-Wallis", "t de Student para muestras relacionadas", "Prueba de rangos con signo de Wilcoxon", "No aplica"];
+const TIPOS_OBJ = {
+  desc: "Describir o identificar el nivel (descriptivo)",
+  rel: "Relación o correlación entre dos variables",
+  dif2: "Diferencia entre dos grupos independientes",
+  difk: "Diferencia entre tres o más grupos",
+  pre: "Diferencia antes y después (mismo grupo)",
+};
+
+// ───────── biblioteca de instrumentos (datos de partida: verifícalos en la fuente original)
+const INSTR = {
+  dinamo: { n: "Dinamómetro de mano digital (p. ej., Camry EH101 o Jamar)", tec: "obs", reg: "Ficha de registro de la medición", mide: "Fuerza de prensión manual (fuerza isométrica máxima de los flexores de la mano), en kilogramos.", pob: "Adultos y adultos mayores; protocolos estandarizados de la American Society of Hand Therapists.",
+    est: "Una sola medida física: 3 intentos por mano (o en la mano dominante), con 30 a 60 s de descanso entre intentos.", pun: "Resultado en kg; se registra el mejor intento (o el promedio, según el protocolo elegido). Puntos de corte de fuerza baja del EWGSOP2: < 27 kg en varones y < 16 kg en mujeres (Cruz-Jentoft et al., 2019).",
+    apl: "Por observación o medición directa, unos 5 min. Sentado en silla sin reposabrazos, hombro aducido, codo a 90°, antebrazo en posición neutra y muñeca entre 0° y 30° de extensión; mango ajustado a la mano; orden verbal estandarizada.", vc: "Instrumento de medición física calibrado de fábrica; confiabilidad test-retest e interevaluador alta en adultos mayores (CCI reportado ≥ 0,85; cita la fuente que uses).",
+    coef: "cci", riesgo: "dolor o molestia en mano o muñeca durante el esfuerzo máximo, sobre todo con artrosis de mano o lesión reciente" },
+  miniwright: { n: "Flujómetro Mini-Wright (Clement Clarke International)", tec: "obs", reg: "Ficha de registro de la medición", mide: "Flujo espiratorio máximo (FEM), en litros por minuto, y su porcentaje del valor predicho.", pob: "Niños, adultos y adultos mayores; uso clínico y en investigación.",
+    est: "Una sola medida física: al menos 3 maniobras; se registra el mejor valor si la diferencia entre los dos más altos no supera 20 L/min.", pun: "L/min; % del valor predicho según una tabla de referencia por sexo, edad y talla (indica cuál usarás y su fuente).",
+    apl: "Medición directa, unos 5 min. Sentado o de pie, indicador en cero, flujómetro horizontal, inspiración máxima, labios sellados en la boquilla y espiración lo más rápida y fuerte posible.", vc: "Instrumento calibrado de fábrica; reporta la confiabilidad publicada en adultos mayores con su cita.",
+    coef: "cci", riesgo: "mareo, tos o fatiga por las espiraciones forzadas repetidas" },
+  sarcf: { n: "SARC-F (Malmstrom y Morley, 2013)", tec: "enc", reg: "Cuestionario", mide: "Riesgo de sarcopenia por autorreporte.", pob: "Adultos mayores de la comunidad y de consulta; versión en español validada (cita la validación que uses).",
+    est: "5 ítems: fuerza, asistencia para caminar, levantarse de una silla, subir escaleras y caídas.", pun: "Cada ítem de 0 a 2; total de 0 a 10. Un puntaje ≥ 4 indica riesgo de sarcopenia.",
+    apl: "Encuesta por entrevista, unos 3 min.", vc: "Reporta sensibilidad, especificidad y confiabilidad de la versión en español con su cita.", coef: "alfa", riesgo: "malestar mínimo; solo preguntas" },
+  sppb: { n: "Short Physical Performance Battery, SPPB (Guralnik et al., 1994)", tec: "obs", reg: "Ficha de registro del SPPB", mide: "Rendimiento físico de miembros inferiores.", pob: "Adultos mayores de la comunidad y hospitalarios; versión en español con protocolo publicado.",
+    est: "3 pruebas: equilibrio (pies juntos, semitándem y tándem), velocidad de marcha en 4 m y 5 levantadas de una silla.", pun: "Cada prueba de 0 a 4; total de 0 a 12. Un total ≤ 8 indica bajo rendimiento físico (EWGSOP2, 2019); también se usan niveles 0–3, 4–6, 7–9 y 10–12 (cita la fuente).",
+    apl: "Observación o medición directa, unos 10 a 15 min. Materiales: cronómetro, cinta métrica, silla sin brazos de 43 a 47 cm y espacio de 4 m más zonas de aceleración.", vc: "Confiabilidad test-retest alta en adultos mayores (cita la fuente).", coef: "cci", riesgo: "caída, inestabilidad o fatiga durante las pruebas de equilibrio, marcha y levantadas" },
+  gds15: { n: "Escala de Depresión Geriátrica abreviada, GDS-15 (Sheikh y Yesavage, 1986)", tec: "enc", reg: "Cuestionario", mide: "Síntomas depresivos en adultos mayores.", pob: "Adultos mayores; versión en español validada (cita la que uses).",
+    est: "15 ítems con respuesta sí o no. Es unidimensional: si la divides en dimensiones, cita la fuente que lo respalde.", pun: "Total de 0 a 15. Niveles frecuentes: 0–4 normal, 5–8 leve, 9–11 moderada, 12–15 severa (cita la fuente).",
+    apl: "Encuesta por entrevista o autoaplicada, unos 5 a 7 min.", vc: "Reporta la consistencia interna y la validez de la versión en español con su cita.", coef: "kr20", riesgo: "malestar emocional al responder preguntas sobre el estado de ánimo" },
+  barthel: { n: "Índice de Barthel (Mahoney y Barthel, 1965)", tec: "enc", tecAlt: ["obs"], reg: "Cuestionario (o guía de observación)", mide: "Independencia en las actividades básicas de la vida diaria.", pob: "Adultos mayores y pacientes en rehabilitación.",
+    est: "10 actividades: comer, lavarse, vestirse, arreglarse, deposición, micción, uso del retrete, traslado cama-silla, deambulación y subir escaleras.", pun: "Total de 0 a 100. Clasificación de Shah et al. (1989): 0–20 dependencia total, 21–60 severa, 61–90 moderada, 91–99 escasa y 100 independencia.",
+    apl: "Entrevista al participante o al cuidador, o por observación; unos 5 min.", vc: "Reporta la confiabilidad interevaluador y la consistencia interna publicadas con su cita.", coef: "alfa", riesgo: "riesgo mínimo; solo preguntas u observación de actividades habituales" },
+  lawton: { n: "Escala de Lawton y Brody (1969)", tec: "enc", reg: "Cuestionario", mide: "Independencia en las actividades instrumentales de la vida diaria.", pob: "Adultos mayores de la comunidad.",
+    est: "8 actividades: teléfono, compras, preparar la comida, cuidado de la casa, lavar la ropa, transporte, medicación y manejo del dinero.", pun: "Total de 0 a 8; a mayor puntaje, mayor independencia (cita los puntos de corte que uses).",
+    apl: "Encuesta por entrevista, unos 5 min.", vc: "Reporta la confiabilidad publicada con su cita.", coef: "kr20", riesgo: "riesgo mínimo; solo preguntas" },
+  fried: { n: "Fenotipo de fragilidad de Fried (Fried et al., 2001)", tec: "mix", reg: "Ficha de registro (entrevista + mediciones)", mide: "Fragilidad física.", pob: "Adultos mayores de la comunidad y hospitalarios.",
+    est: "5 criterios: pérdida de peso no intencionada, agotamiento autorreportado, debilidad (fuerza de prensión baja), lentitud (velocidad de marcha) y baja actividad física.", pun: "0 criterios: robusto; 1 o 2: prefrágil; 3 o más: frágil. Indica los puntos de corte de cada criterio y su fuente.",
+    apl: "Entrevista más medición de fuerza de prensión y velocidad de marcha; unos 15 min.", vc: "Reporta la validez predictiva publicada y la concordancia interevaluador con su cita.", coef: "kappa", riesgo: "fatiga, caída al caminar o molestia en la mano durante las mediciones" },
+  frail: { n: "Escala FRAIL (Morley, Malmstrom y Miller, 2012)", tec: "enc", reg: "Cuestionario", mide: "Fragilidad por autorreporte.", pob: "Adultos mayores; versión en español validada (cita la que uses).",
+    est: "5 ítems: fatiga, resistencia, deambulación, enfermedades y pérdida de peso.", pun: "0: robusto; 1 o 2: prefrágil; 3 a 5: frágil.", apl: "Encuesta por entrevista, unos 3 min.", vc: "Reporta la validez y confiabilidad de la versión en español con su cita.", coef: "kr20", riesgo: "riesgo mínimo; solo preguntas" },
+  tilburg: { n: "Indicador de Fragilidad de Tilburg, TFI (Gobbens et al., 2010)", tec: "enc", reg: "Cuestionario", mide: "Fragilidad multidimensional (física, psicológica y social).", pob: "Adultos mayores de la comunidad; versión en español validada (cita la que uses).",
+    est: "15 ítems: dominio físico (8), psicológico (4) y social (3).", pun: "Total de 0 a 15; un puntaje ≥ 5 indica fragilidad.", apl: "Encuesta autoaplicada o por entrevista, unos 10 min.", vc: "Reporta la consistencia interna y la validez de la versión en español con su cita.", coef: "kr20", riesgo: "riesgo mínimo; preguntas sobre aspectos psicológicos y sociales" },
+  ipaq: { n: "Cuestionario Internacional de Actividad Física, IPAQ versión corta (Craig et al., 2003)", tec: "enc", reg: "Cuestionario", mide: "Actividad física de los últimos 7 días.", pob: "Adultos de 15 a 69 años; en mayores de 69, justifica su uso o considera una escala para adultos mayores (p. ej., PASE).",
+    est: "7 ítems: actividad vigorosa, moderada, caminata (días y minutos) y tiempo sentado.", pun: "MET-min/semana (caminata 3,3; moderada 4,0; vigorosa 8,0) y categorías bajo, moderado y alto según el protocolo de puntuación del IPAQ.",
+    apl: "Encuesta por entrevista, unos 5 a 10 min.", vc: "Reporta la confiabilidad test-retest y la validez de criterio publicadas con su cita.", coef: "cci", riesgo: "riesgo mínimo; solo preguntas" },
+  womac: { n: "Índice WOMAC (Bellamy et al., 1988)", tec: "enc", reg: "Cuestionario", mide: "Dolor, rigidez y capacidad funcional en artrosis de rodilla o cadera.", pob: "Personas con artrosis de rodilla o cadera; versión en español validada.",
+    est: "24 ítems: dolor (5), rigidez (2) y capacidad funcional (17).", pun: "Likert de 0 a 4; total de 0 a 96 (a mayor puntaje, peor estado).", apl: "Encuesta autoaplicada o por entrevista, unos 10 min.", vc: "Reporta la consistencia interna y la validez de la versión en español con su cita.", coef: "alfa", riesgo: "riesgo mínimo; solo preguntas" },
+  whoqolold: { n: "WHOQOL-OLD (Power et al., 2005)", tec: "enc", reg: "Cuestionario", mide: "Calidad de vida percibida en adultos mayores.", pob: "Adultos mayores; versión en español validada (cita la que uses).",
+    est: "24 ítems en 6 facetas de 4 ítems: habilidades sensoriales; autonomía; actividades pasadas, presentes y futuras; participación social; muerte y morir; e intimidad.", pun: "Likert de 1 a 5; total de 24 a 120 (o transformado de 0 a 100). Indica cómo establecerás los niveles y con qué fuente.",
+    apl: "Encuesta autoaplicada o por entrevista, unos 10 a 15 min.", vc: "Reporta la consistencia interna por faceta y total con su cita.", coef: "alfa", riesgo: "malestar emocional en la faceta de muerte y morir" },
+  whoqolbref: { n: "WHOQOL-BREF (WHOQOL Group, 1998)", tec: "enc", reg: "Cuestionario", mide: "Calidad de vida percibida.", pob: "Adultos y adultos mayores; versión en español validada.",
+    est: "26 ítems: 2 generales y 4 dominios (salud física, psicológica, relaciones sociales y ambiente).", pun: "Likert de 1 a 5; puntajes por dominio transformados de 0 a 100.", apl: "Encuesta autoaplicada o por entrevista, unos 10 a 15 min.", vc: "Reporta la consistencia interna por dominio con su cita.", coef: "alfa", riesgo: "riesgo mínimo; preguntas sobre aspectos personales" },
+  sf36: { n: "Cuestionario de salud SF-36 (Ware y Sherbourne, 1992)", tec: "enc", reg: "Cuestionario", mide: "Calidad de vida relacionada con la salud.", pob: "Población general y clínica; versión en español validada.",
+    est: "36 ítems en 8 dimensiones (función física, rol físico, dolor, salud general, vitalidad, función social, rol emocional y salud mental).", pun: "Cada dimensión de 0 a 100; componentes sumario físico y mental.", apl: "Encuesta autoaplicada o por entrevista, unos 10 a 15 min.", vc: "Reporta la consistencia interna con su cita.", coef: "alfa", riesgo: "riesgo mínimo; preguntas sobre aspectos personales" },
+  moca: { n: "Montreal Cognitive Assessment, MoCA (Nasreddine et al., 2005)", tec: "enc", reg: "Formulario de la prueba", mide: "Función cognitiva global (tamizaje de deterioro cognitivo leve).", pob: "Adultos mayores; versión en español disponible (verifica la licencia o certificación requerida).",
+    est: "Dominios: visuoespacial y ejecutiva, denominación, memoria, atención, lenguaje, abstracción, recuerdo diferido y orientación.", pun: "Total de 0 a 30; se suma 1 punto si la escolaridad es ≤ 12 años. Un puntaje < 26 sugiere deterioro (ajusta el punto de corte a la población y cita la fuente).",
+    apl: "Prueba aplicada por un evaluador capacitado, unos 10 min.", vc: "Reporta la validez y confiabilidad publicadas con su cita.", coef: "cci", riesgo: "ansiedad o frustración ante tareas cognitivas; hallazgo de posible deterioro" },
+  mmse: { n: "Mini-Mental State Examination, MMSE (Folstein et al., 1975)", tec: "enc", reg: "Formulario de la prueba", mide: "Función cognitiva global.", pob: "Adultos mayores; versión en español validada.",
+    est: "Orientación, registro, atención y cálculo, recuerdo, lenguaje y praxis.", pun: "Total de 0 a 30; punto de corte habitual 23/24, ajustado por escolaridad (cita la fuente).", apl: "Prueba aplicada por un evaluador, unos 10 min.", vc: "Reporta la validez y confiabilidad de la versión en español con su cita.", coef: "cci", riesgo: "ansiedad o frustración ante tareas cognitivas; hallazgo de posible deterioro" },
+  vmarcha: { n: "Prueba de velocidad de marcha habitual en 4 m", tec: "obs", reg: "Ficha de registro de la medición", mide: "Velocidad de marcha habitual, en metros por segundo.", pob: "Adultos mayores; componente del SPPB y del EWGSOP2.",
+    est: "Recorrido de 4 m a paso habitual, con zonas de aceleración y desaceleración; 2 intentos.", pun: "m/s = distancia ÷ tiempo; se registra el mejor intento o el promedio. Una velocidad ≤ 0,8 m/s indica bajo rendimiento físico (EWGSOP2, 2019).",
+    apl: "Medición directa con cronómetro, unos 5 min; puede usar su ayuda técnica habitual.", vc: "Confiabilidad test-retest alta en adultos mayores (cita la fuente).", coef: "cci", riesgo: "caída o tropiezo al caminar" },
+  tug: { n: "Timed Up and Go, TUG (Podsiadlo y Richardson, 1991)", tec: "obs", reg: "Ficha de registro de la medición", mide: "Movilidad funcional y riesgo de caídas.", pob: "Adultos mayores.",
+    est: "Levantarse de una silla, caminar 3 m, girar, volver y sentarse.", pun: "Tiempo en segundos; ≥ 13,5 s indica riesgo de caídas en adultos mayores de la comunidad (Shumway-Cook et al., 2000).", apl: "Medición directa con cronómetro, unos 3 min.", vc: "Confiabilidad test-retest e interevaluador alta (cita la fuente).", coef: "cci", riesgo: "caída o tropiezo al levantarse y girar" },
+  wemwbs: { n: "Escala de Bienestar Mental de Warwick-Edinburgh, WEMWBS (Tennant et al., 2007)", tec: "enc", reg: "Cuestionario", mide: "Bienestar mental positivo.", pob: "Adultos; versión en español validada (cita la que uses).",
+    est: "14 ítems unidimensionales.", pun: "Likert de 1 a 5; total de 14 a 70.", apl: "Encuesta autoaplicada o por entrevista, unos 5 min.", vc: "Reporta la consistencia interna y la validez de la versión en español con su cita.", coef: "alfa", riesgo: "malestar emocional al responder sobre el estado de ánimo" },
+  panas: { n: "Escala de Afecto Positivo y Negativo, PANAS (Watson, Clark y Tellegen, 1988)", tec: "enc", reg: "Cuestionario", mide: "Afecto positivo y negativo.", pob: "Adultos; versión en español validada.",
+    est: "20 ítems: 10 de afecto positivo y 10 de afecto negativo.", pun: "Likert de 1 a 5; cada escala de 10 a 50.", apl: "Encuesta autoaplicada o por entrevista, unos 5 min.", vc: "Reporta la consistencia interna por escala con su cita.", coef: "alfa", riesgo: "malestar emocional al responder sobre el estado de ánimo" },
+  bapq: { n: "Cuestionario breve de percepciones del envejecimiento, B-APQ (Sexton et al., 2014)", tec: "enc", reg: "Cuestionario", mide: "Autopercepción del envejecimiento.", pob: "Adultos mayores; verifica la versión en español y su validación.",
+    est: "17 ítems en 5 dimensiones: temporalidad crónica, temporalidad cíclica, consecuencias y control positivos, consecuencias y control negativos, y representaciones emocionales.", pun: "Likert de 1 a 5 por ítem; puntaje por dimensión (cita cómo se interpreta).", apl: "Encuesta autoaplicada o por entrevista, unos 10 min.", vc: "Reporta la consistencia interna por dimensión con su cita.", coef: "alfa", riesgo: "riesgo mínimo; preguntas sobre la propia vejez" },
+  adherencia: { n: "Ficha de registro de asistencia al programa de rehabilitación", tec: "doc", reg: "Ficha de recolección de datos", mide: "Adherencia: porcentaje de sesiones asistidas respecto de las programadas.", pob: "Pacientes del programa de rehabilitación del hospital.",
+    est: "Sesiones programadas, sesiones asistidas, inasistencias y motivo (si consta).", pun: "% de adherencia = sesiones asistidas ÷ programadas × 100; adherente si alcanza el punto de corte que definas con su fuente (p. ej., ≥ 80 %).", apl: "Análisis documental del registro del servicio, con autorización institucional.", vc: "Validez de contenido de la ficha por 3 expertos; control de calidad por doble digitación.", coef: "nd", riesgo: "riesgo para la confidencialidad de los datos clínicos" },
+  ficha_tc: { n: "Ficha de práctica del Tai Chi (elaborada por las investigadoras)", tec: "enc", tecAlt: ["doc"], reg: "Ficha de recolección de datos", mide: "Práctica del Tai Chi: antigüedad, frecuencia y duración.", pob: "Usuarios del programa de Tai Chi.",
+    est: "Datos generales; antigüedad en meses, sesiones por semana y minutos por sesión (verificables con el registro de asistencia).", pun: "Variables numéricas (meses, sesiones por semana, minutos por semana) y su categorización con la fuente que la respalde.", apl: "Entrevista y revisión del registro de asistencia, unos 5 min.", vc: "Validez de contenido por 3 expertos; concordancia entre autorreporte y registro.", coef: "cci", riesgo: "riesgo mínimo; solo preguntas" },
+  ewgsop2: { n: "Algoritmo EWGSOP2 (Cruz-Jentoft et al., 2019): dinamometría, masa muscular por bioimpedancia y rendimiento físico", tec: "obs", reg: "Ficha de registro de las mediciones", mide: "Sarcopenia (probable, confirmada o severa).", pob: "Adultos mayores.",
+    est: "Fuerza de prensión (dinamómetro), masa muscular esquelética apendicular por bioimpedancia (IMME, kg/m²) y rendimiento físico (velocidad de marcha o SPPB).", pun: "Probable: fuerza baja (< 27 kg varones; < 16 kg mujeres). Confirmada: además IMME bajo (< 7,0 kg/m² varones; < 5,5 kg/m² mujeres). Severa: además bajo rendimiento físico (≤ 0,8 m/s o SPPB ≤ 8).",
+    apl: "Medición directa, unos 20 min. Bioimpedancia según el protocolo del equipo (ayuno de 2 a 4 h, vejiga vacía, sin ejercicio previo); contraindicada con marcapasos.", vc: "Reporta la validez y confiabilidad de cada componente con su cita.", coef: "cci", riesgo: "molestia en la mano, caída al caminar; la bioimpedancia está contraindicada con marcapasos" },
+  sociodem: { n: "Ficha de datos sociodemográficos y clínicos", tec: "enc", tecAlt: ["doc"], reg: "Ficha de recolección de datos", mide: "Edad, sexo, grado de instrucción, estado civil, comorbilidades y otros datos de caracterización.", pob: "Participantes del estudio.", est: "Ítems cerrados.", pun: "Frecuencias y porcentajes; edad en años.", apl: "Entrevista o revisión de la historia clínica, unos 3 min.", vc: "Validez de contenido por 3 expertos.", coef: "nd", riesgo: "riesgo para la confidencialidad" },
+  programa: { n: "Programa de intervención (no es un instrumento de medición)", tec: "na", reg: "Anexo del programa", mide: "Es la variable independiente: se describe, no se mide.", pob: "Participantes del estudio.",
+    est: "Objetivos, número de sesiones, frecuencia, duración, intensidad, progresión, responsables y criterios de suspensión (plantillas TIDieR o CERT).", pun: "No aplica; se registra la asistencia y la adherencia.", apl: "Va completo en un anexo.", vc: "Validación del programa por 3 expertos.", coef: "nd", riesgo: "fatiga, dolor muscular o caída durante los ejercicios" },
+};
+const TEC = { enc: "Encuesta", obs: "Observación o medición directa", ent: "Entrevista", doc: "Análisis documental", mix: "Encuesta y medición directa", na: "No aplica" };
+const TEC_INSTR = { enc: "cuestionario o escala", obs: "ficha de registro o guía de observación", ent: "guía de entrevista", doc: "ficha de recolección de datos", mix: "cuestionario y ficha de registro", na: "—" };
+const COEF = {
+  alfa: "Alfa de Cronbach (ítems tipo Likert o politómicos)",
+  kr20: "Kuder-Richardson 20 (ítems dicotómicos: sí o no)",
+  cci: "Coeficiente de correlación intraclase (mediciones numéricas: test-retest o interevaluador)",
+  kappa: "Kappa de Cohen (clasificaciones categóricas entre evaluadores)",
+  nd: "No aplica (dato documental o programa): control por doble digitación o fidelidad del programa",
+};
+
+// ───────── proyectos del curso (último avance: 25 de noviembre de 2026)
+// tipo: corr (correlacional), pre (preexperimental), rs (revisión sistemática), scr (revisión de alcance)
+const PROJECTS = {
+  hernandez: { t: "Fuerza de prensión manual y flujo espiratorio máximo en adultos mayores de un Centro Integral de Atención al Adulto Mayor, Lima 2027", tipo: "corr", lugar: "un Centro Integral de Atención al Adulto Mayor (CIAM) de Lima", N: "80 adultos mayores inscritos en el programa de actividad física del CIAM (padrón del programa)", n: "80 (censal)", nNum: 80,
+    vars: [{ id: "v1", name: "Fuerza de prensión manual", esc: "int", ins: ["dinamo"] }, { id: "v2", name: "Flujo espiratorio máximo", esc: "int", ins: ["miniwright"] }],
+    objs: [["OG", "Determinar la relación entre la fuerza de prensión manual y el flujo espiratorio máximo en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de la fuerza de prensión manual en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel del flujo espiratorio máximo en adultos mayores.", "desc", ["v2"]], ["OE3", "Identificar las principales características sociodemográficas de los adultos mayores.", "desc", ["soc"]], ["OE4", "Determinar la relación entre la fuerza de prensión manual y el flujo espiratorio máximo expresado en porcentaje del valor predicho en adultos mayores.", "rel", ["v1", "v2"]]] },
+  liendo: { t: "Riesgo de sarcopenia y el desempeño funcional en adultos mayores del Centro del Adulto Mayor de EsSalud Tacna, 2026", tipo: "corr", lugar: "el Centro del Adulto Mayor de EsSalud Tacna", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Riesgo de sarcopenia", esc: "ord", ins: ["sarcf"] }, { id: "v2", name: "Desempeño funcional", esc: "ord", ins: ["sppb"] }],
+    objs: [["OG", "Determinar la relación entre el riesgo de sarcopenia y el desempeño funcional en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el riesgo de sarcopenia en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de desempeño funcional en adultos mayores.", "desc", ["v2"]], ["OE3", "Determinar la relación entre el riesgo de sarcopenia y el equilibrio en adultos mayores.", "rel", ["v1", "v2"]], ["OE4", "Determinar la relación entre el riesgo de sarcopenia y la velocidad de marcha en adultos mayores.", "rel", ["v1", "v2"]], ["OE5", "Determinar la relación entre el riesgo de sarcopenia y la fuerza de miembros inferiores (levantarse de la silla) en adultos mayores.", "rel", ["v1", "v2"]]] },
+  huamani: { t: "Depresión y capacidad funcional en adultos mayores que asisten al servicio de Medicina de Rehabilitación del Hospital Regional de Huacho, 2027", tipo: "corr", lugar: "el servicio de Medicina de Rehabilitación del Hospital Regional de Huacho", N: "277 adultos mayores (registro del servicio)", n: "85 (muestreo probabilístico aleatorio simple)", nNum: 85,
+    vars: [{ id: "v1", name: "Depresión", esc: "ord", ins: ["gds15"] }, { id: "v2", name: "Capacidad funcional", esc: "ord", ins: ["barthel", "lawton"] }],
+    objs: [["OG", "Determinar la relación entre la depresión y la capacidad funcional en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Determinar la relación entre la depresión y la dimensión autocuidado de la capacidad funcional en adultos mayores.", "rel", ["v1", "v2"]], ["OE2", "Determinar la relación entre la depresión y la dimensión movilidad de la capacidad funcional en adultos mayores.", "rel", ["v1", "v2"]]] },
+  oscanoa: { t: "Relación de fragilidad y fuerza de prensión manual en adultos mayores en el Hospital Nacional del Centro Daniel Alcides Carrión, Huancayo – 2027", tipo: "corr", lugar: "el Hospital Nacional del Centro Daniel Alcides Carrión, Huancayo", N: "[N con su fuente: registro del servicio]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Fragilidad", esc: "ord", ins: ["fried", "frail"] }, { id: "v2", name: "Fuerza de prensión manual", esc: "int", ins: ["dinamo"] }],
+    objs: [["OG", "Determinar la relación entre la fragilidad y la fuerza de prensión manual en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de fragilidad en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar la fuerza de prensión manual en adultos mayores según sexo.", "desc", ["v2"]]] },
+  benancio: { t: "Actividad física y capacidad funcional en adultos mayores con gonartrosis, en un centro fisioterapéutico, Lince - 2026", tipo: "corr", lugar: "un centro fisioterapéutico de Lince", N: "95 adultos mayores con gonartrosis atendidos en el centro (registro 2026)", n: "85 (cálculo de muestra; justifica el tipo de muestreo)", nNum: 85,
+    vars: [{ id: "v1", name: "Actividad física", esc: "ord", ins: ["ipaq"] }, { id: "v2", name: "Capacidad funcional", esc: "int", ins: ["womac", "barthel", "lawton", "sppb"] }],
+    objs: [["OG", "Determinar la relación entre la actividad física y la capacidad funcional en adultos mayores con gonartrosis.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de actividad física en adultos mayores con gonartrosis.", "desc", ["v1"]], ["OE2", "Identificar el nivel de capacidad funcional en adultos mayores con gonartrosis.", "desc", ["v2"]]] },
+  bustamante: { t: "Rendimiento físico y calidad de vida en adultos mayores que asisten a una clínica privada de Lima, 2027", tipo: "corr", lugar: "un policlínico privado de Surco, Lima", N: "90 adultos mayores del policlínico", n: "90 (censal)", nNum: 90,
+    vars: [{ id: "v1", name: "Rendimiento físico", esc: "ord", ins: ["sppb"] }, { id: "v2", name: "Calidad de vida", esc: "int", ins: ["whoqolbref", "whoqolold", "sf36"] }],
+    objs: [["OG", "Determinar la relación entre el rendimiento físico y la calidad de vida en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de rendimiento físico en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de calidad de vida en adultos mayores.", "desc", ["v2"]]] },
+  cabeza: { t: "Tai Chi y calidad de vida en adultos mayores del Centro de Atención de Medicina Complementaria, Chimbote, 2026", tipo: "corr", lugar: "el Centro de Atención de Medicina Complementaria (CAMEC) del Hospital III de EsSalud, Chimbote", N: "100 usuarios de 60 años a más del programa de Tai Chi (padrón del CAMEC, diciembre de 2026)", n: "100 (censal)", nNum: 100,
+    vars: [{ id: "v1", name: "Práctica del Tai Chi", esc: "int", ins: ["ficha_tc"] }, { id: "v2", name: "Percepción de la calidad de vida", esc: "int", ins: ["whoqolold"] }],
+    objs: [["OG", "Determinar la relación entre la práctica del Tai Chi y la percepción de la calidad de vida en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Establecer la relación entre la práctica del Tai Chi y las habilidades sensoriales en adultos mayores.", "rel", ["v1", "v2"]], ["OE2", "Establecer la relación entre la práctica del Tai Chi y la autonomía en adultos mayores.", "rel", ["v1", "v2"]], ["OE3", "Establecer la relación entre la práctica del Tai Chi y la participación social en adultos mayores.", "rel", ["v1", "v2"]]] },
+  perez: { t: "Efectos del método Tapiz Fisior® sobre la capacidad funcional en adultos mayores con riesgo de sarcopenia atendidos en el centro de terapia Move and Care Fisioterapia, durante el periodo marzo-mayo 2027", tipo: "pre", lugar: "el centro Move and Care Fisioterapia, Miraflores", N: "50 adultos mayores del Taller Tapiz en Acción (registro de Move and Care, 2026)", n: "50 (censal)", nNum: 50,
+    vars: [{ id: "v1", name: "Método Tapiz Fisior® (intervención)", esc: "nom", ins: ["programa"] }, { id: "v2", name: "Capacidad funcional", esc: "ord", ins: ["sppb", "barthel"] }],
+    objs: [["OG", "Determinar los efectos del método Tapiz Fisior® sobre la capacidad funcional en adultos mayores con riesgo de sarcopenia.", "pre", ["v2"]], ["OE1", "Determinar los efectos del método Tapiz Fisior® sobre el equilibrio en adultos mayores con riesgo de sarcopenia.", "pre", ["v2"]], ["OE2", "Determinar los efectos del método Tapiz Fisior® sobre la velocidad de marcha en adultos mayores con riesgo de sarcopenia.", "pre", ["v2"]]] },
+  cruz: { t: "Fragilidad y bienestar mental en adultos mayores atendidos en un Centro médico en Santa Anita, Lima – 2026", tipo: "corr", lugar: "un centro médico de Santa Anita, Lima", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Fragilidad", esc: "ord", ins: ["tilburg", "frail", "fried"] }, { id: "v2", name: "Bienestar mental", esc: "int", ins: ["wemwbs"] }],
+    objs: [["OG", "Determinar la relación entre la fragilidad y el bienestar mental en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de fragilidad en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de bienestar mental en adultos mayores.", "desc", ["v2"]]] },
+  fernandez: { t: "Relación entre la función cognitiva y la velocidad de la marcha en adultos mayores atendidos en un establecimiento de salud de Lima, 2026", tipo: "corr", lugar: "un establecimiento de salud de Lima", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Función cognitiva", esc: "int", ins: ["moca", "mmse"] }, { id: "v2", name: "Velocidad de la marcha", esc: "int", ins: ["vmarcha"] }],
+    objs: [["OG", "Determinar la relación entre la función cognitiva y la velocidad de la marcha en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de función cognitiva en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar la velocidad de la marcha en adultos mayores.", "desc", ["v2"]]] },
+  oria: { t: "Actividad física y bienestar emocional en adultos mayores atendidos en el Centro de Fisioterapia Especializada Move and Care, 2027", tipo: "corr", lugar: "el Centro de Fisioterapia Especializada Move and Care", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Actividad física", esc: "ord", ins: ["ipaq"] }, { id: "v2", name: "Bienestar emocional", esc: "int", ins: ["panas", "wemwbs"] }],
+    objs: [["OG", "Determinar la relación entre la actividad física y el bienestar emocional en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar el nivel de actividad física en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de bienestar emocional en adultos mayores.", "desc", ["v2"]]] },
+  soto: { t: "Autopercepción del envejecimiento y adherencia a programas de rehabilitación física en adultos mayores de un Hospital de Lima 2026", tipo: "corr", lugar: "un hospital de Lima", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Autopercepción del envejecimiento", esc: "int", ins: ["bapq"] }, { id: "v2", name: "Adherencia al programa de rehabilitación física", esc: "int", ins: ["adherencia"] }],
+    objs: [["OG", "Determinar la relación entre la autopercepción del envejecimiento y la adherencia a programas de rehabilitación física en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar la autopercepción del envejecimiento en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de adherencia a programas de rehabilitación física en adultos mayores.", "desc", ["v2"]]] },
+  alva: { t: "Relación de la sarcopenia con la capacidad funcional del adulto mayor en un hospital de Lima. 2026", tipo: "corr", lugar: "un hospital de Lima", N: "[N con su fuente]", n: "[n y tipo de muestreo]", nNum: 0,
+    vars: [{ id: "v1", name: "Sarcopenia", esc: "ord", ins: ["ewgsop2", "sarcf"] }, { id: "v2", name: "Capacidad funcional", esc: "ord", ins: ["barthel", "lawton", "sppb"] }],
+    objs: [["OG", "Determinar la relación entre la sarcopenia y la capacidad funcional en adultos mayores.", "rel", ["v1", "v2"]], ["OE1", "Identificar la frecuencia de sarcopenia en adultos mayores.", "desc", ["v1"]], ["OE2", "Identificar el nivel de capacidad funcional en adultos mayores.", "desc", ["v2"]]] },
+  aguirre: { t: "Efectos de intervenciones de entrenamiento sobre el desempeño de la marcha ante obstáculos en adultos mayores: revisión sistemática", tipo: "rs", designs: ["eca", "noal"], prisma: "PRISMA-P 2015 y PRISMA 2020", registro: "PROSPERO", medida: "dme" },
+  espinoza: { t: "Fuerza de los flexores plantares y control postural en adultos mayores: revisión sistemática", tipo: "rs", designs: ["obs"], prisma: "PRISMA-P 2015 y PRISMA 2020", registro: "PROSPERO", medida: "r" },
+  valencia: { t: "Uso de dispositivos portátiles para la evaluación del equilibrio y el riesgo de caídas en adultos mayores: una revisión de alcance", tipo: "scr", designs: ["mix"], prisma: "Manual JBI y PRISMA-ScR", registro: "OSF", medida: "desc" },
+};
+const ROSTER = [
+  ["Aguirre Silva, Cyntia Berenise", "aguirre"], ["Alva Pflücker, Maritza Inés", "alva"], ["Benancio Milla, Ketty Ofelia", "benancio"], ["Bustamante Avalos, Lizbeth Jenifer", "bustamante"],
+  ["Cabeza Landa, Cirila", "cabeza"], ["Calderón Pantoja, Melina Mercedes", "perez"], ["Cruz Leiva, Elizabeth Briggith", "cruz"], ["De la Cruz Pisfil, Marianella Luz", "cabeza"],
+  ["Espinoza Raymondis, Gloria Marleny", "espinoza"], ["Fernández Rojas, Norma Diana", "fernandez"], ["Gómez Pérez, Lisbety", "fernandez"], ["Hernández Espinoza, Luis Enrique", "hernandez"],
+  ["Hortega Ortiz, Elizabeth", "bustamante"], ["Huamaní Serrano, Alexander", "huamani"], ["Koenig Villasis, Roberto Carlos", "cruz"], ["Liendo Velásquez, Diana Alejandra", "liendo"],
+  ["Martínez Espinoza, Rosalía Harumi", "valencia"], ["Mendoza Larios, Magally Amparo", "benancio"], ["Oria Terrazo, Diego Renzo", "oria"], ["Oroz Huayllas, Katherine Nicole", "espinoza"],
+  ["Oscanoa Tinoco, Anny Abigail", "oscanoa"], ["Palacios Olazo, Lesly Diana", "oria"], ["Pérez Galloza, Abel Eduardo", "perez"], ["Pisfil Chafloque, Melchora del Milagro", "hernandez"],
+  ["Soto Quesada, Iván Alexander", "soto"], ["Valencia Gómez Velásquez, Nelda Angélica", "valencia"], ["Vela Saravia, Rosa Pamela", "aguirre"], ["Yañez Pozo, Magali Juana", "oscanoa"],
+];
+const team = (pid) => ROSTER.filter(([, p]) => p === pid).map(([n]) => n);
+
+// ───────── teoría: mini lecciones con preguntas que se pueden fallar
+// q: [enunciado, [[opción, correcta(1/0), retroalimentación], ...]]
+const LESSONS = [
+  { id: "l1", ic: "🧰", t: "3.7.1 Técnica e instrumento", src: "Guía UPNW, sección 7.7 y figura 1",
+    body: `<p>La <b>técnica</b> es el procedimiento para obtener el dato y el <b>instrumento</b> es el soporte donde queda registrado. Deben ser coherentes (figura 1 de la guía):</p>
+<table class="pt"><tr><th>Técnica</th><th>Instrumento</th></tr><tr><td>Encuesta</td><td>Cuestionario o escala</td></tr><tr><td>Observación</td><td>Guía de observación (procesos prolongados) o lista de cotejo (secuencia de pasos)</td></tr><tr><td>Entrevista</td><td>Guía de entrevista</td></tr><tr><td>Análisis documental</td><td>Ficha de captura o recolección de datos</td></tr></table>
+<p class="small">En fisioterapia, una medición física (dinamómetro, flujómetro, cronómetro) se declara como <b>observación o medición directa</b> y el dato se anota en una <b>ficha de registro</b>. Indica también si la fuente es primaria (el participante) o secundaria (historias clínicas, registros).</p>`,
+    qs: [
+      ["Aplicarás la GDS-15 leyendo cada pregunta al adulto mayor y marcando su respuesta. ¿Qué par técnica–instrumento declaras?", [["Encuesta – cuestionario (escala)", 1, "Correcto: aunque la leas tú, la técnica sigue siendo la encuesta y la GDS-15 es una escala."], ["Observación – lista de cotejo", 0, "La lista de cotejo verifica pasos que observas; aquí el dato es lo que responde la persona."], ["Análisis documental – ficha de captura", 0, "No sacas el dato de un documento: lo preguntas directamente."]]],
+      ["Medirás la fuerza de prensión con un dinamómetro digital. ¿Qué declaras?", [["Observación o medición directa – ficha de registro de la medición", 1, "Correcto: el dato sale de la medición y queda anotado en la ficha."], ["Encuesta – cuestionario", 0, "No hay preguntas: el dato es la fuerza en kg que lees en el equipo."], ["Entrevista – guía de entrevista", 0, "La entrevista recoge opiniones o relatos; la fuerza se mide."]]],
+      ["Obtendrás el número de sesiones asistidas del registro del servicio de rehabilitación. ¿Qué declaras?", [["Análisis documental – ficha de recolección de datos", 1, "Correcto: es una fuente secundaria y necesitas autorización de la institución."], ["Encuesta – cuestionario", 0, "No le preguntas al paciente: copias el dato del registro."], ["Observación – guía de observación", 0, "No observas sesiones: revisas un documento."]]],
+    ] },
+  { id: "l2", ic: "🗂️", t: "3.7.2 Ficha técnica del instrumento", src: "Guía UPNW, 7.7; diapositivas 7 y 8",
+    body: `<p>Cada instrumento lleva una <b>ficha técnica</b> con seis campos:</p><ol class="small"><li><b>Nombre y autor</b>: nombre completo, siglas, autor y año del original; adaptación al español o al Perú.</li><li><b>Objetivo y población</b>: qué mide y en quiénes se validó.</li><li><b>Estructura</b>: ítems, dimensiones o secciones, las mismas de tu matriz de la semana 9.</li><li><b>Puntuación</b>: valores por ítem, rango total y puntos de corte <b>con su fuente</b>.</li><li><b>Aplicación</b>: autoaplicado, por entrevista u observación; tiempo; materiales; protocolo.</li><li><b>Validez y confiabilidad</b>: coeficientes publicados y tu plan propio.</li></ol><p class="small">Si el protocolo ya está en tus bases teóricas, trasládalo a 3.7.2 y añade el plan de confiabilidad.</p>`,
+    qs: [
+      ["Tu ficha técnica del SPPB dice «Puntuación: de 0 a 12». ¿Qué falta?", [["Los puntos de corte que usarás y la fuente que los respalda", 1, "Correcto: sin la fuente, el nivel «bajo» o «alto» no tiene sustento."], ["El número de páginas del instrumento", 0, "No es un dato de la ficha técnica."], ["Nada: el rango basta", 0, "El rango no dice cómo clasificarás a los participantes."]]],
+      ["Las dimensiones que pones en la ficha técnica deben coincidir con…", [["Las dimensiones de tu matriz de operacionalización (semana 9)", 1, "Correcto: ficha, matriz y objetivos específicos hablan de lo mismo."], ["Las que sugiera la IA", 0, "La IA puede inventar dimensiones; manda el instrumento original y tu matriz."], ["Cualquier agrupación de ítems que te parezca lógica", 0, "Dividir un instrumento en dimensiones exige una fuente (p. ej., la GDS-15 es unidimensional)."]]],
+    ] },
+  { id: "l3", ic: "✅", t: "3.7.3 y 3.7.4 Validez y confiabilidad", src: "Guía UPNW, tabla 8 y anexo 3",
+    body: `<p><b>Validez de contenido</b>: juicio de expertos con el formato del <b>anexo 3</b> (pertinencia, relevancia y claridad de cada ítem). Para <b>segundas especialidades</b> se requieren <b>3 expertos</b> (maestría 5; doctorado 10).</p><p><b>Confiabilidad</b>: prueba piloto con aproximadamente el <b>10 % de la muestra</b>, con el coeficiente que corresponde al tipo de dato:</p>
+<table class="pt"><tr><th>Tipo de dato</th><th>Coeficiente</th></tr><tr><td>Ítems Likert o politómicos</td><td>Alfa de Cronbach</td></tr><tr><td>Ítems dicotómicos (sí o no)</td><td>Kuder-Richardson 20</td></tr><tr><td>Medición numérica repetida o por dos evaluadores</td><td>Coeficiente de correlación intraclase (CCI)</td></tr><tr><td>Clasificación categórica por dos evaluadores</td><td>Kappa de Cohen</td></tr></table>
+<p class="small">Si el instrumento ya está validado en tu población, reporta los coeficientes publicados y aun así planifica tu confiabilidad propia en el piloto.</p>`,
+    qs: [
+      ["¿Cuántos expertos deben validar tu instrumento en la segunda especialidad?", [["3", 1, "Correcto: tabla 8 de la guía UPNW."], ["5", 0, "Cinco es para maestría."], ["10", 0, "Diez es para doctorado."]]],
+      ["Tu muestra es de 85 adultos mayores. ¿De qué tamaño es el piloto de confiabilidad?", [["Unas 9 personas (≈ 10 %), de preferencia con características similares a la muestra", 1, "Correcto: la guía pide aproximadamente el 10 %."], ["Las 85 personas", 0, "Eso ya es el estudio, no un piloto."], ["2 personas", 0, "Es demasiado poco para estimar un coeficiente."]]],
+      ["Dos fisioterapeutas medirán el tiempo del TUG a los mismos participantes. ¿Qué coeficiente reportas?", [["Coeficiente de correlación intraclase (CCI)", 1, "Correcto: es una medición numérica entre evaluadores."], ["Alfa de Cronbach", 0, "Alfa es para la consistencia interna de ítems de un cuestionario."], ["Kuder-Richardson 20", 0, "KR-20 es para ítems dicotómicos."]]],
+      ["La GDS-15 tiene respuestas sí o no. ¿Qué coeficiente de consistencia interna corresponde?", [["Kuder-Richardson 20", 1, "Correcto: es el coeficiente para ítems dicotómicos."], ["Coeficiente de correlación intraclase", 0, "El CCI es para mediciones numéricas repetidas o entre evaluadores."], ["Kappa de Cohen", 0, "Kappa mide concordancia entre evaluadores en clasificaciones."]]],
+    ] },
+  { id: "l4", ic: "📊", t: "3.8 Plan de procesamiento y análisis", src: "Guía UPNW, 7.8; diapositivas 5, 9 y 12",
+    body: `<p>Se planifica <b>por objetivo</b>, en cuatro pasos (árbol de decisión):</p><ol class="small"><li>¿Qué busca el objetivo? Describir, relacionar, comparar grupos o comparar antes y después.</li><li>¿Qué escala tienen las variables? Nominal, ordinal o intervalo/razón (matriz de la semana 9).</li><li>¿Son normales los datos? Shapiro-Wilk si n &lt; 50; Kolmogorov-Smirnov (con corrección de Lilliefors) si n ≥ 50.</li><li>Elige y justifica: <b>paramétrica</b> si es cuantitativa y normal; si no, su <b>alternativa no paramétrica</b>. Escribe ambas.</li></ol>
+<table class="pt"><tr><th>Objetivo</th><th>Paramétrica</th><th>No paramétrica</th></tr><tr><td>Relación entre dos cuantitativas</td><td>r de Pearson</td><td>Rho de Spearman</td></tr><tr><td>Relación con al menos una ordinal</td><td>—</td><td>Rho de Spearman (o Tau-b de Kendall)</td></tr><tr><td>Asociación entre dos categóricas</td><td colspan="2">Chi-cuadrado (exacta de Fisher si hay frecuencias esperadas &lt; 5)</td></tr><tr><td>Dos grupos independientes</td><td>t de Student</td><td>U de Mann-Whitney</td></tr><tr><td>Tres o más grupos</td><td>ANOVA de un factor</td><td>H de Kruskal-Wallis</td></tr><tr><td>Antes y después (mismo grupo)</td><td>t de Student relacionada</td><td>Wilcoxon</td></tr></table>
+<p class="small">Cierra con: software y versión, estadística descriptiva (media y DE, o mediana y RIC; frecuencias y porcentajes), prueba de normalidad, nivel de significancia (α = 0,05), intervalos de confianza al 95 % y tamaño del efecto.</p>`,
+    qs: [
+      ["Relación entre fuerza de prensión (kg) y FEM (L/min); ambas con distribución normal.", [["r de Pearson", 1, "Correcto: dos variables cuantitativas normales."], ["Chi-cuadrado", 0, "Chi-cuadrado es para dos variables categóricas."], ["t de Student para muestras independientes", 0, "La t compara medias de dos grupos; aquí relacionas dos variables."]]],
+      ["SPPB antes y después de 12 semanas en el mismo grupo; los datos no son normales.", [["Prueba de rangos con signo de Wilcoxon", 1, "Correcto: mediciones relacionadas sin normalidad."], ["U de Mann-Whitney", 0, "Mann-Whitney es para dos grupos independientes; aquí es el mismo grupo."], ["t de Student para muestras relacionadas", 0, "Sería la opción si fueran normales."]]],
+      ["Relación entre el nivel FRAIL (robusto, prefrágil, frágil) y la fuerza de prensión (kg).", [["Rho de Spearman", 1, "Correcto: una variable es ordinal. Kruskal-Wallis también serviría si comparas la fuerza entre los tres niveles."], ["r de Pearson", 0, "Pearson exige dos variables cuantitativas; FRAIL en niveles es ordinal."], ["Chi-cuadrado", 0, "La fuerza en kg es cuantitativa; no la conviertas en categorías sin necesidad."]]],
+      ["Asociación entre sexo y dependencia en Lawton (sí o no).", [["Chi-cuadrado de Pearson (exacta de Fisher si las esperadas son < 5)", 1, "Correcto: dos variables nominales."], ["Rho de Spearman", 0, "Spearman es para variables al menos ordinales."], ["t de Student", 0, "No hay una variable cuantitativa que comparar."]]],
+      ["Fuerza (kg) en quienes tienen o no fatiga (FRAIL 0/1); los datos son normales.", [["t de Student para muestras independientes", 1, "Correcto: compara medias de dos grupos independientes con normalidad."], ["Wilcoxon", 0, "Wilcoxon es para mediciones relacionadas del mismo grupo."], ["r de Pearson", 0, "La fatiga es dicotómica: comparas grupos, no correlacionas."]]],
+      ["Tu muestra es de 40 participantes. ¿Qué prueba de normalidad usas?", [["Shapiro-Wilk", 1, "Correcto: n < 50."], ["Kolmogorov-Smirnov", 0, "Se usa con n ≥ 50."], ["Chi-cuadrado", 0, "No es la prueba de normalidad que pide el curso."]]],
+    ] },
+  { id: "l5", ic: "⚖️", t: "3.9 Aspectos éticos y de integridad", src: "Guía UPNW, 7.9 y anexo 8; diapositiva 13",
+    body: `<p>El apartado ético debe ser <b>propio de tu estudio</b>, no genérico. Incluye:</p><ol class="small"><li>Principios bioéticos (autonomía, beneficencia, no maleficencia y justicia) y la Declaración de Helsinki.</li><li>Aprobación del Comité Institucional de Ética e Integridad Científica (CIEIC) y carta de autorización de la institución.</li><li>Consentimiento informado (modelo del anexo 8): riesgos (mínimo 100 palabras) y beneficios (mínimo 150 palabras) de tu estudio.</li><li>Confidencialidad: códigos en lugar de nombres, custodia de los datos y quién accede a ellos.</li><li>Riesgos de las pruebas en adultos mayores y cómo se controlarán.</li><li>Qué se hará con hallazgos clínicos de riesgo (derivación).</li><li>Integridad: Turnitin (similitud máxima del 20 % y de 4 % por fuente), autoría responsable y declaración del uso de IA.</li></ol>`,
+    qs: [
+      ["Durante la prueba de equilibrio del SPPB, un participante se marea. ¿Qué debe decir tu protocolo?", [["Suspender la prueba, sentarlo, controlar signos vitales, registrar el evento y derivarlo si persiste", 1, "Correcto: es un criterio de suspensión que debe estar escrito en 3.9 y en el procedimiento."], ["Continuar para no perder el dato", 0, "La seguridad del participante va antes que el dato (no maleficencia)."], ["Excluirlo del estudio sin registrar nada", 0, "Los eventos adversos se registran y se reportan."]]],
+      ["Tu estudio solo usará datos de historias clínicas, sin contacto con los pacientes. ¿Qué necesitas?", [["Permiso de la institución que tiene los datos y la evaluación del CIEIC", 1, "Correcto: la guía indica que, si una institución tiene los datos, se debe solicitar su permiso; el CIEIC decide la aprobación o exoneración."], ["Nada, porque los datos ya existen", 0, "Siguen siendo datos personales de salud."], ["Solo el visto bueno de tu asesor", 0, "El asesor no reemplaza la autorización institucional ni al comité."]]],
+      ["¿Cuál es el porcentaje máximo de similitud que acepta la universidad en Turnitin?", [["20 %, y ninguna fuente por encima del 4 %", 1, "Correcto: sección 7.9 de la guía."], ["30 %", 0, "Supera el máximo institucional."], ["No hay límite si citas bien", 0, "Sí lo hay: 20 % global y 4 % por fuente."]]],
+    ] },
+  { id: "l6", ic: "🔎", t: "Ruta RS: métodos del protocolo (PRISMA-P 11 y 14 a 17)", src: "PRISMA-P 2015; diapositiva 14",
+    body: `<table class="pt"><tr><th>Ítem</th><th>Qué redactar</th></tr><tr><td>11a–b</td><td>Gestor de referencias, eliminación de duplicados y cribado en dos fases (título y resumen; texto completo) por dos revisores independientes, con resolución de desacuerdos.</td></tr><tr><td>11c</td><td>Formulario de extracción piloteado y extracción por duplicado.</td></tr><tr><td>14</td><td>Herramienta de riesgo de sesgo según el diseño: RoB 2 (ECA), ROBINS-I (no aleatorizados), JBI (observacionales).</td></tr><tr><td>15</td><td>Criterios para metaanalizar, medida de efecto, heterogeneidad (I²) o síntesis sin metaanálisis (SWiM).</td></tr><tr><td>16–17</td><td>Sesgo de publicación (embudo solo con 10 o más estudios) y certeza de la evidencia con GRADE.</td></tr></table>
+<p class="small">Revisión de alcance: extracción y síntesis descriptiva según JBI y PRISMA-ScR; la evaluación crítica es opcional.</p>`,
+    qs: [
+      ["Tu revisión incluirá ECA y estudios no aleatorizados. ¿Qué herramientas de riesgo de sesgo declaras?", [["RoB 2 para los ECA y ROBINS-I para los no aleatorizados", 1, "Correcto: una herramienta por diseño."], ["Escala de Jadad para todos", 0, "Jadad es antigua y no evalúa dominios de sesgo; no sirve para no aleatorizados."], ["No hace falta evaluar el riesgo de sesgo", 0, "Es un ítem obligatorio de PRISMA-P (ítem 14)."]]],
+      ["¿Cuándo corresponde un gráfico de embudo para el sesgo de publicación?", [["Cuando hay 10 o más estudios en el metaanálisis", 1, "Correcto: con menos estudios el embudo no es interpretable."], ["Siempre", 0, "Con pocos estudios el embudo no es interpretable."], ["Solo en revisiones de alcance", 0, "Las revisiones de alcance no estiman efectos."]]],
+    ] },
+];
+
+// ───────── procedimiento (ordenar)
+const PROC_STEPS = [
+  "Obtener la aprobación del CIEIC",
+  "Solicitar la carta de autorización de la institución",
+  "Coordinar fechas y capacitar a los evaluadores en el protocolo",
+  "Aplicar la prueba piloto y estimar la confiabilidad",
+  "Verificar los criterios de selección y firmar el consentimiento informado",
+  "Aplicar los instrumentos según el protocolo",
+  "Codificar las fichas y hacer la doble digitación en Excel",
+  "Depurar la base de datos y custodiarla con acceso restringido",
+];
+const PROC_STEPS_PRE = [
+  "Obtener la aprobación del CIEIC",
+  "Solicitar la carta de autorización de la institución",
+  "Capacitar a los evaluadores y estandarizar el programa (anexo)",
+  "Verificar los criterios de selección y firmar el consentimiento informado",
+  "Aplicar la evaluación inicial (pretest)",
+  "Ejecutar el programa de intervención y registrar la asistencia",
+  "Aplicar la evaluación final (postest) con el mismo protocolo",
+  "Codificar las fichas, hacer la doble digitación y custodiar la base",
+];
+
+// ───────── ética: lista de cotejo con plantillas
+const ETICA = [
+  ["Principios bioéticos y Declaración de Helsinki", "El estudio se regirá por los principios bioéticos de autonomía, beneficencia, no maleficencia y justicia, y por la Declaración de Helsinki de la Asociación Médica Mundial (2024). [Explica cómo se aplica cada principio en tu estudio.]"],
+  ["Aprobación del CIEIC y autorización de la institución", "El proyecto se presentará al Comité Institucional de Ética e Integridad Científica (CIEIC) de la Universidad Privada Norbert Wiener y la recolección se iniciará solo tras su aprobación. Además, se solicitará la carta de autorización de {lugar}."],
+  ["Consentimiento informado con riesgos y beneficios propios del estudio", "Cada participante firmará el consentimiento informado (anexo) según el modelo institucional, que describirá el propósito, los procedimientos ({pruebas}), la duración aproximada de [minutos], los riesgos y los beneficios, y su derecho a retirarse en cualquier momento sin perjuicio."],
+  ["Confidencialidad: códigos y custodia de los datos", "Los datos se registrarán con códigos y no con nombres. La base de datos se guardará [dónde, con contraseña] y solo accederán [quiénes]; se conservará [tiempo] y luego se eliminará."],
+  ["Riesgos de las pruebas en adultos mayores y su control", "Las pruebas implican riesgos mínimos: {riesgos}. Para controlarlos, [medidas: evaluador al lado, superficie segura, pausas, criterios de suspensión]."],
+  ["Hallazgos clínicos de riesgo: derivación", "Si se identifica un hallazgo de riesgo ([ejemplo propio de tu estudio]), se informará al participante y se le derivará a [servicio o profesional] de {lugar}."],
+  ["Integridad: Turnitin, autoría y declaración del uso de IA", "El informe se revisará con Turnitin (similitud máxima del 20 % y no más de 4 % por fuente). Las autoras y autores declaran su contribución y que no tienen conflictos de interés. El uso de IA se limitó a [qué tarea] y cada sugerencia se verificó en la fuente original."],
+];
+
+// ───────── revisión cruzada (diapositiva 15)
+const CROSS = [
+  "Cada variable tiene técnica e instrumento coherentes con la figura 1",
+  "Cada instrumento tiene ficha técnica con validez y confiabilidad citadas",
+  "Hay plan de validez (3 expertos) y de confiabilidad propia (piloto)",
+  "Cada objetivo tiene prueba estadística acorde a la escala de medición",
+  "El apartado ético incluye riesgos y medidas propias de adultos mayores",
+];
+const CROSS_RS = [
+  "La gestión de referencias, la selección y la extracción están descritas con dos revisores",
+  "Hay una herramienta de riesgo de sesgo por cada diseño incluido",
+  "Están los criterios previos para metaanalizar o la síntesis alternativa",
+  "Se declara cómo se evaluará el sesgo de publicación y la certeza (GRADE)",
+  "Se declara el registro del protocolo, la exoneración del comité y las enmiendas",
+];
+
+// ───────── ruta RS
+const RS_TOOLS = {
+  eca: ["RoB 2 (Cochrane) para ensayos controlados aleatorizados", "eca"],
+  noal: ["ROBINS-I para estudios de intervención no aleatorizados", "noal"],
+  obs: ["Listas de verificación JBI para estudios analíticos transversales y de cohorte", "obs"],
+  nos: ["Escala Newcastle-Ottawa para estudios observacionales", "obs"],
+  amstar: ["AMSTAR 2 para revisiones sistemáticas", "x"],
+  jadad: ["Escala de Jadad", "x"],
+  none: ["Opcional en una revisión de alcance (se justifica si no se hace)", "mix"],
+};
+const RS_MEDIDA = {
+  dme: ["Diferencia de medias estandarizada (DME, g de Hedges) si los estudios miden el desenlace con escalas distintas; diferencia de medias si usan la misma", "dme"],
+  r: ["Coeficiente de correlación r con transformación z de Fisher para combinar correlaciones", "r"],
+  rr: ["Riesgo relativo u odds ratio (desenlaces dicotómicos)", "x"],
+  desc: ["No se estima un efecto: síntesis descriptiva con tablas, mapas de evidencia y resumen narrativo", "desc"],
+};
+const RS_TEXT = {
+  "11a": "Las referencias de las búsquedas se exportarán a [gestor: Zotero, Mendeley o EndNote] y los duplicados se eliminarán con [Rayyan o el gestor]. La selección se hará en Rayyan.",
+  "11b": "Dos revisoras, de forma independiente y cegada en Rayyan, cribarán primero títulos y resúmenes y luego los textos completos según los criterios de elegibilidad. Los desacuerdos se resolverán por consenso o con una tercera persona. Se reportará el flujo con el diagrama PRISMA y los motivos de exclusión en la fase de texto completo.",
+  "11c": "Se usará un formulario de extracción en [Excel o Google Sheets] piloteado con [2 o 3] estudios. Dos revisoras extraerán por duplicado: {campos}. Se contactará a los autores si faltan datos.",
+  "14": "Dos revisoras evaluarán de forma independiente el riesgo de sesgo con {herramientas}. Los desacuerdos se resolverán por consenso y los resultados se presentarán por dominio y estudio.",
+  "15": "{medida}. Se metaanalizará si al menos [2 o 3] estudios son suficientemente homogéneos en población, intervención o exposición y desenlace, con un modelo de efectos aleatorios en [software]. La heterogeneidad se evaluará con I² (> 50 %: sustancial) y se explorará con análisis de subgrupos [cuáles]. Si no es posible metaanalizar, se hará una síntesis sin metaanálisis siguiendo la guía SWiM.",
+  "16": "Si se incluyen 10 o más estudios en un metaanálisis, el sesgo de publicación se explorará con el gráfico de embudo y la prueba de Egger.",
+  "17": "La certeza de la evidencia por desenlace se calificará con el enfoque GRADE (riesgo de sesgo, inconsistencia, evidencia indirecta, imprecisión y sesgo de publicación) y se presentará en una tabla de resumen de hallazgos.",
+  "et": "Por tratarse de un estudio secundario de datos publicados, se solicitará la exoneración al CIEIC. El protocolo se registrará en {registro} antes de iniciar la selección y toda enmienda se documentará con su fecha y justificación.",
+};
+const RS_TEXT_SCR = {
+  "11a": "Las referencias se exportarán a [gestor] y los duplicados se eliminarán con [Rayyan o el gestor].",
+  "11b": "Dos revisoras, de forma independiente en Rayyan, cribarán títulos y resúmenes y luego textos completos según los criterios de elegibilidad (población, concepto y contexto). Los desacuerdos se resolverán por consenso o con una tercera persona. El flujo se reportará con el diagrama PRISMA-ScR.",
+  "11c": "Se usará un formulario de extracción piloteado con [2 o 3] estudios y actualizado de forma iterativa, según el manual JBI. Dos revisoras extraerán: {campos}.",
+  "14": "Conforme al manual JBI, en las revisiones de alcance la evaluación crítica de los estudios es opcional; [decide si la harás y justifícalo].",
+  "15": "{medida}. Los resultados se organizarán según las preguntas de la revisión [tipo de dispositivo, variables medidas, contextos de uso] y se presentarán en tablas y figuras.",
+  "16": "No se evaluará el sesgo de publicación porque la revisión de alcance no estima efectos combinados.",
+  "17": "No se calificará la certeza de la evidencia con GRADE porque el objetivo es mapear la evidencia y no estimar un efecto.",
+  "et": "Por tratarse de un estudio secundario de datos publicados, se solicitará la exoneración al CIEIC. El protocolo se registrará en {registro} antes de iniciar la selección y toda enmienda se documentará con su fecha y justificación.",
+};
+const RS_CAMPOS = ["Autor y año", "País", "Diseño", "Tamaño de la muestra", "Características de los participantes", "Intervención o exposición", "Comparador", "Desenlaces e instrumentos", "Tiempo de seguimiento", "Resultados (medias, DE, r o efecto con IC 95 %)", "Tipo de dispositivo y variables que registra", "Financiamiento y conflictos de interés"];
+
+// ═════════ MetodoLab S10 · motor
+const KEY = "metodolab_s10_v1";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function hashStr(s) { let h = 2166136261 >>> 0; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(rng, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmtT = (ms) => new Date(ms).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtDur = (ms) => `${Math.floor(ms / 60000)} min ${String(Math.floor(ms % 60000 / 1000)).padStart(2, "0")} s`;
+const holes = (t) => (String(t || "").match(/\[[^\]]*\]/g) || []).length;
+let S = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+function log(m) { if (S) { S.log.push({ t: Date.now(), m }); save(); } }
+function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (el.style.display = "none"), ms); }
+const P = () => S.proj;
+const isRS = () => S && (S.proj.tipo === "rs" || S.proj.tipo === "scr");
+const rng = (salt) => mulberry32((hashStr(norm(S.name) + "|" + salt)) >>> 0);
+
+// ───────── etapas
+const ST_PRIM = [
+  { id: "teo", ic: "📚", t: "Teoría con preguntas", d: "Seis ideas clave de la semana 10. Si fallas, lees por qué y vuelves a intentar.", min: 20 },
+  { id: "pro", ic: "🧭", t: "Mi proyecto", d: "Confirma variables, escalas, población y objetivos (matriz de la semana 9).", min: 8 },
+  { id: "ins", ic: "🧰", t: "3.7 Técnicas e instrumentos", d: "Técnica, ficha técnica, validez y confiabilidad de cada instrumento.", min: 20 },
+  { id: "prc", ic: "🗓️", t: "Procedimiento de recolección", d: "Ordena los pasos, del CIEIC a la doble digitación, y redáctalo.", min: 8 },
+  { id: "ana", ic: "📊", t: "3.8 Plan de análisis", d: "Estadística descriptiva y prueba por cada objetivo.", min: 12 },
+  { id: "eti", ic: "⚖️", t: "3.9 Aspectos éticos", d: "Siete puntos propios de tu estudio en adultos mayores.", min: 10 },
+  { id: "cru", ic: "🔁", t: "Revisión cruzada y con IA", d: "Lista de cotejo con otro equipo y revisión metodológica con IA.", min: 12 },
+];
+const ST_RS = [
+  { id: "teo", ic: "📚", t: "Teoría con preguntas", d: "Plan de análisis, ética y métodos del protocolo. Si fallas, vuelves a intentar.", min: 15 },
+  { id: "pro", ic: "🧭", t: "Mi protocolo", d: "Confirma título, diseños incluidos y registro del protocolo.", min: 5 },
+  { id: "sel", ic: "🗃️", t: "11a–c Selección y extracción", d: "Gestión de referencias, cribado por dos revisores y formulario de extracción.", min: 15 },
+  { id: "ses", ic: "🎯", t: "14–15 Sesgo y síntesis", d: "Herramienta de riesgo de sesgo por diseño y plan de síntesis.", min: 15 },
+  { id: "cer", ic: "🧾", t: "16–17 Certeza y ética", d: "Sesgo de publicación, GRADE, registro, exoneración y enmiendas.", min: 10 },
+  { id: "cru", ic: "🔁", t: "Revisión cruzada y con IA", d: "Lista de cotejo con otro equipo y revisión metodológica con IA.", min: 12 },
+];
+const stages = () => (isRS() ? ST_RS : ST_PRIM);
+const isDone = (id) => !!(S.st[id] && S.st[id].end);
+
+// ───────── encabezado y reloj
+function tick() {
+  if (!S || !S.start) return;
+  const el = (S.end || Date.now()) - S.start, left = CONFIG.minutos * 60000 - el, c = $("#clock");
+  const m = Math.floor(Math.abs(left) / 60000), s = Math.floor(Math.abs(left) / 1000) % 60;
+  c.textContent = `${left < 0 ? "+" : "⏱ "}${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  c.classList.toggle("late", left < 10 * 60000); c.title = left < 0 ? "Tiempo excedido" : "Tiempo restante";
+}
+setInterval(tick, 1000);
+function header() {
+  $("#who").textContent = S && S.start ? `${S.name} · ${S.code}` : `${CONFIG.curso} · Semana 10`;
+  $("#clock").hidden = !(S && S.start); $("#prog").hidden = !(S && S.start);
+  if (S && S.start) { const n = stages().length, d = stages().filter((x) => isDone(x.id)).length; $("#prog").firstElementChild.style.width = `${d / n * 100}%`; tick(); }
+}
+function openOv(h) { $("#ovc").innerHTML = h; $("#ov").classList.add("on"); }
+function closeOv() { $("#ov").classList.remove("on"); $("#ovc").innerHTML = ""; }
+$("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeOv(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeOv(); });
+$("#guideBtn").onclick = () => {
+  openOv(`<div class="row between"><h2 style="margin:0">📖 Guía rápida UPNW</h2><button class="btn ghost" id="cx">Cerrar</button></div>
+  ${LESSONS.filter((l) => l.id !== "l6" || isRS()).map((l) => `<h3 style="margin-top:14px">${l.ic} ${esc(l.t)}</h3><div class="small muted">${esc(l.src)}</div>${l.body}`).join("")}
+  <p class="small muted" style="margin-top:12px">${esc(CONFIG.guia)}</p>`);
+  $("#cx").onclick = closeOv;
+};
+
+// ───────── inicio
+function renderHome() {
+  header(); window.scrollTo(0, 0);
+  const opts = ROSTER.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join("");
+  const popts = Object.entries(PROJECTS).map(([k, p]) => `<option value="${k}">${esc(p.t)}</option>`).join("");
+  $("#app").innerHTML = `<div class="card" style="max-width:860px;margin:0 auto">
+    <span class="pill">${esc(CONFIG.institucion)} · ${esc(CONFIG.programa)}</span>
+    <h1 style="margin-top:10px">MetodoLab · Semana 10</h1>
+    <p class="muted" style="margin-top:0">${esc(CONFIG.curso)} · ${esc(CONFIG.sesion)}</p>
+    <div class="scene">Hoy redactas, <b>sobre tu propio proyecto</b>, los apartados <b>3.7</b> (técnicas, instrumentos y procedimiento), <b>3.8</b> (plan de análisis) y <b>3.9</b> (aspectos éticos) según la guía de la universidad. Si tu trabajo es una revisión sistemática o de alcance, seguirás la ruta de PRISMA-P (ítems 11 y 14 a 17). Primero repasas la teoría con preguntas; al final descargas un informe en PDF con todo lo que redactaste y la bitácora.</div>
+    <label class="field" id="f-name"><span>1. Elige tu nombre</span><select id="name"><option value="">— Selecciona —</option>${opts}<option value="x">Mi nombre no está en la lista</option></select><div class="err"></div></label>
+    <div id="manual" hidden><label class="field" id="f-mname"><span>Nombres y apellidos</span><input id="mname" autocomplete="name"><div class="err"></div></label>
+      <label class="field" id="f-mproj"><span>Tu proyecto</span><select id="mproj"><option value="">— Selecciona tu proyecto —</option>${popts}</select><div class="err"></div></label></div>
+    <div id="projBox"></div>
+    <label class="field" id="f-code"><span>2. Código de estudiante</span><input id="code" inputmode="numeric" autocomplete="off"><div class="err"></div></label>
+    <label class="field" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="decl" style="width:auto;margin-top:4px"><span style="font-weight:500">Declaro que redactaré con mis propias palabras, sobre mi proyecto, y que verificaré en la fuente original cada coeficiente, punto de corte o herramienta que use.</span></label><div class="err" id="e-decl"></div>
+    <div class="row between" style="margin-top:8px"><span class="small muted">Duración sugerida: ${CONFIG.minutos} min. El avance se guarda en este navegador.</span><button class="btn big" id="go">Empezar ▶</button></div></div>`;
+  const showProj = () => {
+    const v = $("#name").value; $("#manual").hidden = v !== "x";
+    const pid = v === "x" ? $("#mproj").value : v !== "" ? ROSTER[+v][1] : "";
+    $("#projBox").innerHTML = pid ? `<div class="art"><div class="small muted">Tu proyecto (último avance)</div><b>${esc(PROJECTS[pid].t)}</b><div class="small">Equipo: ${esc(team(pid).join(" · ") || "—")}</div><div class="small">Tipo: ${{ corr: "Estudio primario correlacional", pre: "Estudio primario preexperimental", rs: "Revisión sistemática", scr: "Revisión de alcance" }[PROJECTS[pid].tipo]}</div></div>` : "";
+  };
+  $("#name").onchange = showProj; $("#mproj").onchange = showProj;
+  $("#go").onclick = () => {
+    $$(".field").forEach((f) => f.classList.remove("invalid")); $$(".err").forEach((e) => (e.textContent = ""));
+    const bad = (id, m) => { const f = $("#f-" + id); f.classList.add("invalid"); f.querySelector(".err").textContent = m; return false; };
+    let ok = true; const v = $("#name").value; let name = "", pid = "";
+    if (v === "") ok = bad("name", "Elige tu nombre.");
+    else if (v === "x") { name = $("#mname").value.trim().replace(/\s+/g, " "); pid = $("#mproj").value; if (name.split(" ").length < 2) ok = bad("mname", "Escribe nombres y apellidos."); if (!pid) ok = bad("mproj", "Elige tu proyecto."); }
+    else { name = ROSTER[+v][0]; pid = ROSTER[+v][1]; }
+    const code = $("#code").value.trim(); if (code.length < 4) ok = bad("code", "Escribe tu código.");
+    if (!$("#decl").checked) { $("#e-decl").textContent = "Marca la declaración para continuar."; ok = false; }
+    if (!ok) return;
+    const proj = JSON.parse(JSON.stringify(PROJECTS[pid])); proj.id = pid; proj.team = team(pid);
+    if (proj.vars) proj.vars.forEach((x) => (x.dim = ""));
+    if (proj.objs) proj.objs = proj.objs.map(([k, t, tipo, vs]) => ({ k, t, tipo, vs }));
+    S = { v: 1, name, code, proj, start: Date.now(), end: null, st: {}, theory: {}, dec: [], log: [], d: {} };
+    log(`Inicia la práctica · proyecto: ${proj.t}`); renderMap();
+  };
+}
+
+// ───────── mapa
+function renderMap() {
+  header(); window.scrollTo(0, 0);
+  const sts = stages(), next = sts.find((x) => !isDone(x.id));
+  $("#app").innerHTML = `<div class="card"><div class="row between"><div><h2 style="margin:0">Ruta de la práctica</h2><div class="small muted">${esc(P().t)}</div></div>
+    ${next ? "" : `<button class="btn" id="fin">🎓 Ver informe final</button>`}</div>
+    <div class="stations">${sts.map((x, i) => `<div class="st ${isDone(x.id) ? "done" : x === next ? "next" : ""}"><div class="ic">${x.ic}</div><b>${i + 1}. ${esc(x.t)}</b><span class="small muted">${esc(x.d)}</span><span class="small">≈ ${x.min} min${isDone(x.id) ? ` · ✓ ${fmtDur(S.st[x.id].end - S.st[x.id].start)}` : ""}</span>
+    <button class="btn ${isDone(x.id) ? "ghost" : ""}" data-s="${x.id}" ${isDone(x.id) || x === next ? "" : "disabled"}>${isDone(x.id) ? "Revisar o editar" : "Empezar"}</button></div>`).join("")}</div></div>`;
+  $$("[data-s]").forEach((b) => (b.onclick = () => openStage(b.dataset.s)));
+  if ($("#fin")) $("#fin").onclick = () => { if (!S.end) { S.end = Date.now(); log("Termina la práctica"); } renderFinal(); };
+}
+function openStage(id) {
+  if (!S.st[id]) { S.st[id] = { start: Date.now(), end: null }; log(`Abre la etapa: ${stages().find((x) => x.id === id).t}`); }
+  else log(`Vuelve a la etapa: ${stages().find((x) => x.id === id).t}`);
+  ({ teo: stTheory, pro: stProject, ins: stInstr, prc: stProc, ana: stAnalysis, eti: stEthics, cru: stCross, sel: stSel, ses: stSesgo, cer: stCert })[id]();
+}
+function finish(id) {
+  if (!S.st[id].end) { S.st[id].end = Date.now(); log(`Completa la etapa: ${stages().find((x) => x.id === id).t}`); }
+  save(); renderMap();
+}
+function shell(id, inner) {
+  header(); window.scrollTo(0, 0);
+  const st = stages().find((x) => x.id === id), i = stages().indexOf(st);
+  $("#app").innerHTML = `<div class="row between" style="margin-bottom:10px"><span class="pill">${i + 1} de ${stages().length} · ${esc(st.t)}</span><button class="btn ghost" id="back" style="padding:6px 12px">← Ruta</button></div>${inner}`;
+  $("#back").onclick = () => { save(); renderMap(); };
+}
+// decisión que se puede fallar: registra intentos
+function decide(key, label, ok, fbEl, okMsg, badMsg) {
+  let d = S.dec.find((x) => x.k === key); if (!d) { d = { k: key, label, err: 0, ok: false }; S.dec.push(d); }
+  if (!d.ok) { if (ok) d.ok = true; else d.err++; }
+  log(`${ok ? "Acierta" : "Falla"}: ${label}`);
+  if (fbEl) { fbEl.className = "feedback " + (ok ? "ok" : "bad"); fbEl.innerHTML = `<span class="ft">${ok ? "✓ Correcto" : "✗ Revisa"}</span>${ok ? okMsg : badMsg}`; }
+  save(); return ok;
+}
+
+// ───────── campo de texto con plantilla
+function ta(id, label, val, o = {}) {
+  return `<label class="field" id="f-${id}"><span>${label}</span>${o.hint ? `<div class="small muted" style="margin-bottom:5px">${o.hint}</div>` : ""}<textarea id="${id}" rows="${o.rows || 4}" data-min="${o.min ?? 60}">${esc(val || "")}</textarea><div class="counter" id="c-${id}"></div><div class="err"></div></label>`;
+}
+function bindTA(scope = document) {
+  $$("textarea[data-min]", scope).forEach((t) => {
+    const upd = () => { const h = holes(t.value), n = t.value.trim().length, m = +t.dataset.min; $("#c-" + t.id).innerHTML = `${n} caracteres${h ? ` · <b style="color:#8a5a00">${h} espacio(s) entre corchetes por completar</b>` : n >= m ? " · ✓" : ` · mínimo ${m}`}`; };
+    t.addEventListener("input", upd); upd();
+  });
+}
+function checkTA(ids) {
+  let ok = true;
+  ids.forEach((id) => { const t = $("#" + id); if (!t) return; const f = $("#f-" + id), e = f.querySelector(".err"); f.classList.remove("invalid"); e.textContent = "";
+    if (holes(t.value)) { f.classList.add("invalid"); e.textContent = "Reemplaza el texto entre corchetes [ ] con los datos de tu estudio."; ok = false; }
+    else if (t.value.trim().length < +t.dataset.min) { f.classList.add("invalid"); e.textContent = `Desarrolla un poco más (mínimo ${t.dataset.min} caracteres).`; ok = false; } });
+  if (!ok) { const f = $(".field.invalid"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  return ok;
+}
+const val = (id) => ($("#" + id) ? $("#" + id).value.trim() : "");
+
+// ═════════ 1. Teoría
+function lessonsFor() { return isRS() ? LESSONS.filter((l) => ["l4", "l5", "l6"].includes(l.id)) : LESSONS.filter((l) => l.id !== "l6"); }
+function stTheory() {
+  const L = lessonsFor(); const li = L.findIndex((l) => !(S.theory[l.id] && S.theory[l.id].done)); const cur = li < 0 ? L.length - 1 : li;
+  renderLesson(L, cur, li < 0);
+}
+function renderLesson(L, i, review) {
+  const l = L[i], th = (S.theory[l.id] = S.theory[l.id] || { q: [], done: false });
+  shell("teo", `<div class="layout"><aside class="card case"><h3>Lecciones</h3><ul class="checklist">${L.map((x, j) => `<li class="${S.theory[x.id] && S.theory[x.id].done ? "ok" : j === i ? "cur" : ""}"><span class="m">${S.theory[x.id] && S.theory[x.id].done ? "✓" : j === i ? "▸" : "·"}</span>${x.ic} ${esc(x.t)}</li>`).join("")}</ul>
+    <p class="small muted" style="margin-top:10px">Puedes fallar: cada error queda registrado en la bitácora, pero lo importante es entender la retroalimentación.</p></aside>
+    <section class="card"><div class="small muted">${esc(l.src)}</div><h2>${l.ic} ${esc(l.t)}</h2><div class="lesson">${l.body}</div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div id="qz"></div></section></div>`);
+  let qi = th.q.findIndex((x) => !x || !x.ok); if (qi < 0) qi = th.q.length < l.qs.length ? th.q.length : -1;
+  const qz = $("#qz");
+  const showQ = (k) => {
+    if (k < 0 || k >= l.qs.length) {
+      th.done = true; save();
+      const nx = L.findIndex((x) => !(S.theory[x.id] && S.theory[x.id].done));
+      qz.innerHTML = `<div class="feedback ok"><span class="ft">Lección completa</span>${th.q.filter((x) => x && !x.err).length} de ${l.qs.length} preguntas al primer intento.</div><div class="next-row">${nx < 0 ? `<button class="btn" id="qn">Terminar la teoría ✓</button>` : `<button class="btn" id="qn">Siguiente lección →</button>`}</div>`;
+      $("#qn").onclick = () => { if (nx < 0) finish("teo"); else renderLesson(L, nx); };
+      return;
+    }
+    const [q, ops] = l.qs[k], order = shuffle(rng(l.id + k), ops.map((_, j) => j)); th.q[k] = th.q[k] || { ok: false, err: 0 };
+    qz.innerHTML = `<div class="small muted">Pregunta ${k + 1} de ${l.qs.length}</div><div class="prompt">${esc(q)}</div><div class="opts">${order.map((j) => `<button class="opt" data-j="${j}">${esc(ops[j][0])}</button>`).join("")}</div><div class="feedback" id="qfb"></div><div class="next-row"><button class="btn" id="qn" hidden>Continuar →</button></div>`;
+    $$(".opt", qz).forEach((b) => (b.onclick = () => {
+      const j = +b.dataset.j, [t, ok, fb] = ops[j], f = $("#qfb");
+      if (ok) { th.q[k].ok = true; b.classList.add("right"); $$(".opt", qz).forEach((x) => (x.disabled = true)); f.className = "feedback ok"; f.innerHTML = `<span class="ft">✓ Correcto</span>${esc(fb)}`; $("#qn").hidden = false; log(`Teoría · ${l.t} · P${k + 1}: correcta${th.q[k].err ? ` tras ${th.q[k].err} error(es)` : " al primer intento"}`); }
+      else { th.q[k].err++; b.classList.add("wrong"); b.disabled = true; f.className = "feedback bad"; f.innerHTML = `<span class="ft">✗ No es correcto</span>${esc(fb)} Vuelve a intentarlo.`; log(`Teoría · ${l.t} · P${k + 1}: elige «${t.slice(0, 60)}» (incorrecta)`); }
+      save();
+    }));
+    $("#qn").onclick = () => showQ(k + 1 < l.qs.length ? k + 1 : -1);
+  };
+  if (review || th.done) {
+    qz.innerHTML = `<div class="feedback ok"><span class="ft">Lección completa</span>${th.q.filter((x) => x && !x.err).length} de ${l.qs.length} al primer intento.</div><div class="next-row">${i > 0 ? `<button class="btn ghost" id="qp">← Anterior</button>` : ""}${i < L.length - 1 ? `<button class="btn ghost" id="qn2">Siguiente →</button>` : `<button class="btn" id="qr">Volver a la ruta</button>`}</div>`;
+    if ($("#qp")) $("#qp").onclick = () => renderLesson(L, i - 1, true); if ($("#qn2")) $("#qn2").onclick = () => renderLesson(L, i + 1, true); if ($("#qr")) $("#qr").onclick = () => finish("teo");
+  } else showQ(qi);
+}
+function theoryScore() { const L = lessonsFor(); let n = 0, f = 0, e = 0; L.forEach((l) => { const th = S.theory[l.id] || { q: [] }; n += l.qs.length; th.q.forEach((x) => { if (x && x.ok && !x.err) f++; if (x) e += x.err; }); }); return { n, f, e }; }
+
+// ═════════ 2. Mi proyecto
+function allVars() { return (P().vars || []).concat([{ id: "soc", name: "Características sociodemográficas", esc: "mix" }]); }
+const vName = (id) => (allVars().find((x) => x.id === id) || { name: id }).name;
+function stProject() {
+  const p = P();
+  if (isRS()) {
+    shell("pro", `<div class="card"><h2>🧭 Mi protocolo</h2><div class="art"><b>${esc(p.t)}</b><div class="small">Equipo: ${esc(p.team.join(" · "))}</div></div>
+      ${ta("p_t", "Título del protocolo (corrígelo si cambió)", p.t, { rows: 2, min: 30 })}
+      ${ta("p_q", "Pregunta de la revisión (PICO, PECO o PCC)", S.d.q || (p.tipo === "scr" ? "¿Qué [dispositivos portátiles] se han usado para evaluar [el equilibrio y el riesgo de caídas] en [adultos mayores] y en qué [contextos]?" : "En [población], ¿[intervención o exposición], comparada con [comparador], se asocia o produce [desenlace]?"), { rows: 3, min: 40 })}
+      <label class="field"><span>Registro del protocolo</span><select id="p_reg">${["PROSPERO", "OSF"].map((r) => `<option ${((S.d.reg || p.registro) === r) ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+      <div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div>`);
+    bindTA();
+    $("#ok").onclick = () => { if (!checkTA(["p_t", "p_q"])) return; p.t = val("p_t"); S.d.q = val("p_q"); S.d.reg = $("#p_reg").value; log("Confirma los datos del protocolo"); finish("pro"); };
+    return;
+  }
+  const objRow = (o, i) => `<div class="obj" data-i="${i}"><div class="row between"><b>${esc(o.k)}</b><button class="btn ghost del" style="padding:3px 10px" data-i="${i}" ${i === 0 ? "disabled" : ""}>Quitar</button></div>
+    <textarea class="ot" rows="2">${esc(o.t)}</textarea>
+    <div class="row" style="margin-top:6px"><select class="otipo">${Object.entries(TIPOS_OBJ).map(([k, t]) => `<option value="${k}" ${o.tipo === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <span class="small muted">Variables:</span>${allVars().map((v) => `<label class="small"><input type="checkbox" class="ov" value="${v.id}" ${o.vs.includes(v.id) ? "checked" : ""}> ${esc(v.name)}</label>`).join("")}</div></div>`;
+  shell("pro", `<div class="card"><h2>🧭 Mi proyecto</h2><p class="small muted">Datos tomados de tu último avance (25 de noviembre). Corrígelos para que coincidan con tu matriz de consistencia y de operacionalización de la semana 9. Lo que no conocemos aparece entre corchetes.</p>
+    <div class="art"><b>${esc(p.t)}</b><div class="small">Equipo: ${esc(p.team.join(" · "))} · Diseño: ${p.tipo === "pre" ? "preexperimental con pretest y postest" : "no experimental, correlacional, transversal"}</div></div>
+    ${ta("p_t", "Título (corrígelo si cambió)", p.t, { rows: 2, min: 30 })}
+    <div class="grid2">${ta("p_N", "Población (N) y su fuente", p.N, { rows: 2, min: 15 })}${ta("p_n", "Muestra (n) y tipo de muestreo", p.n, { rows: 2, min: 5 })}</div>
+    <label class="field" id="f-p_nn"><span>Tamaño de la muestra en número (para calcular el piloto)</span><input id="p_nn" type="number" min="1" value="${p.nNum || ""}"><div class="err"></div></label>
+    <h3>Variables y escala de medición</h3><div class="grid2">${p.vars.map((v) => `<div class="obj"><b>${esc(v.name)}</b><label class="field" style="margin:6px 0 0"><span class="small">Escala de medición (la que usarás en el análisis)</span><select class="vesc" data-v="${v.id}">${Object.entries(ESCALAS).map(([k, t]) => `<option value="${k}" ${v.esc === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="field" style="margin:6px 0 0"><span class="small">Dimensiones o indicadores (de tu matriz)</span><input class="vdim" data-v="${v.id}" value="${esc(v.dim || "")}" placeholder="p. ej., equilibrio; velocidad de marcha; levantarse de la silla"></label></div>`).join("")}</div>
+    <h3 style="margin-top:14px">Objetivos</h3><p class="small muted">Copia tus objetivos exactos. Para cada uno indica qué busca y qué variables intervienen: con eso se arma el plan de análisis.</p>
+    <div id="objs">${p.objs.map(objRow).join("")}</div><button class="btn ghost" id="add" style="margin-top:8px">+ Agregar objetivo específico</button>
+    <div class="err" id="e-obj"></div><div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div>`);
+  bindTA();
+  const collect = () => { p.objs = $$(".obj[data-i]").map((el) => ({ k: el.querySelector("b").textContent, t: el.querySelector(".ot").value.trim(), tipo: el.querySelector(".otipo").value, vs: $$(".ov:checked", el).map((x) => x.value) })); };
+  const rebind = () => { $$(".del").forEach((b) => (b.onclick = () => { collect(); p.objs.splice(+b.dataset.i, 1); p.objs.forEach((o, i) => (o.k = i === 0 ? "OG" : "OE" + i)); $("#objs").innerHTML = p.objs.map(objRow).join(""); rebind(); })); };
+  rebind();
+  $("#add").onclick = () => { collect(); p.objs.push({ k: "OE" + p.objs.length, t: "", tipo: "rel", vs: ["v1", "v2"] }); $("#objs").innerHTML = p.objs.map(objRow).join(""); rebind(); };
+  $("#ok").onclick = () => {
+    collect(); let ok = checkTA(["p_t", "p_N", "p_n"]); const e = $("#e-obj"); e.textContent = "";
+    const nn = +$("#p_nn").value; if (!(nn > 0)) { $("#f-p_nn").classList.add("invalid"); $("#f-p_nn .err").textContent = "Escribe el tamaño de la muestra en número."; ok = false; }
+    const bad = p.objs.find((o) => o.t.length < 25 || !o.vs.length || (o.tipo !== "desc" && o.tipo !== "pre" && o.vs.length < 2) || (o.tipo === "pre" && o.vs.length < 1));
+    if (bad) { e.textContent = `Revisa ${bad.k}: redáctalo completo y marca las variables (dos si es de relación o comparación).`; ok = false; }
+    if (!ok) return;
+    p.t = val("p_t"); p.N = val("p_N"); p.n = val("p_n"); p.nNum = nn;
+    $$(".vesc").forEach((s) => (p.vars.find((v) => v.id === s.dataset.v).esc = s.value)); $$(".vdim").forEach((s) => (p.vars.find((v) => v.id === s.dataset.v).dim = s.value.trim()));
+    log(`Confirma el proyecto: ${p.objs.length} objetivos; escalas ${p.vars.map((v) => v.name + " = " + ESCALAS[v.esc]).join("; ")}`); finish("pro");
+  };
+}
+
+// ═════════ 3. Instrumentos (3.7.1 a 3.7.4)
+const FT = [["n", "Nombre y autor"], ["op", "Objetivo y población"], ["est", "Estructura"], ["pun", "Puntuación"], ["apl", "Aplicación"], ["vc", "Validez y confiabilidad"]];
+function ftDefault(k) {
+  const I = INSTR[k]; if (!I) return { n: "[Nombre completo, siglas, autor y año del original]", op: "[Qué mide y en quiénes se validó]", est: "[Ítems y dimensiones, iguales a tu matriz]", pun: "[Valores por ítem, rango total y puntos de corte con su fuente]", apl: "[Modo de aplicación, tiempo, materiales y protocolo]", vc: "[Coeficientes publicados con su cita y tu plan propio]" };
+  return { n: I.n + (k === "programa" ? " [nombre del programa y anexo]" : " [versión en español o peruana que usarás y su cita]"), op: `${I.mide} ${I.pob}`, est: I.est, pun: I.pun, apl: I.apl, vc: I.vc + " [coeficientes publicados con su cita]" };
+}
+function stInstr() {
+  const p = P(), d = (S.d.ins = S.d.ins || {});
+  const vars = p.vars.concat([{ id: "soc", name: "Características sociodemográficas", ins: ["sociodem"] }]);
+  vars.forEach((v) => { if (!d[v.id]) d[v.id] = { ins: v.ins[0], tec: "", f: ftDefault(v.ins[0]), coef: "" }; });
+  const card = (v, i) => { const x = d[v.id], I = INSTR[x.ins];
+    return `<div class="card" style="margin-bottom:14px" data-v="${v.id}"><h3>${i + 1}. ${esc(v.name)}</h3>
+    <label class="field"><span>Instrumento (según tu matriz de la semana 9)</span><select class="ins">${v.ins.map((k) => `<option value="${k}" ${x.ins === k ? "selected" : ""}>${esc(INSTR[k].n)}</option>`).join("")}<option value="otro" ${x.ins === "otro" ? "selected" : ""}>Otro instrumento (lo describo yo)</option></select></label>
+    <div class="grid2"><label class="field"><span>3.7.1 Técnica</span><select class="tec"><option value="">— Elige —</option>${Object.entries(TEC).filter(([k]) => k !== "mix").map(([k, t]) => `<option value="${k}" ${x.tec === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="field"><span>3.7.4 Coeficiente de confiabilidad</span><select class="coef"><option value="">— Elige —</option>${Object.entries(COEF).map(([k, t]) => `<option value="${k}" ${x.coef === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>
+    <div class="feedback" id="fb-${v.id}"></div>
+    <details ${x.open ? "open" : ""}><summary><b>3.7.2 Ficha técnica</b> <span class="small muted">(plantilla con datos de partida: verifícalos y completa los corchetes)</span></summary>
+    ${FT.map(([k, lab]) => ta(`ft_${v.id}_${k}`, lab, x.f[k], { rows: k === "n" ? 2 : 3, min: 15 })).join("")}</details></div>`; };
+  const piloto = Math.max(1, Math.ceil((p.nNum || 0) * 0.1));
+  shell("ins", `<div class="card" style="margin-bottom:14px"><h2>🧰 3.7 Técnicas e instrumentos de recolección de datos</h2><p class="small">Para cada variable: elige el instrumento, declara la técnica (figura 1 de la guía) y el coeficiente de confiabilidad que corresponde. La app te dirá si la combinación es coherente; si fallas, corrige. Después revisa la ficha técnica: trae datos de partida que debes <b>verificar en la fuente original</b> y completar.</p></div>
+    <div id="cards">${vars.map(card).join("")}</div>
+    <div class="card"><h3>3.7.3 Validación y 3.7.4 Confiabilidad</h3>
+    ${ta("val", "3.7.3 Validación", S.d.val || "La validez de contenido de los instrumentos se establecerá mediante el juicio de 3 expertos [grado, especialidad y años de experiencia], con el formato del anexo 3 de la guía institucional, que valora la pertinencia, la relevancia y la claridad de cada ítem y la suficiencia de cada dimensión. [Si el instrumento ya está validado en población peruana, cita el estudio y sus resultados.]", { min: 120 })}
+    ${ta("con", "3.7.4 Confiabilidad", S.d.con || `La confiabilidad se estimará en una prueba piloto con ${piloto} adultos mayores (alrededor del 10 % de la muestra) de [lugar con características similares], que no formarán parte de la muestra final. Se calculará el coeficiente indicado para cada instrumento y se considerará aceptable un valor ≥ [0,70 para alfa o KR-20; ≥ 0,75 para el CCI] según [cita].`, { min: 120 })}
+    <div class="next-row"><button class="btn" id="ok">Comprobar y continuar →</button></div></div>`);
+  bindTA();
+  $$("#cards [data-v]").forEach((c) => {
+    const vid = c.dataset.v;
+    c.querySelector(".ins").onchange = (e) => { d[vid].ins = e.target.value; d[vid].f = ftDefault(e.target.value); d[vid].open = true; log(`Elige instrumento para ${vName(vid)}: ${e.target.value === "otro" ? "otro" : INSTR[e.target.value].n}`); stInstrKeep(); };
+    c.querySelector(".tec").onchange = (e) => { d[vid].tec = e.target.value; save(); };
+    c.querySelector(".coef").onchange = (e) => { d[vid].coef = e.target.value; save(); };
+  });
+  function stInstrKeep() { S.d.val = val("val"); S.d.con = val("con"); grabFT(); save(); stInstr(); }
+  function grabFT() { vars.forEach((v) => FT.forEach(([k]) => { const t = $(`#ft_${v.id}_${k}`); if (t) d[v.id].f[k] = t.value; })); }
+  $("#ok").onclick = () => {
+    grabFT(); S.d.val = val("val"); S.d.con = val("con"); let ok = true;
+    vars.forEach((v) => {
+      const x = d[v.id], I = INSTR[x.ins], fb = $("#fb-" + v.id);
+      if (!x.tec || !x.coef) { fb.className = "feedback info"; fb.innerHTML = `<span class="ft">Falta elegir</span>Declara la técnica y el coeficiente.`; ok = false; return; }
+      if (x.ins === "otro") { fb.className = "feedback info"; fb.innerHTML = `<span class="ft">Instrumento propio</span>Verifica tú la coherencia técnica–instrumento con la figura 1 de la guía.`; return; }
+      const tecOk = (I.tec === "mix" ? ["enc", "obs"] : [I.tec].concat(I.tecAlt || [])).includes(x.tec);
+      const coefOk = x.coef === I.coef;
+      const msg = [];
+      if (!tecOk) msg.push(I.tec === "na" ? "Un programa de intervención no se «aplica» como instrumento: la técnica es «No aplica» y el programa va en un anexo." : `Para ${esc(I.n)} la técnica coherente es <b>${TEC[I.tec]}</b> y el instrumento es un(a) <b>${TEC_INSTR[I.tec]}</b>.`);
+      if (!coefOk) msg.push(`El coeficiente que corresponde es <b>${esc(COEF[I.coef])}</b>.`);
+      const both = decide(`ins_${v.id}`, `3.7 Técnica y coeficiente de ${vName(v.id)}`, tecOk && coefOk, fb, `${TEC[I.tec]} con ${TEC_INSTR[I.tec]}; confiabilidad con ${esc(COEF[I.coef].split(" (")[0])}.`, msg.join(" ") + " Corrige y vuelve a comprobar.");
+      if (!both) ok = false;
+    });
+    const ids = ["val", "con"].concat(vars.flatMap((v) => FT.map(([k]) => `ft_${v.id}_${k}`)));
+    if (!ok) { save(); const f = $(".feedback.bad, .feedback.info"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    vars.forEach((v) => { const det = $(`[data-v="${v.id}"] details`); if (det) det.open = true; });
+    if (!checkTA(ids)) return;
+    log("Completa fichas técnicas, validez y confiabilidad"); finish("ins");
+  };
+}
+const instrList = () => P().vars.map((v) => S.d.ins && S.d.ins[v.id] ? (S.d.ins[v.id].ins === "otro" ? S.d.ins[v.id].f.n : INSTR[S.d.ins[v.id].ins].n.split(" (")[0]) : "").filter(Boolean);
+
+// ═════════ 4. Procedimiento
+function stProc() {
+  const pre = P().tipo === "pre", steps = pre ? PROC_STEPS_PRE : PROC_STEPS, d = (S.d.proc = S.d.proc || { order: [] });
+  const sh = shuffle(rng("proc"), steps.map((_, i) => i));
+  const draft = () => { const L = P().lugar, ins = instrList().join(", ");
+    return pre ? `Tras la aprobación del CIEIC, se solicitará la autorización de ${L}. Se capacitará a [número] evaluadores en el protocolo de ${ins} y en el programa de intervención, que se describe en el anexo [número]. Se verificarán los criterios de selección y cada participante firmará el consentimiento informado. Luego se aplicará la evaluación inicial (pretest), se ejecutará el programa durante [número de semanas, sesiones por semana y minutos por sesión] y se registrará la asistencia en cada sesión. Al terminar, se aplicará la evaluación final (postest) con el mismo protocolo y, de ser posible, por un evaluador que desconozca los resultados del pretest. Cada evaluación durará unos [minutos] por participante, en [ambiente]. Las fichas se codificarán, dos personas digitarán los datos en Excel por separado y se compararán ambas bases; la base final se guardará en [dónde] con acceso restringido.`
+      : `Tras la aprobación del CIEIC, se solicitará la autorización de ${L}. Se coordinarán las fechas con [responsable del servicio] y se capacitará a [número] evaluadores en el protocolo de ${ins}. Antes de iniciar, se aplicará la prueba piloto para estimar la confiabilidad. En la fecha de evaluación se verificarán los criterios de selección y cada participante firmará el consentimiento informado. Se registrarán primero los datos sociodemográficos y luego se aplicarán los instrumentos en este orden: [orden y motivo, p. ej., cuestionarios antes de las pruebas físicas para evitar fatiga], con una duración aproximada de [minutos] por participante, en [ambiente]. Las fichas se codificarán, dos personas digitarán los datos en Excel por separado y se compararán ambas bases; la base final se depurará y se guardará en [dónde] con acceso restringido.`; };
+  shell("prc", `<div class="card"><h2>🗓️ Procedimiento de recolección de datos</h2><p class="small">Toca los pasos <b>en el orden correcto</b>, del CIEIC a la custodia de la base. Si eliges uno fuera de orden, verás por qué.</p>
+    <div class="grid2"><div><h3>Pasos desordenados</h3><div class="opts" id="pool">${sh.map((i) => `<button class="opt" data-i="${i}" ${d.order.includes(i) ? "disabled" : ""}>${esc(steps[i])}</button>`).join("")}</div></div>
+    <div><h3>Tu secuencia</h3><ol id="seq" class="small">${d.order.map((i) => `<li>${esc(steps[i])}</li>`).join("")}</ol><div class="feedback" id="pfb"></div></div></div>
+    <div id="txt" ${d.order.length === steps.length ? "" : "hidden"}>${ta("proc", "Redacción del procedimiento (en futuro: «se aplicará», «se registrará»)", d.text || draft(), { rows: 9, min: 400 })}
+    <div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div></div>`);
+  bindTA();
+  $$("#pool .opt").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, exp = d.order.length, f = $("#pfb");
+    if (i === exp) { d.order.push(i); b.disabled = true; b.classList.add("right"); $("#seq").insertAdjacentHTML("beforeend", `<li>${esc(steps[i])}</li>`); f.className = "feedback"; log(`Procedimiento: paso ${exp + 1} correcto`);
+      if (d.order.length === steps.length) { decide("proc", "Orden del procedimiento", true, f, "Secuencia completa. Ahora ajusta la redacción a tu estudio.", ""); d.order.length && ($("#txt").hidden = false); bindTA(); $("#txt").scrollIntoView({ behavior: "smooth" }); } }
+    else { decide("proc", "Orden del procedimiento", false, f, "", `«${esc(steps[i])}» no va ahora. Falta antes: <b>${esc(steps[exp])}</b>.${exp === 0 ? " Nada se hace con participantes sin la aprobación del comité." : ""}`); }
+    save();
+  }));
+  $("#ok").onclick = () => { if (!checkTA(["proc"])) return; d.text = val("proc"); log("Redacta el procedimiento"); finish("prc"); };
+}
+
+// ═════════ 5. Plan de análisis
+const DESC_OPTS = ["Frecuencias y porcentajes", "Media y desviación estándar, o mediana y rango intercuartílico si no hay normalidad", "Frecuencias y porcentajes, y mediana y rango intercuartílico", "Frecuencias y porcentajes (categóricas); media y DE o mediana y RIC (numéricas)"];
+function scalesOf(o) { return o.vs.map((id) => (id === "soc" ? "mix" : (P().vars.find((v) => v.id === id) || {}).esc)); }
+function expect(o) {
+  const sc = scalesOf(o), has = (x) => sc.includes(x), allInt = sc.every((x) => x === "int");
+  const desc = has("mix") || (has("int") && (has("nom") || has("ord"))) ? [3] : allInt ? [1, 3] : has("nom") && !has("ord") ? [0] : [0, 2];
+  let par = [], alt = [], why = "";
+  const T = (n) => PRUEBAS.indexOf(n);
+  if (o.tipo === "desc") { par = [T("Solo estadística descriptiva")]; alt = [T("No aplica")]; why = "Un objetivo descriptivo se responde con estadística descriptiva: no hay hipótesis que contrastar."; }
+  else if (o.tipo === "rel") {
+    if (has("nom") && has("int")) { par = [T("t de Student para muestras independientes"), T("ANOVA de un factor")]; alt = [T("U de Mann-Whitney"), T("H de Kruskal-Wallis")]; why = "Con una variable nominal y otra cuantitativa en realidad comparas grupos: t de Student o ANOVA, y sus alternativas U de Mann-Whitney o Kruskal-Wallis."; }
+    else if (has("nom")) { par = [T("Chi-cuadrado de Pearson")]; alt = [T("Prueba exacta de Fisher")]; why = "Con variables categóricas se usa chi-cuadrado y, si hay frecuencias esperadas menores de 5, la exacta de Fisher."; }
+    else if (has("ord")) { par = [T("No aplica")]; alt = [T("Rho de Spearman"), T("Tau-b de Kendall")].concat(has("int") ? [T("H de Kruskal-Wallis")] : []); why = "Si al menos una variable es ordinal no hay prueba paramétrica: usa Rho de Spearman (o Tau-b de Kendall)."; }
+    else { par = [T("r de Pearson")]; alt = [T("Rho de Spearman")]; why = "Dos variables cuantitativas: Pearson si ambas son normales y, si no, Spearman."; }
+  } else if (o.tipo === "pre") { if (has("int")) { par = [T("t de Student para muestras relacionadas")]; alt = [T("Prueba de rangos con signo de Wilcoxon")]; } else { par = [T("No aplica")]; alt = [T("Prueba de rangos con signo de Wilcoxon")]; } why = "Antes y después en el mismo grupo son mediciones relacionadas: t relacionada si la diferencia es normal y, si no (o si es ordinal), Wilcoxon."; }
+  else if (o.tipo === "dif2") { par = has("int") ? [T("t de Student para muestras independientes")] : [T("No aplica")]; alt = [T("U de Mann-Whitney")]; why = "Dos grupos independientes: t de Student si es cuantitativa y normal; si no, U de Mann-Whitney."; }
+  else if (o.tipo === "difk") { par = has("int") ? [T("ANOVA de un factor")] : [T("No aplica")]; alt = [T("H de Kruskal-Wallis")]; why = "Tres o más grupos: ANOVA si es cuantitativa y normal; si no, Kruskal-Wallis."; }
+  return { desc, par, alt, why };
+}
+function stAnalysis() {
+  const p = P(), d = (S.d.ana = S.d.ana || { rows: {} });
+  const nn = p.nNum || 0, normT = nn ? (nn < 50 ? "Shapiro-Wilk" : "Kolmogorov-Smirnov con corrección de Lilliefors") : "[Shapiro-Wilk si n < 50; Kolmogorov-Smirnov si n ≥ 50]";
+  const sel = (cls, list, v) => `<select class="${cls}"><option value="">— Elige —</option>${list.map((t, i) => `<option value="${i}" ${String(v) === String(i) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  shell("ana", `<div class="card" style="margin-bottom:14px"><h2>📊 3.8 Plan de procesamiento y análisis de datos</h2><p class="small">Para cada objetivo elige la estadística descriptiva, la prueba si hay normalidad (paramétrica) y su alternativa no paramétrica. La app la compara con el árbol de decisión según el tipo de objetivo y la escala que declaraste. Si una variable es ordinal, la paramétrica es «No aplica».</p></div>
+    ${p.objs.map((o, i) => { const r = d.rows[o.k] || {}; return `<div class="card" style="margin-bottom:12px" data-k="${esc(o.k)}"><div class="small muted">${esc(TIPOS_OBJ[o.tipo])} · ${o.vs.map((id) => `${esc(vName(id))} (${id === "soc" ? "mixta" : ESCALAS[(p.vars.find((v) => v.id === id) || {}).esc]})`).join(" × ")}</div><b>${esc(o.k)}.</b> ${esc(o.t)}
+      <div class="grid3" style="margin-top:8px"><label class="field"><span class="small">Descriptivo</span>${sel("dsc", DESC_OPTS, r.desc)}</label><label class="field"><span class="small">Prueba si hay normalidad</span>${sel("par", PRUEBAS, r.par)}</label><label class="field"><span class="small">Alternativa no paramétrica</span>${sel("alt", PRUEBAS, r.alt)}</label></div><div class="feedback" id="afb-${i}"></div></div>`; }).join("")}
+    <div class="card">${ta("ana_txt", "Redacción general de 3.8", d.text || `Los datos se procesarán en [software y versión: SPSS, Jamovi o R]. Las variables cuantitativas se describirán con media y desviación estándar o, si no siguen una distribución normal, con mediana y rango intercuartílico; las categóricas, con frecuencias y porcentajes, en tablas y figuras según los objetivos. La normalidad se evaluará con la prueba de ${normT}. Para el contraste de hipótesis se usará la prueba indicada para cada objetivo en la tabla, con un nivel de significancia de 0,05 e intervalos de confianza al 95 %, y se reportará el tamaño del efecto ([p. ej., el propio coeficiente de correlación; d de Cohen o r para comparaciones]).`, { rows: 7, min: 300 })}
+    <div class="next-row"><button class="btn" id="ok">Comprobar y continuar →</button></div></div>`);
+  bindTA();
+  $("#ok").onclick = () => {
+    let ok = true;
+    p.objs.forEach((o, i) => {
+      const c = $(`[data-k="${CSS.escape(o.k)}"]`), r = (d.rows[o.k] = { desc: c.querySelector(".dsc").value, par: c.querySelector(".par").value, alt: c.querySelector(".alt").value }), f = $("#afb-" + i);
+      if (r.desc === "" || r.par === "" || r.alt === "") { f.className = "feedback info"; f.innerHTML = `<span class="ft">Falta elegir</span>Completa las tres columnas.`; ok = false; return; }
+      const e = expect(o), dOk = e.desc.includes(+r.desc), pOk = e.par.includes(+r.par), aOk = e.alt.includes(+r.alt);
+      const m = []; if (!dOk) m.push(`Descriptivo: corresponde «${esc(DESC_OPTS[e.desc[0]])}».`); if (!pOk || !aOk) m.push(esc(e.why));
+      if (!decide(`ana_${o.k}`, `3.8 Prueba para ${o.k}`, dOk && pOk && aOk, f, `${esc(PRUEBAS[+r.par])} / ${esc(PRUEBAS[+r.alt])}.`, m.join(" ") + " Corrige y comprueba otra vez.")) ok = false;
+    });
+    save(); if (!ok) { const f = $(".feedback.bad, .feedback.info"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!checkTA(["ana_txt"])) return; d.text = val("ana_txt"); log("Completa el plan de análisis"); finish("ana");
+  };
+}
+
+// ═════════ 6. Ética
+function stEthics() {
+  const p = P(), d = (S.d.eti = S.d.eti || {});
+  const ins = P().vars.map((v) => S.d.ins && S.d.ins[v.id] && S.d.ins[v.id].ins !== "otro" ? INSTR[S.d.ins[v.id].ins] : null).filter(Boolean);
+  const fill = (t) => t.replace("{lugar}", p.lugar).replace("{lugar}", p.lugar).replace("{pruebas}", instrList().join(", ")).replace("{riesgos}", [...new Set(ins.map((x) => x.riesgo))].join("; "));
+  shell("eti", `<div class="card"><h2>⚖️ 3.9 Aspectos éticos</h2><p class="small">Siete puntos de la lista de cotejo (diapositiva 13). Cada plantilla ya trae datos de tu proyecto; complétala y hazla propia de tu estudio con adultos mayores. Recuerda: el consentimiento informado va en un anexo con el modelo de la universidad.</p>
+    ${ETICA.map(([t, tpl], i) => ta(`et${i}`, `${i + 1}. ${t}`, d[i] || fill(tpl), { rows: 4, min: 120 })).join("")}
+    <div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div>`);
+  bindTA();
+  $("#ok").onclick = () => { if (!checkTA(ETICA.map((_, i) => `et${i}`))) return; ETICA.forEach((_, i) => (d[i] = val(`et${i}`))); log("Redacta los aspectos éticos"); finish("eti"); };
+}
+
+// ═════════ RS · 11a–c
+function rsT(k) { const base = (P().tipo === "scr" ? RS_TEXT_SCR : RS_TEXT)[k]; return base; }
+function stSel() {
+  const d = (S.d.sel = S.d.sel || { campos: [] });
+  shell("sel", `<div class="card"><h2>🗃️ PRISMA-P 11a–c · Gestión, selección y extracción</h2>
+    ${ta("r11a", "11a. Gestión de los datos", d["11a"] || rsT("11a"), { min: 100 })}
+    ${ta("r11b", "11b. Proceso de selección", d["11b"] || rsT("11b"), { rows: 5, min: 200 })}
+    <h3>11c. Campos del formulario de extracción</h3><p class="small muted">Marca al menos 6 que respondan a tu pregunta.</p><div class="chips">${RS_CAMPOS.map((c) => `<button class="chip ${d.campos.includes(c) ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="err" id="e-campos"></div>
+    <div id="t11c"></div><div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div>`);
+  const draw11c = () => { const prev = $("#r11c") ? $("#r11c").value : d["11c"]; const base = rsT("11c").replace("{campos}", d.campos.length ? d.campos.join("; ").toLowerCase() : "[campos]"); $("#t11c").innerHTML = ta("r11c", "11c. Proceso de extracción", prev && !prev.includes("[campos]") && d.lockC ? prev : base, { rows: 4, min: 150 }); bindTA($("#t11c")); };
+  $$(".chip").forEach((b) => (b.onclick = () => { const c = b.dataset.c; d.campos = d.campos.includes(c) ? d.campos.filter((x) => x !== c) : d.campos.concat(c); b.classList.toggle("on"); d.lockC = false; draw11c(); save(); }));
+  bindTA(); draw11c();
+  $("#ok").onclick = () => { let ok = checkTA(["r11a", "r11b", "r11c"]); if (d.campos.length < 6) { $("#e-campos").textContent = "Marca al menos 6 campos."; ok = false; } if (!ok) return; d["11a"] = val("r11a"); d["11b"] = val("r11b"); d["11c"] = val("r11c"); d.lockC = true; log(`Redacta 11a–c (${d.campos.length} campos de extracción)`); finish("sel"); };
+}
+// ═════════ RS · 14–15
+function stSesgo() {
+  const p = P(), d = (S.d.ses = S.d.ses || { tools: [], med: "" });
+  shell("ses", `<div class="card"><h2>🎯 PRISMA-P 14–15 · Riesgo de sesgo y síntesis</h2>
+    <div class="art small">Diseños que incluirá tu revisión: <b>${p.designs.map((x) => ({ eca: "ensayos controlados aleatorizados", noal: "estudios de intervención no aleatorizados", obs: "estudios observacionales (transversales y de cohorte)", mix: "estudios de cualquier diseño (mapeo de la evidencia)" })[x]).join(" y ")}</b>.</div>
+    <h3>14. Herramientas de riesgo de sesgo</h3><p class="small muted">Marca todas las que correspondan a los diseños incluidos.</p><div class="chips">${Object.entries(RS_TOOLS).map(([k, [t]]) => `<button class="chip ${d.tools.includes(k) ? "on" : ""}" data-t="${k}">${esc(t)}</button>`).join("")}</div>
+    <h3>15. Medida de efecto o tipo de síntesis</h3><div class="opts">${Object.entries(RS_MEDIDA).map(([k, [t]]) => `<button class="opt ${d.med === k ? "sel" : ""}" data-m="${k}">${esc(t)}</button>`).join("")}</div>
+    <div class="feedback" id="sfb"></div><div class="next-row"><button class="btn" id="chk">Comprobar</button></div>
+    <div id="txt" ${d.okSel ? "" : "hidden"}></div></div>`);
+  $$(".chip").forEach((b) => (b.onclick = () => { const k = b.dataset.t; d.tools = d.tools.includes(k) ? d.tools.filter((x) => x !== k) : d.tools.concat(k); b.classList.toggle("on"); save(); }));
+  $$("[data-m]").forEach((b) => (b.onclick = () => { d.med = b.dataset.m; $$("[data-m]").forEach((x) => x.classList.toggle("sel", x === b)); save(); }));
+  const drawTxt = () => { const tools = d.tools.map((k) => RS_TOOLS[k][0]).join(" y ");
+    $("#txt").innerHTML = ta("r14", "14. Evaluación del riesgo de sesgo", d["14"] || rsT("14").replace("{herramientas}", tools), { rows: 4, min: 120 }) + ta("r15", "15. Síntesis de los datos", d["15"] || rsT("15").replace("{medida}", RS_MEDIDA[d.med][0]), { rows: 7, min: 250 }) + `<div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div>`;
+    $("#txt").hidden = false; bindTA($("#txt"));
+    $("#ok").onclick = () => { if (!checkTA(["r14", "r15"])) return; d["14"] = val("r14"); d["15"] = val("r15"); log("Redacta los ítems 14 y 15"); finish("ses"); }; };
+  if (d.okSel) drawTxt();
+  $("#chk").onclick = () => {
+    const need = new Set(p.designs), f = $("#sfb");
+    if (!d.tools.length || !d.med) { f.className = "feedback info"; f.innerHTML = `<span class="ft">Falta elegir</span>Marca las herramientas y la medida.`; return; }
+    const cover = d.tools.map((k) => RS_TOOLS[k][1]), toolsOk = [...need].every((x) => cover.includes(x)) && cover.every((x) => need.has(x));
+    const medOk = RS_MEDIDA[d.med][1] === p.medida;
+    const tip = { eca: "RoB 2 para los ECA", noal: "ROBINS-I para los no aleatorizados", obs: "JBI (o Newcastle-Ottawa) para los observacionales", mix: "en una revisión de alcance la evaluación crítica es opcional" };
+    const ok = decide("rs_14_15", "14–15 Herramientas de sesgo y medida de síntesis", toolsOk && medOk, f, "Herramientas y síntesis coherentes con los diseños. Completa la redacción.",
+      `${toolsOk ? "" : `Herramientas: ${[...need].map((x) => tip[x]).join("; ")}. No agregues herramientas para diseños que no incluyes.`} ${medOk ? "" : `Medida: ${esc(RS_MEDIDA[p.medida][0])}.`}`);
+    if (ok) { d.okSel = true; save(); drawTxt(); }
+  };
+}
+// ═════════ RS · 16–17 y ética
+function stCert() {
+  const d = (S.d.cer = S.d.cer || {}), reg = S.d.reg || P().registro;
+  shell("cer", `<div class="card"><h2>🧾 PRISMA-P 16–17 · Sesgo de publicación, certeza y ética</h2>
+    ${ta("r16", "16. Metasesgos (sesgo de publicación)", d["16"] || rsT("16"), { rows: 3, min: 80 })}
+    ${ta("r17", "17. Certeza de la evidencia", d["17"] || rsT("17"), { rows: 4, min: 80 })}
+    ${ta("ret", "Aspectos éticos, registro y enmiendas", d.et || rsT("et").replace("{registro}", reg), { rows: 4, min: 150 })}
+    <div class="next-row"><button class="btn" id="ok">Guardar y continuar →</button></div></div>`);
+  bindTA();
+  $("#ok").onclick = () => { if (!checkTA(["r16", "r17", "ret"])) return; d["16"] = val("r16"); d["17"] = val("r17"); d.et = val("ret"); log("Redacta los ítems 16 y 17 y los aspectos éticos"); finish("cer"); };
+}
+
+// ═════════ 7. Revisión cruzada y con IA
+function sectionsText() {
+  const p = P(), d = S.d;
+  if (isRS()) return `11a ${d.sel?.["11a"] || ""}\n11b ${d.sel?.["11b"] || ""}\n11c ${d.sel?.["11c"] || ""}\n14 ${d.ses?.["14"] || ""}\n15 ${d.ses?.["15"] || ""}\n16 ${d.cer?.["16"] || ""}\n17 ${d.cer?.["17"] || ""}\nÉtica ${d.cer?.et || ""}`;
+  const ins = p.vars.map((v) => { const x = d.ins?.[v.id]; return x ? `${v.name}: técnica ${TEC[x.tec] || ""}; ${FT.map(([k, l]) => `${l}: ${x.f[k]}`).join("; ")}; coeficiente ${COEF[x.coef] || ""}` : ""; }).join("\n");
+  return `3.7 Técnicas e instrumentos\n${ins}\n3.7.3 ${d.val || ""}\n3.7.4 ${d.con || ""}\nProcedimiento: ${d.proc?.text || ""}\n3.8 ${p.objs.map((o) => { const r = d.ana?.rows?.[o.k] || {}; return `${o.k}: ${DESC_OPTS[r.desc] || ""}; ${PRUEBAS[r.par] || ""} / ${PRUEBAS[r.alt] || ""}`; }).join(" | ")}\n${d.ana?.text || ""}\n3.9 ${Object.values(d.eti || {}).join(" ")}`;
+}
+function iaPrompt() {
+  const p = P();
+  if (isRS()) return `Actúa como revisor metodológico de un protocolo de ${p.tipo === "scr" ? "revisión de alcance" : "revisión sistemática"}. Revisa mis secciones con los criterios de los ítems 11, 14, 15, 16 y 17 de PRISMA-P 2015${p.tipo === "scr" ? " y del manual JBI para revisiones de alcance" : ""}. No reescribas mi texto: indica para cada ítem si se cumple, cita la parte con problema y sugiere cómo corregirla.\nTítulo: ${p.t}\nPregunta: ${S.d.q || ""}\nMis secciones son:\n${sectionsText()}`;
+  return `Actúa como revisor metodológico de un proyecto de tesis cuantitativo. Revisa mis secciones 3.7, 3.8 y 3.9 con estos criterios: (a) técnica coherente con el instrumento; (b) ficha técnica completa de cada instrumento; (c) plan de validez y confiabilidad; (d) prueba estadística coherente con el diseño y la escala de cada variable; (e) aspectos éticos específicos para adultos mayores. No reescribas mi texto: indica para cada criterio si se cumple, cita la parte con problema y sugiere cómo corregirla.\nMis objetivos son: ${p.objs.map((o) => `${o.k}: ${o.t}`).join(" ")}\nMi matriz de operacionalización es: ${p.vars.map((v) => `${v.name} (escala ${ESCALAS[v.esc]}; dimensiones: ${v.dim || "—"}; instrumento: ${S.d.ins?.[v.id] ? (S.d.ins[v.id].ins === "otro" ? S.d.ins[v.id].f.n : INSTR[S.d.ins[v.id].ins].n) : ""})`).join("; ")}\nMis secciones son:\n${sectionsText()}`;
+}
+function stCross() {
+  const d = (S.d.cru = S.d.cru || { yn: {} }), L = isRS() ? CROSS_RS : CROSS;
+  shell("cru", `<div class="card" style="margin-bottom:14px"><h2>🔁 Revisión cruzada</h2><p class="small">Intercambia tu borrador con otro equipo (o revísalo tú si trabajas solo) y marca cada criterio. Por cada «No», anota la corrección que harás.</p>
+    <table class="pt"><tr><th>N.º</th><th>Criterio</th><th>¿Cumple?</th></tr>${L.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c)}<input class="cnote" data-i="${i}" placeholder="Corrección que harás" value="${esc(d.note?.[i] || "")}" ${d.yn[i] === "no" ? "" : "hidden"} style="width:100%;margin-top:6px;border:1.5px solid #b9b5d6;border-radius:8px;padding:6px"></td><td><div class="yn"><button data-i="${i}" data-v="si" class="${d.yn[i] === "si" ? "on" : ""}">Sí</button><button data-i="${i}" data-v="no" class="${d.yn[i] === "no" ? "on" : ""}">No</button></div></td></tr>`).join("")}</table><div class="err" id="e-yn"></div>
+    <div class="grid2" style="margin-top:12px"><label class="field" id="f-rev"><span>Equipo o persona que revisó</span><input id="rev" value="${esc(d.rev || "")}"><div class="err"></div></label><div></div></div>
+    ${ta("sug", "Sugerencia concreta que recibiste (o que te haces) y cómo la incorporaste", d.sug, { rows: 3, min: 60 })}</div>
+    <div class="card"><h2>🤖 Revisión con IA</h2><p class="small">Copia el prompt (ya incluye tus objetivos, tu matriz y lo que redactaste), pégalo en la IA que uses y trae aquí lo que te señaló. <b>Verifica en la fuente original</b> cada coeficiente, punto de corte o herramienta que sugiera.</p>
+    <div class="query" id="pr" style="max-height:220px;overflow:auto;white-space:pre-wrap">${esc(iaPrompt())}</div><div class="row"><button class="btn ghost" id="cp">📋 Copiar el prompt</button><span class="small muted" id="cpm"></span></div>
+    ${ta("ia1", "Qué te señaló la IA (resumen con tus palabras)", d.ia1, { rows: 3, min: 80 })}
+    ${ta("ia2", "Qué cambiaste en tu redacción y qué descartaste, y por qué", d.ia2, { rows: 3, min: 80 })}
+    ${ta("ia3", "Declaración del uso de IA", d.ia3 || "Declaro que utilicé [nombre de la herramienta] solo para revisar mi texto con los criterios de la sesión. La redacción final es mía y verifiqué en la fuente original cada coeficiente, punto de corte o herramienta sugerida.", { rows: 3, min: 100 })}
+    <div class="next-row"><button class="btn" id="ok">Terminar la práctica ✓</button></div></div>`);
+  bindTA();
+  $$(".yn button").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; d.yn[i] = b.dataset.v; $$(`.yn button[data-i="${i}"]`).forEach((x) => x.classList.toggle("on", x === b)); $(`.cnote[data-i="${i}"]`).hidden = b.dataset.v !== "no"; save(); }));
+  $("#cp").onclick = async () => { const t = iaPrompt(); try { await navigator.clipboard.writeText(t); $("#cpm").textContent = "Copiado ✓"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("#pr")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#cpm").textContent = "Seleccionado: usa Ctrl+C o «Copiar»."; } log("Copia el prompt de revisión con IA"); };
+  $("#ok").onclick = () => {
+    d.note = {}; $$(".cnote").forEach((n) => (d.note[n.dataset.i] = n.value.trim())); d.rev = val("rev"); let ok = checkTA(["sug", "ia1", "ia2", "ia3"]); const e = $("#e-yn"); e.textContent = "";
+    if (L.some((_, i) => !d.yn[i])) { e.textContent = "Marca Sí o No en cada criterio."; ok = false; }
+    else if (L.some((_, i) => d.yn[i] === "no" && (d.note[i] || "").length < 10)) { e.textContent = "Anota la corrección para cada «No»."; ok = false; }
+    if (d.rev.length < 3) { $("#f-rev").classList.add("invalid"); $("#f-rev .err").textContent = "Indica quién revisó."; ok = false; }
+    if (!ok) return; d.sug = val("sug"); d.ia1 = val("ia1"); d.ia2 = val("ia2"); d.ia3 = val("ia3");
+    log(`Revisión cruzada: ${L.filter((_, i) => d.yn[i] === "si").length} de ${L.length} criterios cumplidos; revisión con IA registrada`); finish("cru");
+    if (stages().every((x) => isDone(x.id))) { if (!S.end) { S.end = Date.now(); log("Termina la práctica"); } renderFinal(); }
+  };
+}
+
+// ═════════ final y PDF
+function summary() {
+  const t = theoryScore(), dn = S.dec.length, df = S.dec.filter((x) => x.ok && !x.err).length, de = S.dec.reduce((a, x) => a + x.err, 0);
+  const pay = JSON.stringify({ n: norm(S.name), c: S.code, p: P().id, s: S.start, e: S.end, d: JSON.stringify(S.d).length });
+  const h = hashStr(pay).toString(16).toUpperCase().padStart(8, "0"), h2 = hashStr(pay + "#S10").toString(16).toUpperCase().padStart(8, "0");
+  return { t, dn, df, de, code: `S10-${h.slice(0, 4)}-${h.slice(4)}-${h2.slice(0, 4)}`, dur: fmtDur((S.end || Date.now()) - S.start) };
+}
+function renderFinal() {
+  header(); window.scrollTo(0, 0); const sm = summary();
+  $("#app").innerHTML = `<div class="card" style="max-width:860px;margin:0 auto;text-align:center"><div style="font-size:50px">🎓</div><h1>¡Práctica de la semana 10 completa!</h1><p class="muted">${esc(S.name)} · ${esc(S.code)}<br>${esc(P().t)}</p>
+    <p><span class="pill ok">Teoría: ${sm.t.f} de ${sm.t.n} al primer intento</span> <span class="pill">Decisiones: ${sm.df} de ${sm.dn} al primer intento</span> <span class="pill">Tiempo: ${sm.dur}</span></p>
+    <div class="row" style="justify-content:center"><button class="btn big" id="pdf">⬇ Descargar mi informe en PDF</button><button class="btn ghost" id="map">← Revisar la ruta</button></div>
+    <p class="small muted">Código de verificación: <b>${sm.code}</b>. Sube el PDF a Canvas junto con tu archivo consolidado del proyecto. Lo redactado aquí es tu borrador de 3.7, 3.8 y 3.9: pásalo a tu documento y ajusta el formato.</p><div class="feedback" id="fb" style="text-align:left"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button class="btn ghost" id="reset" style="font-size:.85rem">Empezar de nuevo (borra el avance de este navegador)</button></div>`;
+  $("#map").onclick = renderMap;
+  $("#reset").onclick = () => { if ($("#reset").dataset.c) { try { localStorage.removeItem(KEY); } catch (e) { } S = null; renderHome(); } else { $("#reset").dataset.c = 1; $("#reset").textContent = "Toca otra vez para confirmar: se borrará todo"; } };
+  $("#pdf").onclick = async () => {
+    const fn = `S10_Informe_${norm(S.name).replace(/[^a-z0-9]+/g, "_")}_${S.code.replace(/[^\w-]/g, "")}.pdf`;
+    const r = await saveFile(fn, makePDF(sm)), f = $("#fb");
+    f.className = "feedback " + (r === "declined" ? "info" : "ok"); f.innerHTML = r === "declined" ? `<span class="ft">Descarga cancelada</span>Vuelve a intentarlo.` : `<span class="ft">PDF generado</span>${esc(fn)}`; log("Descarga el informe PDF");
+  };
+}
+async function saveFile(name, blob) {
+  if (window.claude && typeof window.claude.use === "function") {
+    try { const d = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 6000))]); if (d) { await d.save({ filename: name, data: blob }); return "saved"; } } catch (e) { if (e && e.code === "declined") return "declined"; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); return "fallback";
+}
+const pdfEnc = (v) => { const w = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151 }; return Array.from(String(v).normalize("NFC").replace(/[✓☑]/g, "OK").replace(/[✗☐]/g, "-").replace(/[→↗]/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/−/g, "-").replace(/×/g, "x").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, "").replace(/²/g, "2"), (ch) => { const p = ch.codePointAt(0); return (w[ch] ?? (p <= 255 ? p : 63)).toString(16).padStart(2, "0"); }).join(""); };
+function wrap(v, width, size, bold) {
+  const k = size / 10 * (bold ? 1.06 : 1), gl = (ch) => { const b = ch.normalize("NFD")[0] || ""; if (/[ilIjtf.,:;!'|()\[\]]/.test(b)) return 3.2 * k; if (/[mwMW@%&]/.test(b)) return 8.8 * k; if (/[A-Z]/.test(b)) return 6.9 * k; if (b === " ") return 2.8 * k; return 5.6 * k; };
+  const wOf = (s) => Array.from(s).reduce((t, ch) => t + gl(ch), 0);
+  return String(v ?? "").split(/\r?\n/).flatMap((p) => { const out = []; let line = ""; for (const word of p.split(/\s+/).filter(Boolean)) { const cand = line ? line + " " + word : word; if (wOf(cand) <= width) { line = cand; continue; } if (line) out.push(line); line = word; while (wOf(line) > width) { let cut = line.length - 1; while (cut > 1 && wOf(line.slice(0, cut)) > width) cut--; out.push(line.slice(0, cut)); line = line.slice(cut); } } out.push(line); return out; });
+}
+function makePDF(sm) {
+  const pages = []; let ct, y; const p = P(), d = S.d, X = 48, W = 499;
+  const T = (v, x, yy, size = 10.5, bold = false, col = "0.1 0.12 0.15") => ct.push(`${col} rg BT /F${bold ? 2 : 1} ${size} Tf 1 0 0 1 ${x} ${yy} Tm <${pdfEnc(v)}> Tj ET\n`);
+  const R = (x, yy, w, h, col) => ct.push(`${col} rg ${x} ${yy} ${w} ${h} re f\n`);
+  const L = (x1, y1, x2, y2, col = "0.62 0.1 0.15", w = 0.8) => ct.push(`${col} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S\n`);
+  const page = () => { ct = []; pages.push(ct); y = 790; };
+  const need = (h) => { if (y - h < 64) page(); };
+  const Pg = (t, o = {}) => { const size = o.size || 10.5, ind = o.ind || 0, lh = size * 1.42; for (const ln of wrap(t, W - ind, size, o.bold)) { need(lh); T(ln, X + ind, y, size, o.bold, o.col); y -= lh; } y -= o.gap ?? 4; };
+  const H = (t, lvl = 1) => { need(44); y -= lvl === 1 ? 8 : 3; T(t, X, y, lvl === 1 ? 13.5 : 11, true, "0.08 0.14 0.32"); y -= lvl === 1 ? 7 : 4; if (lvl === 1) L(X, y, X + W, y); y -= lvl === 1 ? 14 : 11; };
+  const TB = (cols, head, rows, size = 9) => {
+    const lh = size * 1.35, draw = (cells, bold) => { const wr = cells.map((t, i) => wrap(t, cols[i] - 6, size, bold)); const h = Math.max(...wr.map((x) => x.length)) * lh + 5; need(h + 2); let x = X; wr.forEach((ls, i) => { ls.forEach((ln, j) => T(ln, x + 2, y - size - j * lh, size, bold)); x += cols[i]; }); y -= h; return h; };
+    need(lh * 3); L(X, y, X + W, y, "0.1 0.12 0.15", 1); y -= 2; draw(head, true); L(X, y, X + W, y, "0.1 0.12 0.15", 0.6); y -= 2;
+    rows.forEach((r) => draw(r, false)); L(X, y, X + W, y, "0.1 0.12 0.15", 1); y -= 12;
+  };
+  const date = new Date(S.end || Date.now()).toLocaleDateString("es-PE");
+  page();
+  R(0, 752, 595, 90, "0.08 0.14 0.32"); R(0, 748, 595, 4, "0.78 0.09 0.17");
+  T(CONFIG.institucion.toUpperCase(), X, 812, 10.5, true, "1 1 1"); T(`${CONFIG.programa} · ${CONFIG.curso}`, X, 795, 9, false, "0.88 0.9 0.96");
+  T("Informe de práctica · Semana 10", X, 770, 15, true, "1 1 1");
+  y = 726;
+  const meta = [["Estudiante", S.name], ["Código", S.code], ["Equipo", p.team.join("; ") || S.name], ["Proyecto", p.t], ["Tipo de estudio", { corr: "Primario, no experimental, correlacional, transversal", pre: "Primario, preexperimental con pretest y postest", rs: "Revisión sistemática (protocolo PRISMA-P)", scr: "Revisión de alcance (JBI y PRISMA-ScR)" }[p.tipo]], ["Docente", CONFIG.docente], ["Fecha y tiempo", `${date} · ${sm.dur}`], ["Verificación", sm.code]];
+  meta.forEach(([k, v]) => { const w = wrap(v, 400, 9.5); T(k, X, y, 9.5, true); w.forEach((ln, j) => T(ln, X + 95, y - j * 13, 9.5)); y -= 13 * w.length + 2; });
+  y -= 4;
+  H("1. Resultados de la práctica");
+  TB([300, 100, 99], ["Componente", "Al primer intento", "Errores corregidos"], [["Teoría con preguntas", `${sm.t.f} de ${sm.t.n}`, String(sm.t.e)], ["Decisiones metodológicas en la práctica", `${sm.df} de ${sm.dn}`, String(sm.de)]]);
+  TB([300, 199], ["Lección", "Al primer intento"], lessonsFor().map((l) => { const th = S.theory[l.id] || { q: [] }; return [l.t, `${th.q.filter((x) => x && x.ok && !x.err).length} de ${l.qs.length}`]; }));
+  if (isRS()) {
+    H("2. Protocolo");
+    Pg(`Pregunta: ${d.q || ""}`); Pg(`Registro del protocolo: ${d.reg || p.registro}. Guía de reporte: ${p.prisma}.`, { size: 10 });
+    H("3. Métodos del protocolo (PRISMA-P)");
+    [["11a. Gestión de los datos", d.sel?.["11a"]], ["11b. Proceso de selección", d.sel?.["11b"]], ["11c. Proceso de extracción", d.sel?.["11c"]]].forEach(([t, v]) => { H(t, 2); Pg(v || ""); });
+    Pg(`Campos del formulario: ${(d.sel?.campos || []).join("; ")}.`, { size: 9.5, col: "0.36 0.38 0.42" });
+    H("14. Riesgo de sesgo", 2); Pg(d.ses?.["14"] || ""); H("15. Síntesis de los datos", 2); Pg(d.ses?.["15"] || "");
+    H("16. Sesgo de publicación", 2); Pg(d.cer?.["16"] || ""); H("17. Certeza de la evidencia", 2); Pg(d.cer?.["17"] || "");
+    H("Aspectos éticos, registro y enmiendas", 2); Pg(d.cer?.et || "");
+  } else {
+    H("2. Datos del proyecto");
+    Pg(`Población: ${p.N}. Muestra: ${p.n}.`, { size: 10 });
+    TB([170, 110, 219], ["Variable", "Escala", "Dimensiones o indicadores"], p.vars.map((v) => [v.name, ESCALAS[v.esc], v.dim || "—"]));
+    TB([45, 454], ["", "Objetivo"], p.objs.map((o) => [o.k, o.t]));
+    H("3.7 Técnicas e instrumentos de recolección de datos");
+    H("3.7.1 Técnica", 2);
+    const vars = p.vars.concat([{ id: "soc", name: "Características sociodemográficas" }]);
+    TB([140, 120, 239], ["Variable", "Técnica", "Instrumento"], vars.map((v) => { const x = d.ins?.[v.id] || {}; return [v.name, TEC[x.tec] || "", x.f?.n || ""]; }));
+    H("3.7.2 Descripción de los instrumentos (fichas técnicas)", 2);
+    vars.forEach((v) => { const x = d.ins?.[v.id]; if (!x) return; Pg(`Ficha técnica: ${v.name}`, { bold: true, size: 10, gap: 2 }); TB([120, 379], ["Campo", "Contenido"], FT.map(([k, l]) => [l, x.f[k]]), 8.8); });
+    H("3.7.3 Validación", 2); Pg(d.val || "");
+    H("3.7.4 Confiabilidad", 2); Pg(d.con || "");
+    TB([200, 299], ["Instrumento", "Coeficiente"], vars.map((v) => { const x = d.ins?.[v.id] || {}; return [x.f?.n || v.name, COEF[x.coef] || ""]; }), 8.8);
+    H("Procedimiento de recolección de datos", 2); Pg(d.proc?.text || "");
+    H("3.8 Plan de procesamiento y análisis de datos");
+    TB([40, 160, 110, 189], ["", "Variables y escala", "Descriptivo", "Prueba (paramétrica / alternativa)"], p.objs.map((o) => { const r = d.ana?.rows?.[o.k] || {}; return [o.k, o.vs.map((id) => `${vName(id)} (${id === "soc" ? "mixta" : ESCALAS[(p.vars.find((v) => v.id === id) || {}).esc]})`).join(" × "), DESC_OPTS[r.desc] || "", `${PRUEBAS[r.par] || ""} / ${PRUEBAS[r.alt] || ""}`]; }), 8.5);
+    Pg(d.ana?.text || "");
+    H("3.9 Aspectos éticos");
+    ETICA.forEach(([t], i) => { Pg(`${i + 1}. ${t}`, { bold: true, size: 10, gap: 1 }); Pg(d.eti?.[i] || "", { ind: 10 }); });
+  }
+  const c = d.cru || { yn: {} }, CL = isRS() ? CROSS_RS : CROSS;
+  H(`${isRS() ? "4" : "4"}. Revisión cruzada`);
+  TB([30, 330, 40, 99], ["N.º", "Criterio", "Cumple", "Corrección"], CL.map((t, i) => [String(i + 1), t, c.yn[i] === "si" ? "Sí" : c.yn[i] === "no" ? "No" : "—", c.note?.[i] || ""]), 8.8);
+  Pg(`Revisó: ${c.rev || ""}. Sugerencia incorporada: ${c.sug || ""}`, { size: 10 });
+  H("5. Revisión con IA y declaración");
+  Pg(`Qué señaló la IA: ${c.ia1 || ""}`, { size: 10 }); Pg(`Qué cambié y qué descarté: ${c.ia2 || ""}`, { size: 10 }); Pg(c.ia3 || "", { bold: true, size: 10 });
+  H("Anexo. Bitácora de la práctica");
+  TB([300, 100, 99], ["Etapa", "Tiempo", "Estado"], stages().map((x) => { const st = S.st[x.id]; return [x.t, st && st.end ? fmtDur(st.end - st.start) : st ? "en curso" : "—", st && st.end ? "Completa" : "Pendiente"]; }));
+  if (S.dec.length) TB([340, 80, 79], ["Decisión metodológica", "Errores", "Resultado"], S.dec.map((x) => [x.label, String(x.err), x.ok ? (x.err ? "Corregida" : "Al primer intento") : "Pendiente"]), 8.8);
+  Pg("Registro de acciones", { bold: true, size: 9.5, gap: 1 }); S.log.forEach((l) => Pg(`${fmtT(l.t)}  ${l.m}`, { size: 8, col: "0.36 0.38 0.42", gap: 0 }));
+  y -= 6; Pg(`Fuente: ${CONFIG.guia}.`, { size: 8.5, col: "0.36 0.38 0.42" });
+  pages.forEach((pg, i) => { ct = pg; T(`${S.name} · ${S.code} · ${sm.code}`, X, 34, 8, false, "0.36 0.38 0.42"); T(`${i + 1}/${pages.length}`, 530, 34, 8, true); });
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] >>`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  pages.forEach((pg, i) => { const s = pg.join(""); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`); objs.push(`<< /Length ${s.length} >>\nstream\n${s}endstream`); });
+  let pdf = "%PDF-1.4\n"; const off = [];
+  objs.forEach((o, i) => { off.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xr = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
+// ───────── arranque
+(function () {
+  const s = load();
+  try { if (s && s.v === 1 && s.proj && s.start) { S = s; if (S.end && stages().every((x) => isDone(x.id))) renderFinal(); else renderMap(); return; } } catch (e) { S = null; }
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
