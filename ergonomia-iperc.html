@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErgoPrac · Semana 15 · IPERC</title>
+<style>
+:root{--navy:#071120;--deep:#0e2238;--teal:#07a9ad;--teal-l:#e2f6f6;--ink:#17222d;--muted:#5d6b78;--line:#d9e1e8;--ok:#1e9e5a;--bad:#c0392b;--warn:#c98613;--bg:#f2f6f8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:10px 16px;position:sticky;top:0;z-index:5}header .in{max-width:1180px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}.brand .dot{background:var(--teal);border-radius:8px;width:28px;height:28px;display:grid;place-items:center}
+#who{flex:1;font-size:13px;opacity:.85;min-width:160px}.clock{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 12px;font-variant-numeric:tabular-nums}.clock.late{background:#f2c14e;color:#111}
+#prog{max-width:1180px;margin:6px auto 0;height:4px;background:rgba(255,255,255,.15);border-radius:4px}#prog i{display:block;height:100%;background:var(--teal);border-radius:4px;width:0}
+main{max-width:1180px;margin:18px auto;padding:0 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.hero{max-width:880px;margin:auto}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:.3rem 0;color:var(--deep)}h2{font-size:1.25rem;margin:.2rem 0 .6rem;color:var(--deep)}h3{margin:.8rem 0 .4rem;color:var(--deep)}
+.muted{color:var(--muted)}.small{font-size:.88rem}.pill{display:inline-block;background:var(--teal-l);color:#05787b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.82rem}.pill.ok{background:#e3f5ea;color:var(--ok)}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block}.btn:hover{filter:brightness(.95)}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn.ghost{background:#fff;color:#05787b;border:2px solid var(--teal)}.btn.big{padding:13px 22px;font-size:17px}.btn.sm{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:block;margin:10px 0}.field span{display:block;font-weight:700;margin-bottom:4px}input,select,textarea{width:100%;font:inherit;border:1.5px solid #b8c4cf;border-radius:10px;padding:9px 11px;background:#fff}
+.scene-note{background:var(--teal-l);border:1px solid #9fdcdd;border-radius:12px;padding:12px 14px;margin:12px 0}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}.st{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.st .ic{font-size:28px}.st.next{border-color:var(--teal);box-shadow:0 0 0 4px #c8f1f2}.st.done{background:#f3fbf6;border-color:#a9dcbc}.st .btn{margin-top:auto}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}.case{position:sticky;top:76px}.mini{margin-top:10px}
+.checklist{list-style:none;padding:0;margin:0;font-size:.9rem}.checklist li{padding:4px 0;border-bottom:1px solid #eef2f5}.checklist li.ok{color:var(--ok)}.checklist li.cur{font-weight:700}
+.lesson table,.pt{border-collapse:collapse;width:100%;font-size:.86rem;margin:8px 0}.pt td,.pt th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.pt th{background:#f4f7f9}
+.rule{font-weight:800;font-size:1.1rem;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;text-align:center}
+.trio,.oit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.trio div,.oit div{background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:8px}.trio b,.oit b{display:block;color:#05787b}.trio span,.oit span{font-size:.84rem;color:var(--muted)}
+.hier{counter-reset:h;padding-left:0;list-style:none}.hier li{margin:5px 0;padding:7px 10px;border-radius:8px;color:#fff;font-size:.9rem}.hier li:nth-child(1){background:#0d47a1;width:100%}.hier li:nth-child(2){background:#1565c0;width:92%}.hier li:nth-child(3){background:#2e7d32;width:84%}.hier li:nth-child(4){background:#ef6c00;width:76%}.hier li:nth-child(5){background:#c62828;width:68%}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}.prompt{font-weight:700;font-size:1.05rem;margin:6px 0 10px}
+.opts{display:grid;gap:8px}.row-opts{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}.opt:hover{border-color:var(--teal)}.opt.right{border-color:var(--ok);background:#e9f7ef}.opt.wrong{border-color:var(--bad);background:#fdecea}.opt[disabled]{cursor:default}
+.tag{display:inline-block;font-size:.72rem;background:#eef2f5;border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;cursor:pointer;font-size:.9rem}.chip.on{background:var(--teal-l);border-color:var(--teal)}.chip.wrong{border-color:var(--bad)}
+.seq{padding-left:20px}.seq li.empty{color:#a8b3bd}
+.feedback{display:none;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.95rem}.feedback.ok,.feedback.bad,.feedback.info{display:block}.feedback.ok{background:#e9f7ef;border:1px solid #a9dcbc}.feedback.bad{background:#fdecea;border:1px solid #f3b6ae}.feedback.info{background:#fff6e0;border:1px solid #f1d28a}.ft{display:block;font-weight:800;margin-bottom:2px}
+.next-row{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.scenebox svg{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.hzr{fill:transparent;stroke:transparent;stroke-width:3}.hzr.got{fill:rgba(7,169,173,.18);stroke:#07a9ad;stroke-dasharray:6 4}.hzr.blink{animation:bl 0.5s 5;stroke:#f2c14e}@keyframes bl{50%{fill:rgba(242,193,78,.45)}}.hzd{fill:transparent}
+.counter{font-size:1.4rem;font-weight:800;color:var(--deep)}.foundlist{display:grid;gap:6px;margin-top:8px}.fcard{background:#f3fbf6;border:1px solid #a9dcbc;border-radius:8px;padding:6px 10px;font-size:.9rem}
+.grp{margin:12px 0}.evid{background:#f4f8fa;border-left:4px solid var(--teal);border-radius:8px;padding:10px 12px;margin:8px 0 12px}
+.sumbar{margin-top:8px;background:var(--navy);color:#fff;border-radius:8px;padding:6px 12px;display:inline-block}
+.calc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:14px;background:#f4f8fa;border-radius:12px;padding:12px}.calc label{font-weight:700;font-size:.85rem;display:flex;flex-direction:column;gap:3px}.calc input{width:80px}.calc select{width:150px}.calc>span{font-weight:800;font-size:1.3rem;padding-bottom:8px}
+.lvl{display:flex;gap:8px;align-items:center;margin:3px 0}.lvl span{color:#fff;border-radius:6px;padding:1px 8px;font-weight:700;min-width:58px;text-align:center}
+.ctrl{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.ctrl.wrongc{border-color:var(--bad);background:#fdecea}
+.mtx{overflow-x:auto;margin-top:12px}.mtx table{border-collapse:collapse;font-size:.78rem;min-width:900px}.mtx td,.mtx th{border:1px solid var(--line);padding:4px 6px;text-align:left}.mtx th{background:var(--navy);color:#fff}
+#toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.case{position:static}.grid2,.trio,.oit{grid-template-columns:1fr}.ctrl{grid-template-columns:1fr}}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+</style></head><body>
+<header><div class="in"><div class="brand"><span class="dot">🦺</span>ErgoPrac</div><div id="who"></div><span class="clock" id="clock" hidden></span></div><div id="prog" hidden><i></i></div></header>
+<main id="app"></main><div id="toast" role="status"></div>
+<script>
+// ═════════ ErgoPrac S15 · IPERC · contenidos
+const CONFIG = {
+  curso: "Ergonomía y Salud Ocupacional (TF5062)", inst: "Universidad Privada Norbert Wiener", docente: "Mg. Sergio Bravo Cucci",
+  sesion: "Semana 15 · IPERC: identificación de peligros, evaluación de riesgos y controles", minutos: 60, key: "ergoprac_s15_iperc_v1",
+};
+const OIT = { mec: "Mecánico", fis: "Físico", qui: "Químico", bio: "Biológico", erg: "Ergonómico", loc: "Locativo", ele: "Eléctrico", fq: "Fisicoquímico", psi: "Psicosocial" };
+const IDX = {
+  A: { t: "A · Personas expuestas", q: "¿Cuántas personas están expuestas a este peligro en la tarea?", o: ["De 1 a 3 personas", "De 4 a 12 personas", "Más de 12 personas"] },
+  B: { t: "B · Procedimientos y controles existentes", q: "¿Existen medidas suficientes y funcionan para este peligro?", o: ["Satisfactorios y suficientes", "Parciales o insuficientes", "No existen"] },
+  C: { t: "C · Capacitación", q: "¿El personal conoce el peligro y aplica acciones para prevenirlo?", o: ["Entrenado: conoce el peligro y lo previene", "Parcialmente entrenado: lo conoce, pero no toma acciones de control", "No entrenado: no conoce el peligro"] },
+  D: { t: "D · Exposición al peligro", q: "¿Con qué frecuencia ocurre el contacto con el peligro?", o: ["Esporádica (seguridad: al menos una vez al año)", "Eventual (seguridad: al menos una vez al mes)", "Diaria o permanente (al menos una vez al día)"] },
+  S: { t: "S · Severidad", q: "¿Qué tan grave sería la consecuencia posible?", o: ["Ligeramente dañino: lesión sin incapacidad o disconfort", "Dañino: incapacidad temporal o daño a la salud reversible", "Extremadamente dañino: incapacidad permanente, muerte o daño irreversible"] },
+};
+const LEVELS = [[4, 4, "Trivial", "No se necesita adoptar acción adicional.", "#2e7d32"], [5, 8, "Tolerable", "Mantener controles y comprobar periódicamente su eficacia.", "#7cb342"], [9, 16, "Moderado", "Reducir el riesgo con medidas dentro de un plazo determinado.", "#f9a825"], [17, 24, "Importante", "No iniciar hasta reducir el riesgo; si la tarea ya se realiza, actuar con mayor prioridad que en un riesgo moderado.", "#ef6c00"], [25, 36, "Intolerable", "No comenzar ni continuar hasta reducir el riesgo; prohibir si no puede reducirse.", "#c62828"]];
+const level = (r) => LEVELS.find(([a, b]) => r >= a && r <= b) || LEVELS[0];
+const HIER = ["Eliminación", "Sustitución", "Control de ingeniería", "Control administrativo", "EPP"];
+
+// ───────── teoría (ErgoLab semana 15 + diapositivas de la sesión)
+const LESSONS = [
+  { id: "l1", ic: "🧭", t: "¿Qué es IPERC y cuáles son sus etapas?",
+    body: `<p><b>IPERC</b> = Identificación de Peligros, Evaluación de Riesgos y Controles. Es un <b>proceso preventivo</b>: reconocer qué puede causar daño, valorar el riesgo y decidir cómo controlarlo. La matriz es el registro de ese proceso; no reemplaza la observación de la tarea ni escuchar a quienes la realizan.</p>
+    <div class="trio"><div><b>IP</b><span>¿Qué puede causar daño?</span></div><div><b>ER</b><span>¿Qué tan probable y grave sería?</span></div><div><b>C</b><span>¿Cómo prevenimos ese daño?</span></div></div>
+    <p class="small">Se ejecuta con la participación de los trabajadores y sus representantes, abarca todos los procesos y actividades, y se actualiza <b>al menos una vez al año</b> (Ley N.° 29783 y su reglamento, D. S. 005-2012-TR; ISO 45001).</p>`,
+    qs: [
+      { type: "order", q: "Ordena las seis etapas del proceso IPERC.", items: ["Información previa", "Identificación de peligros", "Evaluación del riesgo", "Valoración del IPERC", "Adopción de medidas de control", "Revaloración del nivel de riesgo"] },
+      { q: "¿Cada cuánto debe actualizarse como mínimo el IPERC y quiénes participan?", o: [["Al menos una vez al año, con participación de los trabajadores y sus representantes", 1, "Correcto: y también cuando cambian las condiciones de trabajo o se detectan daños a la salud."], ["Solo cuando ocurre un accidente, lo hace el gerente", 0, "No se espera al accidente: es preventivo y participativo."], ["Cada cinco años, lo hace un consultor externo", 0, "La norma exige actualización mínima anual y participación de los trabajadores."]] },
+    ] },
+  { id: "l2", ic: "⚠️", t: "Peligro, exposición, riesgo y daño",
+    body: `<p>En la ruta de cosecha: el <b>suelo húmedo</b> es el <b>peligro</b>; <b>pasar por esa zona cada día</b> es la <b>exposición</b>; una <b>caída con lesión</b> es el <b>evento y el daño posible</b>. No son sinónimos: sepáralos antes de poner números.</p>
+    <ul class="small"><li><b>Peligro</b>: fuente, situación o característica con potencial de causar lesión o deterioro de la salud.</li><li><b>Riesgo</b>: combinación de la probabilidad de que ocurra el evento o exposición y la severidad del daño.</li><li><b>Control</b>: medida que elimina o reduce el riesgo. <b>Inicial</b> es el riesgo antes del control; <b>residual</b>, el que queda tras implementarlo y volver a observar.</li></ul>`,
+    qs: [
+      { q: "En un almacén, «caja de 25 kg que se levanta desde el suelo» es…", o: [["El peligro", 1, "Correcto: es la fuente con potencial de daño."], ["El riesgo", 0, "El riesgo combina probabilidad y severidad (p. ej., sobreesfuerzo lumbar)."], ["El daño", 0, "El daño sería la lumbalgia o la hernia discal."]] },
+      { q: "«Lumbalgia aguda» es, en el mismo caso…", o: [["El daño o consecuencia posible", 1, "Correcto: es lo que podría ocurrirle al trabajador."], ["El peligro", 0, "El peligro es la carga o la postura, no la lesión."], ["La exposición", 0, "La exposición es levantar cajas varias veces al día."]] },
+      { q: "¿Qué dato te dice que hay exposición?", o: [["Que la persona entra en contacto con la condición peligrosa y con qué frecuencia", 1, "Correcto: sin contacto no hay exposición, aunque el peligro exista."], ["Que el peligro esté en la lista de la OIT", 0, "La lista clasifica, no prueba la exposición."], ["Que ya alguien se lesionó", 0, "No necesitas esperar una lesión para valorar la exposición."]] },
+    ] },
+  { id: "l3", ic: "🗂️", t: "Clasificación de peligros según la OIT",
+    body: `<div class="oit">${[["Mecánicos", "filos cortantes, objetos punzantes, partes móviles"], ["Físicos", "ruido, vibración, temperatura, radiación, iluminación"], ["Biológicos", "fluidos, excrementos, virus, hongos"], ["Locativos", "pisos, escaleras, desorden, espacios"], ["Químicos", "polvos, humos, gases, líquidos"], ["Ergonómicos", "posturas inadecuadas, movimientos forzados, carga"], ["Eléctricos", "contacto directo o indirecto con la corriente"], ["Fisicoquímicos", "incendio y explosión: triángulo del fuego"], ["Psicosociales", "contenido y organización de la tarea, acoso, estrés"]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>`,
+    qs: [
+      { q: "Ruido de una mezcladora de concreto.", o: [["Físico", 1, "Correcto: ruido y vibración son peligros físicos."], ["Mecánico", 0, "Mecánico sería el contacto con partes móviles de la máquina."], ["Ergonómico", 0, "No es una carga postural."]] },
+      { q: "Cables cruzando el piso de la sala de fisioterapia.", o: [["Locativo", 1, "Correcto: condición del lugar que puede causar tropiezos y caídas."], ["Eléctrico", 0, "El riesgo aquí es tropezar; sería eléctrico si el cable estuviera pelado."], ["Psicosocial", 0, "No se relaciona con la organización del trabajo."]] },
+      { q: "Trasladar pacientes de la cama a la silla sin ayuda mecánica.", o: [["Ergonómico", 1, "Correcto: carga física y posturas forzadas."], ["Biológico", 0, "Biológico sería el contacto con fluidos."], ["Locativo", 0, "No es una condición del lugar."]] },
+      { q: "Exceso de pacientes por turno y presión de tiempo.", o: [["Psicosocial", 1, "Correcto: contenido y organización de la tarea."], ["Físico", 0, "No es un agente físico."], ["Fisicoquímico", 0, "Fisicoquímico corresponde a incendio y explosión."]] },
+    ] },
+  { id: "l4", ic: "🔎", t: "Niveles de análisis y posturas forzadas",
+    body: `<p>Hay dos niveles: el <b>básico</b>, que analiza las condiciones de trabajo para <b>identificar</b> riesgos (como el IPERC), y el <b>avanzado</b>, que <b>evalúa</b> con métodos específicos los riesgos ergonómicos detectados.</p><p>Las <b>posturas forzadas</b> son posiciones fijas o restringidas, que sobrecargan músculos y tendones, cargan las articulaciones de forma asimétrica o producen carga estática. Se evalúan con <b>OWAS</b>, <b>RULA</b> y <b>REBA</b> (sesiones 6, 7 y 9).</p>`,
+    qs: [
+      { q: "El IPERC detectó flexión repetida de tronco en la cosecha. ¿Qué sigue?", o: [["Pasar al nivel avanzado y evaluar la postura con un método específico como REBA u OWAS", 1, "Correcto: el IPERC identifica; los métodos ergonómicos profundizan la evaluación."], ["Nada: el IPERC ya es una evaluación ergonómica completa", 0, "El IPERC es el nivel básico."], ["Aplicar el Cuestionario Nórdico como único método postural", 0, "El Nórdico registra síntomas; no evalúa la postura."]] },
+      { q: "¿Qué método evalúa principalmente el miembro superior?", o: [["RULA", 1, "Correcto: Rapid Upper Limb Assessment."], ["OWAS", 0, "OWAS codifica posturas de espalda, brazos y piernas de todo el cuerpo."], ["REBA", 0, "REBA evalúa el cuerpo completo."]] },
+    ] },
+  { id: "l5", ic: "🧮", t: "Primero suma, después multiplica",
+    body: `<p class="rule">P = A + B + C + D (4 a 12) · R = P × S (4 a 36)</p>
+    <table class="pt"><tr><th>Índice</th><th>1</th><th>2</th><th>3</th></tr>${["A", "B", "C", "D", "S"].map((k) => `<tr><td><b>${IDX[k].t}</b></td>${IDX[k].o.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>
+    <table class="pt">${LEVELS.map(([a, b, n, d, c]) => `<tr><td style="background:${c};color:#fff;font-weight:700">${a === b ? a : `${a}–${b}`}</td><td><b>${n}</b></td><td>${d}</td></tr>`).join("")}</table>
+    <p class="small">Caso guía: A 2 + B 3 + C 2 + D 3 = P 10; lesión temporal S 2 → R 20, <b>importante</b>. No es 3 × 3 = 9: la P que multiplicas es la suma de cuatro índices.</p>`,
+    qs: [
+      { q: "Cuatro personas, sin procedimiento, capacitación parcial y paso diario. ¿Cuánto vale P?", o: [["10 (2 + 3 + 2 + 3)", 1, "Correcto."], ["3", 0, "3 es el máximo de cada índice, no de la probabilidad total."], ["4", 0, "Cuatro es el número de personas, que corresponde a A = 2."]] },
+      { q: "P = 10 y S = 2. ¿Cuál es el riesgo y su nivel?", o: [["20 · Importante", 1, "Correcto: 17 a 24 es importante."], ["12 · Moderado", 0, "Se multiplica, no se suma: 10 × 2."], ["20 · Intolerable", 0, "Intolerable es de 25 a 36."]] },
+      { q: "¿Por qué el máximo es 36 y no 9?", o: [["Porque P es la suma de cuatro índices (máximo 12) multiplicada por S (máximo 3)", 1, "Correcto: (3 + 3 + 3 + 3) × 3 = 36."], ["Porque se eleva al cuadrado", 0, "No hay potencias en el método."], ["Porque son porcentajes", 0, "Los puntos no son porcentajes."]] },
+    ] },
+  { id: "l6", ic: "🛡️", t: "Controla y vuelve a observar",
+    body: `<ol class="hier">${["Eliminación: retirar la fuente o dejar de realizar la condición peligrosa", "Sustitución: cambiar la fuente, el material o el proceso por uno menos peligroso", "Ingeniería: aislar o modificar físicamente la fuente, el medio o el puesto", "Administrativo: procedimiento, señalización, capacitación, rotación, supervisión o pausas", "EPP: barrera personal complementaria; no reemplaza los controles superiores"].map((x) => `<li>${x}</li>`).join("")}</ol>
+    <p class="small">Proponer un control <b>no reduce el riesgo automáticamente</b>: se implementa, se vuelve a observar y se puntúa el <b>residual</b>. En el formato del MTPE, la columna indica si el daño se debe a falta de medidas de <b>seguridad (S)</b> o de <b>salud ocupacional (SO)</b>. Se revalora si cambian las condiciones, si se detectan daños a la salud o con la periodicidad acordada.</p>`,
+    qs: [
+      { type: "order", q: "Ordena la jerarquía de controles de la más a la menos eficaz.", items: HIER },
+      { q: "Para un riesgo importante por levantamiento de cajas, ¿qué propuesta es más eficaz?", o: [["Instalar una mesa elevadora o carretilla para no levantar desde el suelo", 1, "Correcto: es un control de ingeniería que modifica el puesto."], ["Entregar una faja lumbar", 0, "El EPP es complementario y la faja no previene lesiones."], ["Colocar un afiche sobre cómo levantar", 0, "Es administrativo: ayuda, pero no modifica la fuente."]] },
+      { q: "Implementaste el control. ¿Cómo obtienes el riesgo residual?", o: [["Vuelvo a observar la tarea y puntúo de nuevo A, B, C, D y S", 1, "Correcto: el residual se mide, no se supone."], ["Resto 5 puntos al riesgo inicial", 0, "El residual nunca se reduce automáticamente."], ["Copio el riesgo inicial", 0, "Debes registrar la nueva observación."]] },
+    ] },
+];
+
+// ───────── casos (escenas)
+// cada peligro: z [x,y,w,h], tipo, riesgo, daño, sso, ev (evidencia), ini {A,B,C,D,S}, ctrl [[medida, nivel]], res {texto, A,B,C,D,S}
+const CASES = {
+  agro: { t: "Trabajadora agrícola · cosecha en terreno irregular", ic: "🌾", area: "Parcela de cosecha y punto de acopio", proc: "Cosecha manual", act: "Cortar, agacharse, transportar la cesta y depositarla en el punto de acopio",
+    intro: "Durante la cosecha, cuatro trabajadoras caminan por una parcela con suelo irregular y trasladan cestas. Hay una zona húmeda cerca del punto de acopio y no está delimitada. Ayer se fumigó un sector vecino.",
+    decoys: [["Cielo y nubes", [20, 10, 200, 60]], ["Árbol de sombra", [600, 40, 120, 120]]],
+    H: [
+      { id: "h1", n: "Suelo húmedo no delimitado en la ruta al acopio", z: [430, 300, 170, 60], tipo: "loc", riesgo: "Caída al mismo nivel", dano: "Contusiones, esguinces o fracturas", sso: "S", ex: "Ninguno", eval: 1,
+        ev: "Cuatro trabajadoras pasan por la zona húmeda. No existe un procedimiento de paso seguro. Conocen el peligro, pero no aplican medidas de prevención. Usan la ruta todos los días. La caída podría causar una lesión con incapacidad temporal.", ini: { A: 2, B: 3, C: 2, D: 3, S: 2 },
+        ctrl: [["Drenar y nivelar la ruta y colocar una senda firme antideslizante hasta el acopio", 2], ["Trasladar el punto de acopio a una zona seca, fuera de la ruta húmeda", 0], ["Delimitar y señalizar la zona húmeda e instruir el recorrido seguro", 3], ["Usar botas con suela antideslizante", 4], ["Cambiar las cestas por carretillas de ruedas anchas", 1]],
+        res: { t: "Dos semanas después: el acopio se trasladó a zona seca, la ruta está nivelada y señalizada, y las cuatro trabajadoras recibieron la instrucción y la aplican. Siguen pasando a diario. Una caída aún podría causar una lesión temporal.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h2", n: "Flexión repetida del tronco para cortar a ras del suelo", z: [150, 210, 120, 140], tipo: "erg", riesgo: "Posturas forzadas y movimientos repetitivos", dano: "Lumbalgia y trastornos musculoesqueléticos", sso: "SO", ex: "Pausas no programadas", eval: 1,
+        ev: "Las cuatro trabajadoras cortan agachadas toda la jornada, todos los días. Solo hay pausas informales. Saben que la postura les causa dolor, pero no hacen cambios. El daño esperado es una lumbalgia reversible.", ini: { A: 2, B: 2, C: 2, D: 3, S: 2 },
+        ctrl: [["Usar herramientas de corte de mango largo y asientos bajos con ruedas para no flexionar el tronco", 2], ["Rotar tareas y programar pausas activas cada hora", 3], ["Cambiar a variedades o sistemas de cultivo en altura (camas elevadas)", 1], ["Rodilleras acolchadas", 4], ["Mecanizar el corte para eliminar el trabajo a ras del suelo", 0]],
+        res: { t: "Un mes después: se entregaron herramientas de mango largo y asientos bajos, hay pausas activas programadas cada hora y las trabajadoras las aplican. Siguen cosechando a diario. El daño posible sigue siendo reversible.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h3", n: "Plaguicida aplicado ayer en el sector vecino", z: [620, 190, 150, 110], tipo: "qui", riesgo: "Inhalación y contacto con plaguicidas", dano: "Intoxicación aguda o daño crónico", sso: "SO", ex: "Ninguno", eval: 1,
+        ev: "Las cuatro trabajadoras entran al sector vecino al recoger cestas, unas veces al mes. No hay un periodo de reingreso señalizado ni procedimiento. No saben qué producto se aplicó. Una intoxicación podría dejar daño irreversible.", ini: { A: 2, B: 3, C: 3, D: 2, S: 3 },
+        ctrl: [["Sustituir el producto por uno de menor toxicidad o por control biológico", 1], ["Respetar y señalizar el plazo de reingreso de la etiqueta, con registro de aplicaciones", 3], ["Usar mascarilla y guantes al entrar al sector", 4], ["Suprimir el ingreso al sector durante el plazo de reingreso", 0], ["Cabina cerrada y aplicación con equipo que reduzca la deriva", 2]],
+        res: { t: "Tras implementar: se cambió a un producto de menor toxicidad, se señaliza el plazo de reingreso con registro y las trabajadoras fueron capacitadas y lo respetan. Ingresan eventualmente. Una intoxicación aún podría ser grave.", A: 2, B: 1, C: 1, D: 2, S: 3 } },
+      { id: "h4", n: "Radiación solar intensa al mediodía", z: [250, 10, 150, 70], tipo: "fis", riesgo: "Exposición a radiación UV y calor", dano: "Quemaduras solares o golpe de calor", sso: "SO", ex: "Sombrero propio" },
+      { id: "h5", n: "Tijera de podar sin funda", z: [330, 280, 80, 50], tipo: "mec", riesgo: "Cortes con herramienta", dano: "Heridas cortantes en manos", sso: "S", ex: "Ninguno" },
+    ] },
+  alm: { t: "Auxiliar de almacén · recepción y despacho", ic: "📦", area: "Almacén de distribución", proc: "Recepción y despacho de mercadería", act: "Levantar, apilar y trasladar cajas; circular por los pasillos",
+    intro: "En el almacén trabajan cinco auxiliares y circula un montacargas. Las cajas llegan al piso y se apilan en racks altos. Hay un tomacorriente dañado cerca de la zona de embalaje.",
+    decoys: [["Reloj de pared", [660, 20, 60, 60]], ["Ventana", [40, 20, 140, 70]]],
+    H: [
+      { id: "h1", n: "Levantamiento manual de cajas de 25 kg desde el suelo", z: [120, 250, 150, 110], tipo: "erg", riesgo: "Sobreesfuerzo por manipulación manual de cargas", dano: "Lumbalgia o hernia discal", sso: "SO", ex: "Ninguno", eval: 1,
+        ev: "Cinco auxiliares levantan cajas de 25 kg desde el suelo todos los días. No existe procedimiento ni ayudas mecánicas. Conocen el riesgo, pero levantan con la espalda flexionada. El daño esperado es una lumbalgia que los incapacita temporalmente.", ini: { A: 2, B: 3, C: 2, D: 3, S: 2 },
+        ctrl: [["Recibir la mercadería en pallets y moverla con transpaleta o mesa elevadora", 2], ["Pedir al proveedor cajas de 12 kg en lugar de 25 kg", 1], ["Capacitar en técnica de levantamiento y levantar entre dos personas", 3], ["Usar faja lumbar", 4], ["Automatizar la descarga con cinta transportadora hasta el rack", 0]],
+        res: { t: "Un mes después: la mercadería llega en pallets y se mueve con transpaleta; se capacitó a los cinco auxiliares y aplican la técnica cuando levantan cajas sueltas. Ocurre a diario. El daño posible sigue siendo temporal.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h2", n: "Montacargas circulando por pasillo sin señalizar", z: [450, 230, 170, 120], tipo: "mec", riesgo: "Atropello o golpe por vehículo", dano: "Fracturas graves o muerte", sso: "S", ex: "Bocina del montacargas", eval: 1,
+        ev: "Los cinco auxiliares cruzan el pasillo del montacargas varias veces al día. Solo existe la bocina; no hay vías peatonales separadas. El operador está capacitado, pero los auxiliares no conocen las reglas de tránsito interno. Un atropello puede ser mortal.", ini: { A: 2, B: 2, C: 3, D: 3, S: 3 },
+        ctrl: [["Separar con barreras físicas las vías peatonales de las del montacargas", 2], ["Pintar y señalizar los pasillos y capacitar en tránsito interno", 3], ["Usar chalecos reflectivos", 4], ["Reorganizar el almacén para que el montacargas no cruce las zonas de trabajo manual", 0], ["Sustituir el montacargas por transpaletas eléctricas de baja velocidad en las zonas con peatones", 1]],
+        res: { t: "Tras implementar: barandas separan las vías peatonales, los pasillos están señalizados y los auxiliares fueron capacitados y respetan las vías. Siguen expuestos a diario. Un atropello aún podría ser mortal.", A: 2, B: 1, C: 1, D: 3, S: 3 } },
+      { id: "h3", n: "Tomacorriente roto con cables expuestos en la zona de embalaje", z: [660, 150, 80, 80], tipo: "ele", riesgo: "Contacto eléctrico directo", dano: "Quemaduras, electrocución o muerte", sso: "S", ex: "Ninguno", eval: 1,
+        ev: "Dos auxiliares de embalaje conectan la selladora en ese tomacorriente algunas veces al mes. No hay procedimiento de bloqueo ni mantenimiento. No saben del peligro eléctrico. Un contacto puede ser mortal.", ini: { A: 1, B: 3, C: 3, D: 2, S: 3 },
+        ctrl: [["Reemplazar el tomacorriente por uno nuevo con tapa y protección diferencial", 2], ["Retirar de uso el tomacorriente dañado hasta repararlo", 0], ["Señalizar «peligro eléctrico» y programar inspecciones mensuales", 3], ["Usar guantes dieléctricos al enchufar", 4], ["Cambiar la selladora por un modelo a batería", 1]],
+        res: { t: "Tras implementar: el tomacorriente se reemplazó con diferencial, hay inspección mensual registrada y los dos auxiliares conocen el peligro. Lo usan eventualmente. Un contacto eléctrico aún sería grave.", A: 1, B: 1, C: 1, D: 2, S: 3 } },
+      { id: "h4", n: "Cajas apiladas inestables en la parte alta del rack", z: [300, 40, 130, 110], tipo: "mec", riesgo: "Caída de objetos desde altura", dano: "Golpes, traumatismo craneal", sso: "S", ex: "Ninguno" },
+      { id: "h5", n: "Polvo acumulado en la zona de despacho", z: [560, 330, 160, 40], tipo: "qui", riesgo: "Inhalación de polvo", dano: "Irritación respiratoria", sso: "SO", ex: "Limpieza semanal" },
+    ] },
+  cons: { t: "Ayudante de construcción · obra de dos pisos", ic: "🏗️", area: "Obra en construcción", proc: "Vaciado y albañilería", act: "Preparar mezcla, trasladar bolsas de cemento y trabajar en el andamio del segundo piso",
+    intro: "En la obra trabajan seis ayudantes. Preparan mezcla con una mezcladora, trasladan bolsas de cemento de 42,5 kg y suben al andamio del segundo piso.",
+    decoys: [["Cielo", [20, 10, 200, 50]], ["Grúa lejana", [640, 10, 100, 60]]],
+    H: [
+      { id: "h1", n: "Andamio sin barandas ni rodapiés en el segundo piso", z: [460, 60, 180, 120], tipo: "loc", riesgo: "Caída a distinto nivel (trabajo en altura)", dano: "Fracturas graves o muerte", sso: "S", ex: "Ninguno", eval: 1,
+        ev: "Los seis ayudantes suben al andamio todos los días. No hay barandas, rodapiés ni procedimiento de trabajo en altura. Nadie ha recibido capacitación sobre trabajo en altura. Una caída desde el segundo piso puede ser mortal.", ini: { A: 2, B: 3, C: 3, D: 3, S: 3 },
+        ctrl: [["Instalar barandas, rodapiés y plataformas completas en el andamio", 2], ["Prefabricar elementos en el suelo para reducir el trabajo en altura", 0], ["Procedimiento de trabajo en altura con permiso y supervisión", 3], ["Arnés con línea de vida", 4], ["Usar plataformas elevadoras en lugar de andamios de tablones", 1]],
+        res: { t: "Tras implementar: el andamio tiene barandas y rodapiés, hay permiso de trabajo en altura con supervisión y los seis ayudantes fueron capacitados y lo cumplen. Suben a diario. Una caída aún podría ser grave.", A: 2, B: 1, C: 1, D: 3, S: 3 } },
+      { id: "h2", n: "Traslado manual de bolsas de cemento de 42,5 kg", z: [120, 240, 140, 120], tipo: "erg", riesgo: "Sobreesfuerzo por manipulación manual de cargas", dano: "Lumbalgia o hernia discal", sso: "SO", ex: "Ninguno", eval: 1,
+        ev: "Seis ayudantes cargan bolsas de 42,5 kg sobre el hombro varias veces al día. No hay ayudas mecánicas ni procedimiento. Saben que es pesado, pero no lo hacen entre dos. El daño esperado es una lesión lumbar temporal.", ini: { A: 2, B: 3, C: 2, D: 3, S: 2 },
+        ctrl: [["Trasladar las bolsas en carretilla o con montacargas manual", 2], ["Comprar cemento en bolsas de 25 kg o premezclado", 1], ["Levantar entre dos personas con técnica capacitada", 3], ["Faja lumbar", 4], ["Recibir el concreto premezclado en mixer y bombeado", 0]],
+        res: { t: "Tras implementar: las bolsas se trasladan en carretilla, se compró cemento en bolsas de 25 kg para el segundo piso y los ayudantes, capacitados, levantan entre dos. Ocurre a diario. El daño posible sigue siendo temporal.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h3", n: "Ruido de la mezcladora sin protección auditiva", z: [290, 230, 130, 120], tipo: "fis", riesgo: "Exposición a ruido", dano: "Hipoacusia inducida por ruido (irreversible)", sso: "SO", ex: "Ninguno", eval: 1,
+        ev: "Los seis ayudantes trabajan junto a la mezcladora toda la jornada. No hay mediciones ni programa de conservación auditiva. No saben que el ruido daña el oído. La hipoacusia es irreversible.", ini: { A: 2, B: 3, C: 3, D: 3, S: 3 },
+        ctrl: [["Encerrar la mezcladora con una caseta acústica o alejarla de las zonas de trabajo", 2], ["Cambiar a una mezcladora eléctrica de menor ruido", 1], ["Rotar al personal y medir el ruido con un programa de conservación auditiva", 3], ["Tapones u orejeras", 4], ["Usar concreto premezclado para no operar la mezcladora en obra", 0]],
+        res: { t: "Tras implementar: la mezcladora se reubicó y tiene caseta, hay medición y rotación, y los ayudantes, capacitados, usan además tapones. Siguen expuestos a diario. La hipoacusia aún sería irreversible.", A: 2, B: 1, C: 1, D: 3, S: 3 } },
+      { id: "h4", n: "Varillas de fierro sin capuchones", z: [40, 120, 90, 120], tipo: "mec", riesgo: "Punción o empalamiento", dano: "Heridas punzantes", sso: "S", ex: "Ninguno" },
+      { id: "h5", n: "Contacto con cemento húmedo sin guantes", z: [300, 330, 120, 40], tipo: "qui", riesgo: "Contacto dérmico con cemento", dano: "Dermatitis o quemadura química", sso: "SO", ex: "Ninguno" },
+    ] },
+  fisio: { t: "Fisioterapeuta · servicio de rehabilitación", ic: "🧑‍⚕️", area: "Sala de rehabilitación", proc: "Atención fisioterapéutica", act: "Trasladar pacientes, aplicar electroterapia y atender la agenda del turno",
+    intro: "En la sala trabajan seis fisioterapeutas y circulan más de veinte pacientes por turno. Hay traslados cama-silla, equipos de electroterapia y una agenda saturada.",
+    decoys: [["Afiche de anatomía", [40, 30, 100, 90]], ["Planta decorativa", [700, 250, 60, 110]]],
+    H: [
+      { id: "h1", n: "Traslado de pacientes cama-silla sin ayuda mecánica", z: [160, 210, 170, 140], tipo: "erg", riesgo: "Sobreesfuerzo y posturas forzadas", dano: "Lumbalgia y trastornos musculoesqueléticos", sso: "SO", ex: "Traslado entre dos cuando hay personal", eval: 1,
+        ev: "Los seis fisioterapeutas trasladan pacientes dependientes todos los días. Solo a veces se hace entre dos; no hay grúa ni tabla de transferencia. Conocen la mecánica corporal, pero por la prisa no la aplican. El daño esperado es una lumbalgia temporal.", ini: { A: 2, B: 2, C: 2, D: 3, S: 2 },
+        ctrl: [["Instalar una grúa de traslado y tablas de transferencia", 2], ["Sustituir las camillas fijas por camillas eléctricas de altura regulable", 1], ["Protocolo de traslado seguro con evaluación de dependencia y traslado entre dos", 3], ["Faja lumbar", 4], ["Que los pacientes dependientes se atiendan en su cama, sin traslado", 0]],
+        res: { t: "Tras implementar: hay grúa y tablas de transferencia, existe un protocolo de traslado y los seis fisioterapeutas, capacitados, lo aplican. Trasladan pacientes a diario. El daño posible sigue siendo temporal.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h2", n: "Cables del equipo de electroterapia cruzando el paso", z: [380, 320, 190, 40], tipo: "loc", riesgo: "Tropiezo y caída al mismo nivel", dano: "Contusiones o fracturas (en adultos mayores)", sso: "S", ex: "Ninguno", eval: 1,
+        ev: "Más de doce personas, entre pacientes y personal, pasan por ahí cada día. No hay canaletas ni procedimiento de orden. El personal sabe que es peligroso, pero no lo corrige. Una caída podría causar una lesión temporal.", ini: { A: 3, B: 3, C: 2, D: 3, S: 2 },
+        ctrl: [["Instalar tomacorrientes junto a las camillas y canaletas para los cables", 2], ["Reubicar los equipos para que ningún cable cruce el paso", 0], ["Señalizar y revisar el orden al inicio del turno", 3], ["Calzado antideslizante para los pacientes", 4], ["Cambiar a equipos inalámbricos o a batería", 1]],
+        res: { t: "Tras implementar: los equipos se reubicaron junto a tomacorrientes con canaletas, se revisa el orden al inicio del turno y el personal lo cumple. Siguen pasando más de doce personas a diario. Una caída aún podría causar una lesión temporal.", A: 3, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h3", n: "Agenda saturada: más de 20 pacientes por turno sin pausas", z: [600, 60, 140, 110], tipo: "psi", riesgo: "Estrés laboral por sobrecarga y ritmo de trabajo", dano: "Estrés crónico, agotamiento (burnout)", sso: "SO", ex: "Ninguno", eval: 1,
+        ev: "Los seis fisioterapeutas atienden más de veinte pacientes por turno todos los días. No hay criterios de programación ni pausas. No han recibido información sobre riesgos psicosociales. El daño esperado es reversible si se interviene.", ini: { A: 2, B: 3, C: 3, D: 3, S: 2 },
+        ctrl: [["Rediseñar la programación con tiempos por paciente y pausas obligatorias", 3], ["Eliminar los sobrecupos ajustando la oferta de citas al personal disponible", 0], ["Instalar un sistema de citas que impida sobrecupos", 2], ["Talleres de manejo del estrés", 3], ["Sustituir sesiones individuales por grupales cuando esté indicado", 1]],
+        res: { t: "Tras implementar: el sistema de citas impide sobrecupos, hay pausas programadas y el personal recibió información y la aplica. Trabajan a diario. El daño posible sigue siendo reversible.", A: 2, B: 1, C: 1, D: 3, S: 2 } },
+      { id: "h4", n: "Equipo de electroterapia con la carcasa dañada", z: [470, 170, 110, 100], tipo: "ele", riesgo: "Contacto eléctrico indirecto", dano: "Quemadura o electrocución", sso: "S", ex: "Ninguno" },
+      { id: "h5", n: "Contacto con fluidos de pacientes con heridas", z: [60, 210, 90, 110], tipo: "bio", riesgo: "Contacto con agentes biológicos", dano: "Infecciones", sso: "SO", ex: "Guantes disponibles" },
+    ] },
+};
+const VENT = [["Prioriza qué peligros intervenir primero", 1], ["Hace participar a los trabajadores en la prevención", 1], ["Es exigido por la Ley N.° 29783 y sirve de base al plan anual de SST y a las capacitaciones", 1], ["Permite comparar el riesgo inicial con el residual y hacer seguimiento", 1], ["Elimina los riesgos por sí solo, sin implementar controles", 0], ["Reemplaza la entrega de EPP", 0]];
+const DESV = [["La puntuación tiene subjetividad y depende de la experiencia del evaluador", 1], ["Si no se actualiza, se vuelve un trámite de papel", 1], ["Es de nivel básico: no reemplaza a REBA, RULA u OWAS para evaluar posturas", 1], ["Se basa en la observación: si no se observa bien la tarea, se omiten peligros", 1], ["Solo sirve en empresas mineras", 0], ["Prohíbe la participación de los trabajadores", 0]];
+
+// ═════════ escenas SVG (viewBox 760 × 380)
+const SK = "#f1c7a4", SKD = "#cf9a74";
+const person = (x, y, s = 1, shirt = "#2f6fa3", pose = "stand") => {
+  const g = (d) => `<g transform="translate(${x} ${y}) scale(${s})">${d}</g>`;
+  if (pose === "bend") return g(`<circle cx="62" cy="38" r="13" fill="${SK}" stroke="${SKD}"/><path d="M52 46 L14 62 L10 74 L52 64 Z" fill="${shirt}"/><path d="M14 66 L6 120 M24 64 L30 120" stroke="#3b4a5a" stroke-width="9" stroke-linecap="round"/><path d="M50 58 L72 92" stroke="${SK}" stroke-width="7" stroke-linecap="round"/><path d="M40 60 L58 96" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>`);
+  if (pose === "lift") return g(`<circle cx="40" cy="30" r="13" fill="${SK}" stroke="${SKD}"/><path d="M30 42 L6 64 L16 74 L44 50 Z" fill="${shirt}"/><path d="M10 70 L10 118 M18 70 L28 118" stroke="#3b4a5a" stroke-width="9" stroke-linecap="round"/><path d="M30 50 L46 92" stroke="${SK}" stroke-width="7" stroke-linecap="round"/><rect x="34" y="86" width="44" height="32" fill="#c9a06a" stroke="#8c6a43"/><text x="56" y="107" font-size="11" text-anchor="middle" fill="#5a3f1d">25 kg</text>`);
+  if (pose === "shoulder") return g(`<circle cx="30" cy="22" r="13" fill="${SK}" stroke="${SKD}"/><rect x="18" y="0" width="46" height="20" rx="4" fill="#bfbfbf" stroke="#8a8a8a" transform="rotate(-8 40 10)"/><text x="42" y="14" font-size="9" text-anchor="middle">CEMENTO</text><path d="M18 36 L42 36 L46 82 L14 82 Z" fill="${shirt}"/><path d="M20 82 L16 128 M40 82 L46 128" stroke="#3b4a5a" stroke-width="9" stroke-linecap="round"/>`);
+  return g(`<circle cx="30" cy="20" r="13" fill="${SK}" stroke="${SKD}"/><path d="M16 34 L44 34 L48 82 L12 82 Z" fill="${shirt}"/><path d="M20 82 L18 128 M40 82 L42 128" stroke="#3b4a5a" stroke-width="9" stroke-linecap="round"/><path d="M16 38 L6 74 M44 38 L54 74" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>`);
+};
+const SCENES = {
+  agro: () => `<rect width="760" height="380" fill="#cfe9f7"/><rect y="150" width="760" height="230" fill="#9cc46b"/><path d="M0 150 Q380 120 760 150 L760 170 L0 170 Z" fill="#8bb85c"/>
+    <circle cx="325" cy="45" r="26" fill="#ffd54f"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<path d="M${325 + Math.cos(k * 0.785) * 32} ${45 + Math.sin(k * 0.785) * 32} L${325 + Math.cos(k * 0.785) * 46} ${45 + Math.sin(k * 0.785) * 46}" stroke="#ffb300" stroke-width="4"/>`).join("")}
+    <ellipse cx="80" cy="40" rx="50" ry="16" fill="#fff"/><ellipse cx="150" cy="32" rx="40" ry="14" fill="#fff"/>
+    <rect x="652" y="80" width="14" height="80" fill="#7b5a3a"/><circle cx="660" cy="80" r="46" fill="#4e8a3a"/>
+    ${[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((c) => `<path d="M${30 + c * 58 + (r % 2) * 20} ${190 + r * 36} q6 -18 12 0" stroke="#3f7d2b" stroke-width="5" fill="none"/>`).join("")).join("")}
+    <ellipse cx="515" cy="332" rx="86" ry="26" fill="#6fa8d6" opacity=".85"/><path d="M450 330 q20 -6 40 0 M520 338 q20 -6 40 0" stroke="#e3f2fd" stroke-width="3" fill="none"/>
+    <rect x="610" y="300" width="60" height="44" fill="#b9874f" stroke="#7b5a3a"/><text x="640" y="296" font-size="11" text-anchor="middle" fill="#4a3518">acopio</text>
+    <rect x="625" y="195" width="140" height="100" fill="rgba(200,230,140,.55)"/>${[0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${640 + k * 20}" cy="${215 + (k % 2) * 30}" r="${10 + (k % 3) * 3}" fill="rgba(220,220,220,.6)"/>`).join("")}<text x="695" y="288" font-size="11" text-anchor="middle" fill="#5d4037">sector fumigado ayer</text>
+    ${person(160, 230, 1, "#d35400", "bend")}<path d="M340 300 l40 10 l-8 10 l-36 -12 z" fill="#9e9e9e" stroke="#616161"/><path d="M372 306 l30 -14 m-30 14 l30 4" stroke="#c62828" stroke-width="4"/>
+    ${person(300, 200, 0.9, "#8e44ad")}<path d="M352 248 q16 10 28 0 l-4 24 l-20 0 z" fill="#c49a6c"/>`,
+  alm: () => `<rect width="760" height="380" fill="#eceff1"/><rect y="250" width="760" height="130" fill="#b0bec5"/><path d="M0 250 L760 250" stroke="#90a4ae" stroke-width="3"/>
+    <rect x="40" y="20" width="140" height="70" fill="#bbdefb" stroke="#78909c" stroke-width="4"/><path d="M110 20 V90 M40 55 H180" stroke="#78909c" stroke-width="3"/>
+    <circle cx="690" cy="50" r="26" fill="#fff" stroke="#546e7a" stroke-width="3"/><path d="M690 50 V34 M690 50 H702" stroke="#37474f" stroke-width="3"/>
+    <rect x="290" y="30" width="150" height="230" fill="none" stroke="#ef6c00" stroke-width="6"/><path d="M290 110 H440 M290 190 H440" stroke="#ef6c00" stroke-width="5"/>
+    <rect x="300" y="72" width="40" height="36" fill="#c9a06a" stroke="#8c6a43"/><rect x="345" y="72" width="40" height="36" fill="#c9a06a" stroke="#8c6a43"/><rect x="330" y="40" width="44" height="32" fill="#c9a06a" stroke="#8c6a43" transform="rotate(14 352 56)"/><rect x="380" y="46" width="40" height="30" fill="#c9a06a" stroke="#8c6a43" transform="rotate(-10 400 60)"/>
+    <rect x="300" y="152" width="40" height="36" fill="#c9a06a" stroke="#8c6a43"/><rect x="345" y="152" width="40" height="36" fill="#c9a06a" stroke="#8c6a43"/>
+    ${person(120, 245, 1, "#1565c0", "lift")}<rect x="190" y="330" width="44" height="32" fill="#c9a06a" stroke="#8c6a43"/><rect x="236" y="330" width="44" height="32" fill="#c9a06a" stroke="#8c6a43"/>
+    <g transform="translate(460 240)"><rect x="0" y="40" width="110" height="60" rx="8" fill="#fbc02d" stroke="#8d6e00" stroke-width="2"/><rect x="20" y="0" width="60" height="44" fill="none" stroke="#37474f" stroke-width="5"/><path d="M110 20 V100 M110 96 H160" stroke="#37474f" stroke-width="6"/><circle cx="24" cy="104" r="14" fill="#37474f"/><circle cx="88" cy="104" r="14" fill="#37474f"/>${person(28, 0, 0.6, "#455a64")}</g>
+    <rect x="672" y="168" width="52" height="56" rx="6" fill="#fff" stroke="#757575" stroke-width="2"/><circle cx="688" cy="190" r="5" fill="#424242"/><circle cx="708" cy="190" r="5" fill="#424242"/><path d="M690 210 l10 18 l6 -10 l10 20" stroke="#e53935" stroke-width="3" fill="none"/><path d="M684 224 q-10 30 -30 40" stroke="#212121" stroke-width="3" fill="none"/><text x="698" y="160" font-size="16" text-anchor="middle">⚡</text>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `<circle cx="${570 + k * 12}" cy="${345 + (k % 3) * 6}" r="${3 + (k % 2) * 2}" fill="#8d8d8d" opacity=".6"/>`).join("")}`,
+  cons: () => `<rect width="760" height="380" fill="#d6ecfa"/><rect y="260" width="760" height="120" fill="#c8b08a"/>
+    <path d="M660 20 V70 M640 24 H740 M730 24 V44" stroke="#f9a825" stroke-width="5"/>
+    <rect x="300" y="60" width="160" height="200" fill="#bdbdbd" stroke="#757575" stroke-width="3"/><path d="M300 160 H460" stroke="#757575" stroke-width="5"/><rect x="330" y="90" width="40" height="40" fill="#90a4ae"/><rect x="390" y="90" width="40" height="40" fill="#90a4ae"/>
+    <path d="M470 70 V260 M630 70 V260 M470 150 H630 M470 260 L630 150 M630 260 L470 150" stroke="#8d6e63" stroke-width="5"/><rect x="466" y="142" width="170" height="10" fill="#a1887f"/>${person(540, 22, 0.95, "#ef6c00")}
+    ${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${50 + k * 14} 240 V${130 + (k % 2) * 14}" stroke="#6d4c41" stroke-width="5"/>`).join("")}
+    ${person(140, 232, 1, "#0277bd", "shoulder")}${[0, 1, 2].map((k) => `<rect x="${200 + k * 8}" y="${330 - k * 14}" width="50" height="16" rx="3" fill="#bfbfbf" stroke="#8a8a8a"/>`).join("")}
+    <g transform="translate(300 230)"><ellipse cx="60" cy="40" rx="48" ry="40" fill="#ff7043" stroke="#bf360c" stroke-width="3" transform="rotate(-20 60 40)"/><path d="M30 80 L20 116 M90 80 L100 116" stroke="#37474f" stroke-width="5"/><circle cx="20" cy="116" r="8" fill="#37474f"/><circle cx="100" cy="116" r="8" fill="#37474f"/></g>
+    ${[0, 1, 2].map((k) => `<path d="M${426 + k * 10} ${250 - k * 4} q10 10 0 20" stroke="#5d4037" stroke-width="2" fill="none"/>`).join("")}<text x="440" y="236" font-size="12" fill="#5d4037">≈ 95 dB</text>
+    <ellipse cx="360" cy="352" rx="60" ry="14" fill="#9e9e9e"/>${person(380, 250, 0.7, "#6a1b9a")}`,
+  fisio: () => `<rect width="760" height="380" fill="#e8f5f9"/><rect y="270" width="760" height="110" fill="#cfd8dc"/>
+    <rect x="44" y="30" width="96" height="90" fill="#fff" stroke="#90a4ae"/><text x="92" y="80" font-size="30" text-anchor="middle">🦴</text>
+    <rect x="712" y="300" width="36" height="50" fill="#8d6e63"/><circle cx="730" cy="280" r="30" fill="#66bb6a"/>
+    <rect x="70" y="250" width="70" height="40" rx="4" fill="#fff" stroke="#90a4ae"/><circle cx="90" cy="266" r="7" fill="#e57373"/><circle cx="110" cy="272" r="5" fill="#e57373"/><path d="M80 284 H130" stroke="#ef9a9a" stroke-width="3"/>
+    <rect x="170" y="250" width="120" height="30" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="2"/><path d="M180 280 V330 M280 280 V330" stroke="#78909c" stroke-width="5"/><ellipse cx="230" cy="250" rx="46" ry="12" fill="#bbdefb"/>
+    ${person(250, 210, 0.95, "#00897b", "bend")}<g transform="translate(290 290)"><circle cx="12" cy="40" r="20" fill="none" stroke="#455a64" stroke-width="4"/><path d="M0 0 V30 H40" stroke="#455a64" stroke-width="5" fill="none"/></g>
+    <rect x="480" y="180" width="90" height="70" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="3"/><rect x="492" y="192" width="44" height="26" fill="#263238"/><path d="M548 186 l14 20 l-10 4 l12 22" stroke="#e53935" stroke-width="3" fill="none"/><path d="M500 250 V270" stroke="#546e7a" stroke-width="4"/>
+    <path d="M520 270 Q480 340 400 336 T380 300 M520 270 Q560 350 560 340" stroke="#263238" stroke-width="4" fill="none"/>
+    <rect x="610" y="70" width="120" height="96" rx="6" fill="#fff" stroke="#546e7a" stroke-width="2"/><text x="670" y="90" font-size="12" text-anchor="middle" font-weight="700">Agenda del turno</text>${[0, 1, 2, 3, 4].map((k) => `<rect x="620" y="${98 + k * 12}" width="100" height="8" fill="${k < 4 ? "#ef9a9a" : "#e0e0e0"}"/>`).join("")}<text x="670" y="182" font-size="11" text-anchor="middle" fill="#c62828">24 pacientes · sin pausa</text>`,
+};
+
+// ═════════ ErgoPrac S15 · motor
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function hashStr(s) { let h = 2166136261 >>> 0; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(rng, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmtT = (ms) => new Date(ms).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtDur = (ms) => `${Math.floor(ms / 60000)} min ${String(Math.floor(ms % 60000 / 1000)).padStart(2, "0")} s`;
+let S = null;
+const save = () => { try { localStorage.setItem(CONFIG.key, JSON.stringify(S)); } catch (e) { } };
+const load = () => { try { return JSON.parse(localStorage.getItem(CONFIG.key) || "null"); } catch (e) { return null; } };
+const log = (m) => { if (S) { S.log.push({ t: Date.now(), m }); save(); } };
+const rng = (salt) => mulberry32((S.seed ^ hashStr(salt)) >>> 0);
+const C = () => CASES[S.case];
+const EV = () => C().H.filter((h) => h.eval);
+const P = (x) => x.A + x.B + x.C + x.D;
+let AC = null; const beep = (f = 660, d = 0.08, v = 0.08) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02); } catch (e) { } };
+function toast(t, ms = 2800) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (el.style.display = "none"), ms); }
+
+const STAGES = [
+  { id: "teo", ic: "📚", t: "Teoría con preguntas", d: "Seis ideas de ErgoLab semana 15: si fallas, lees por qué y vuelves a intentar.", min: 15 },
+  { id: "esc", ic: "🔍", t: "Conecta · observa el puesto", d: "Encuentra los cinco peligros en la escena de tu caso.", min: 5 },
+  { id: "cla", ic: "🗂️", t: "Relaciona · separa peligro, riesgo y daño", d: "Clasifica cada peligro (OIT), su riesgo, su daño y si es S o SO.", min: 8 },
+  { id: "eva", ic: "🧮", t: "Experimenta · evalúa el riesgo inicial", d: "Puntúa A, B, C, D y S con la evidencia; suma, multiplica y clasifica.", min: 10 },
+  { id: "con", ic: "🛡️", t: "Experimenta · elige controles", d: "Ubica cada medida en la jerarquía y elige el control principal.", min: 8 },
+  { id: "res", ic: "🔁", t: "Experimenta · reevalúa el residual", d: "Vuelve a observar y puntúa de nuevo: el residual no baja solo.", min: 7 },
+  { id: "art", ic: "🗣️", t: "Articula · explica tu decisión", d: "Ventajas y desventajas del IPERC, tu frase final y la reflexión.", min: 7 },
+];
+const done = (id) => !!(S.st[id] && S.st[id].end);
+
+// ───────── encabezado
+function header() {
+  $("#who").textContent = S ? `${S.name} · ${C().t}` : CONFIG.curso;
+  const c = $("#clock"); c.hidden = !S;
+  if (S) { $("#prog").hidden = false; $("#prog i").style.width = `${STAGES.filter((x) => done(x.id)).length / STAGES.length * 100}%`; }
+}
+setInterval(() => { if (!S) return; const el = (S.end || Date.now()) - S.start, left = CONFIG.minutos * 60000 - el; $("#clock").textContent = `${left < 0 ? "+" : "⏱ "}${String(Math.floor(Math.abs(left) / 60000)).padStart(2, "0")}:${String(Math.floor(Math.abs(left) / 1000) % 60).padStart(2, "0")}`; $("#clock").classList.toggle("late", left < 5 * 60000); }, 1000);
+
+// ───────── inicio
+function home() {
+  header(); const sv = load();
+  $("#app").innerHTML = `<div class="card hero"><div class="pill">ErgoPrac · ${esc(CONFIG.curso)}</div><h1>Semana 15 · IPERC</h1><p class="muted">${esc(CONFIG.sesion)}</p>
+    <div class="scene-note">Simulación individual de unos ${CONFIG.minutos} minutos, basada en la teoría de <b>ErgoLab semana 15</b>: <b>observa → separa → controla → reevalúa</b>. Te tocará un puesto de trabajo al azar. Primero suma <b>A + B + C + D</b>; después multiplica por <b>S</b>. Al final descargas tu informe en PDF con tu matriz IPERC.</div>
+    ${sv && sv.start && !sv.end ? `<div class="feedback info" style="display:block"><b>Tienes una práctica en curso</b> · ${esc(sv.name)}<div class="row" style="margin-top:8px"><button class="btn" id="resume">Continuar donde quedé</button><button class="btn ghost" id="discard">Empezar de nuevo</button></div></div>` : ""}
+    <div class="grid2"><label class="field"><span>Nombres y apellidos</span><input id="nm" autocomplete="name"></label><label class="field"><span>Código de estudiante</span><input id="cd"></label></div>
+    <label class="field"><span>Sección o grupo</span><input id="sc" placeholder="Ej. 01"></label>
+    <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="hon" style="width:auto;margin-top:4px"> Declaro que realizaré esta práctica de forma individual y honesta.</label>
+    <div class="row" style="margin-top:14px"><button class="btn big" id="go" disabled>Comenzar →</button><a class="btn ghost" href="ergoprac.html">← ErgoPrac</a></div></div>`;
+  const chk = () => ($("#go").disabled = !($("#nm").value.trim().split(/\s+/).length >= 2 && $("#cd").value.trim().length > 2 && $("#hon").checked));
+  ["#nm", "#cd"].forEach((s) => $(s).addEventListener("input", chk)); $("#hon").onchange = chk;
+  $("#go").onclick = () => {
+    const name = $("#nm").value.trim().replace(/\s+/g, " "), code = $("#cd").value.trim(), seed = hashStr(norm(name) + "|" + norm(code) + "|S15");
+    const keys = Object.keys(CASES);
+    S = { v: 1, name, code, sec: $("#sc").value.trim(), seed, case: keys[seed % keys.length], start: Date.now(), end: null, st: {}, dec: [], log: [], found: [], hints: 0, cla: {}, eva: {}, con: {}, res: {}, art: {}, theory: {} };
+    log(`Inicia la práctica · caso: ${C().t}`); map();
+  };
+  if ($("#resume")) $("#resume").onclick = () => { S = sv; log("Reanuda la práctica"); S.end && STAGES.every((x) => done(x.id)) ? final() : map(); };
+  if ($("#discard")) $("#discard").onclick = () => { try { localStorage.removeItem(CONFIG.key); } catch (e) { } home(); };
+}
+// ───────── ruta
+function map() {
+  header(); window.scrollTo(0, 0); const next = STAGES.find((x) => !done(x.id));
+  $("#app").innerHTML = `<div class="card"><div class="row between"><div><h2 style="margin:0">${C().ic} ${esc(C().t)}</h2><div class="small muted">${esc(C().intro)}</div></div>${next ? "" : `<button class="btn" id="fin">📄 Ver mi informe</button>`}</div>
+    <div class="stations">${STAGES.map((x, i) => `<div class="st ${done(x.id) ? "done" : x === next ? "next" : ""}"><div class="ic">${x.ic}</div><b>${i + 1}. ${esc(x.t)}</b><span class="small muted">${esc(x.d)}</span><span class="small">≈ ${x.min} min${done(x.id) ? ` · ✓ ${fmtDur(S.st[x.id].end - S.st[x.id].start)}` : ""}</span>
+      <button class="btn ${done(x.id) ? "ghost" : ""}" data-s="${x.id}" ${done(x.id) || x === next ? "" : "disabled"}>${done(x.id) ? "Revisar" : "Empezar"}</button></div>`).join("")}</div></div>`;
+  $$("[data-s]").forEach((b) => (b.onclick = () => open(b.dataset.s)));
+  if ($("#fin")) $("#fin").onclick = () => { if (!S.end) { S.end = Date.now(); log("Termina la práctica"); } final(); };
+}
+function open(id) {
+  if (!S.st[id]) { S.st[id] = { start: Date.now(), end: null }; log(`Abre: ${STAGES.find((x) => x.id === id).t}`); }
+  ({ teo: stTeo, esc: stEsc, cla: stCla, eva: stEva, con: stCon, res: stRes, art: stArt })[id]();
+}
+function finish(id) { if (!S.st[id].end) { S.st[id].end = Date.now(); log(`Completa: ${STAGES.find((x) => x.id === id).t}`); } save(); STAGES.every((x) => done(x.id)) ? (S.end = S.end || Date.now(), log("Termina la práctica"), final()) : map(); }
+function shell(id, inner, side = "") {
+  header(); window.scrollTo(0, 0); const st = STAGES.find((x) => x.id === id), i = STAGES.indexOf(st);
+  $("#app").innerHTML = `<div class="row between" style="margin-bottom:10px"><span class="pill">${i + 1} de ${STAGES.length} · ${esc(st.t)}</span><button class="btn ghost sm" id="back">← Ruta</button></div>${side ? `<div class="layout"><aside class="card case">${side}</aside><section>${inner}</section></div>` : inner}`;
+  $("#back").onclick = () => { save(); map(); };
+}
+const caseSide = () => `<h3>${C().ic} ${esc(C().t)}</h3><p class="small">${esc(C().intro)}</p><div class="small"><b>Área:</b> ${esc(C().area)}<br><b>Proceso:</b> ${esc(C().proc)}<br><b>Actividad:</b> ${esc(C().act)}</div><div class="mini">${SVGW(true)}</div>`;
+const SVGW = (mini) => `<svg viewBox="0 0 760 380" width="100%" ${mini ? 'style="border-radius:10px"' : 'id="scene"'} role="img" aria-label="Escena del puesto de trabajo">${SCENES[S.case]()}${mini ? "" : `<g id="hz">${C().H.map((h) => `<rect class="hzr ${S.found.includes(h.id) ? "got" : ""}" data-h="${h.id}" x="${h.z[0]}" y="${h.z[1]}" width="${h.z[2]}" height="${h.z[3]}" rx="10"/>`).join("")}${C().decoys.map(([n, z], k) => `<rect class="hzd" data-d="${k}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}"/>`).join("")}</g>`}</svg>`;
+// decisión que se puede fallar
+function decide(key, label, ok) { let d = S.dec.find((x) => x.k === key); if (!d) { d = { k: key, label, err: 0, ok: false }; S.dec.push(d); } if (!d.ok) ok ? (d.ok = true) : d.err++; log(`${ok ? "✓" : "✗"} ${label}`); save(); beep(ok ? 880 : 180, ok ? 0.08 : 0.16); return ok; }
+const fb = (el, ok, msg, title) => { el.className = "feedback " + (ok === null ? "info" : ok ? "ok" : "bad"); el.innerHTML = `<span class="ft">${title || (ok ? "✓ Correcto" : "✗ Revisa")}</span>${msg}`; };
+
+// ═════════ 1. Teoría
+function stTeo() {
+  const L = LESSONS, i0 = L.findIndex((l) => !(S.theory[l.id] && S.theory[l.id].done));
+  lesson(i0 < 0 ? 0 : i0, i0 < 0);
+}
+function lesson(i, review) {
+  const l = LESSONS[i], th = (S.theory[l.id] = S.theory[l.id] || { q: [], done: false });
+  shell("teo", `<div class="card"><h2>${l.ic} ${esc(l.t)}</h2><div class="lesson">${l.body}</div><hr><div id="qz"></div></div>`,
+    `<h3>Lecciones</h3><ul class="checklist">${LESSONS.map((x, j) => `<li class="${S.theory[x.id] && S.theory[x.id].done ? "ok" : j === i ? "cur" : ""}">${S.theory[x.id] && S.theory[x.id].done ? "✓" : j === i ? "▸" : "·"} ${x.ic} ${esc(x.t)}</li>`).join("")}</ul><p class="small muted">Fuente: ErgoLab · semana 15 y diapositivas de la sesión.</p>`);
+  const qz = $("#qz");
+  const end = () => { th.done = true; save(); const nx = LESSONS.findIndex((x) => !(S.theory[x.id] && S.theory[x.id].done));
+    qz.innerHTML = `<div class="feedback ok" style="display:block"><span class="ft">Lección completa</span>${th.q.filter((x) => x && !x.err).length} de ${l.qs.length} al primer intento.</div><div class="next-row">${i > 0 ? `<button class="btn ghost" id="pv">← Anterior</button>` : ""}<button class="btn" id="nx">${nx < 0 ? "Terminar la teoría ✓" : "Siguiente lección →"}</button></div>`;
+    if ($("#pv")) $("#pv").onclick = () => lesson(i - 1, true); $("#nx").onclick = () => (nx < 0 ? finish("teo") : lesson(nx)); };
+  if (review || th.done) return end();
+  const show = (k) => {
+    if (k >= l.qs.length) return end();
+    const q = l.qs[k]; th.q[k] = th.q[k] || { ok: false, err: 0 };
+    if (q.type === "order") {
+      const r = rng(l.id + k); let pos = 0; const pool = shuffle(r, q.items.map((t, j) => j));
+      const draw = () => { qz.innerHTML = `<div class="small muted">Pregunta ${k + 1} de ${l.qs.length}</div><div class="prompt">${esc(q.q)}</div><div class="chips">${pool.filter((j) => j >= pos).map((j) => `<button class="chip" data-j="${j}">${esc(q.items[j])}</button>`).join("")}</div><ol class="seq">${q.items.map((t, j) => `<li class="${j < pos ? "" : "empty"}">${j < pos ? esc(t) : "…"}</li>`).join("")}</ol><div class="feedback" id="qf"></div><div class="next-row"><button class="btn" id="qn" ${pos === q.items.length ? "" : "hidden"}>Continuar →</button></div>`;
+        $$(".chip", qz).forEach((b) => (b.onclick = () => { const j = +b.dataset.j; if (j === pos) { pos++; beep(700, 0.05); draw(); if (pos === q.items.length) { th.q[k].ok = true; save(); fb($("#qf"), true, "Secuencia correcta."); log(`Teoría · ${l.t} · ordenar: correcto${th.q[k].err ? ` tras ${th.q[k].err} error(es)` : ""}`); } } else { th.q[k].err++; save(); b.classList.add("wrong"); fb($("#qf"), false, `Ese paso no va ahora. ${th.q[k].err >= 2 ? `Pista: sigue «${esc(q.items[pos])}».` : ""}`); log(`Teoría · ${l.t} · ordenar: error`); } }));
+        $("#qn").onclick = () => show(k + 1); };
+      return draw();
+    }
+    const order = shuffle(rng(l.id + "o" + k), q.o.map((_, j) => j));
+    qz.innerHTML = `<div class="small muted">Pregunta ${k + 1} de ${l.qs.length}</div><div class="prompt">${esc(q.q)}</div><div class="opts">${order.map((j) => `<button class="opt" data-j="${j}">${esc(q.o[j][0])}</button>`).join("")}</div><div class="feedback" id="qf"></div><div class="next-row"><button class="btn" id="qn" hidden>Continuar →</button></div>`;
+    $$(".opt", qz).forEach((b) => (b.onclick = () => { const [t, ok, m] = q.o[+b.dataset.j];
+      if (ok) { th.q[k].ok = true; b.classList.add("right"); $$(".opt", qz).forEach((x) => (x.disabled = true)); fb($("#qf"), true, esc(m)); $("#qn").hidden = false; beep(880); log(`Teoría · ${l.t} · P${k + 1}: correcta${th.q[k].err ? ` tras ${th.q[k].err} error(es)` : " al primer intento"}`); }
+      else { th.q[k].err++; b.classList.add("wrong"); b.disabled = true; fb($("#qf"), false, esc(m) + " Vuelve a intentarlo."); beep(180, 0.16); log(`Teoría · ${l.t} · P${k + 1}: «${t.slice(0, 50)}» (incorrecta)`); }
+      save(); }));
+    $("#qn").onclick = () => show(k + 1);
+  };
+  show(th.q.findIndex((x) => !x || !x.ok) < 0 ? th.q.length : th.q.findIndex((x) => !x || !x.ok));
+}
+function theoryScore() { let n = 0, f = 0, e = 0; LESSONS.forEach((l) => { n += l.qs.length; (S.theory[l.id] || { q: [] }).q.forEach((x) => { if (x && x.ok && !x.err) f++; if (x) e += x.err; }); }); return { n, f, e }; }
+
+// ═════════ 2. Escena
+function stEsc() {
+  shell("esc", `<div class="card"><h2>🔍 Observa el puesto antes de calcular</h2><p class="small">Toca en la escena cada condición que <b>puede causar daño</b>. Hay <b>${C().H.length} peligros</b>. Tocar algo que no es un peligro cuenta como error de observación.</p>
+    <div class="scenebox">${SVGW(false)}</div><div class="row between"><span class="counter" id="fc">${S.found.length} / ${C().H.length}</span><button class="btn ghost sm" id="hint">💡 Pista</button></div>
+    <div class="feedback" id="sf"></div><div id="found" class="foundlist"></div><div class="next-row"><button class="btn" id="ok" ${S.found.length === C().H.length ? "" : "hidden"}>Continuar →</button></div></div>`, caseSide());
+  const list = () => ($("#found").innerHTML = C().H.filter((h) => S.found.includes(h.id)).map((h) => `<div class="fcard">⚠️ ${esc(h.n)}</div>`).join(""));
+  list();
+  $("#scene").addEventListener("click", (e) => {
+    const h = e.target.closest(".hzr"), d = e.target.closest(".hzd");
+    if (h) { const id = h.dataset.h; if (S.found.includes(id)) return; S.found.push(id); h.classList.add("got"); beep(880); const H = C().H.find((x) => x.id === id); fb($("#sf"), true, `Peligro identificado: <b>${esc(H.n)}</b>.`, "✓ ¡Encontrado!"); log(`Identifica peligro: ${H.n}`); }
+    else if (d) { decide("esc_obs", "Observación de peligros en la escena", false); fb($("#sf"), false, `«${esc(C().decoys[+d.dataset.d][0])}» no es un peligro para esta tarea. Busca condiciones con potencial de causar lesión o enfermedad.`); }
+    else { S.miss = (S.miss || 0) + 1; fb($("#sf"), null, "Aquí no hay un peligro relevante. Observa la actividad, el puesto, los equipos y el entorno.", "Sigue observando"); }
+    $("#fc").textContent = `${S.found.length} / ${C().H.length}`; list(); save();
+    if (S.found.length === C().H.length) { decide("esc_obs", "Observación de peligros en la escena", true); $("#ok").hidden = false; }
+  });
+  $("#hint").onclick = () => { const h = C().H.find((x) => !S.found.includes(x.id)); if (!h) return; S.hints++; log(`Pide pista (${S.hints})`); const r = $(`.hzr[data-h="${h.id}"]`); r.classList.add("blink"); setTimeout(() => r.classList.remove("blink"), 2500); toast("La zona parpadea. La pista queda registrada en tu bitácora."); save(); };
+  $("#ok").onclick = () => finish("esc");
+}
+
+// ═════════ 3. Clasifica
+function stCla() {
+  const Hs = C().H, all = Object.values(CASES).flatMap((c) => c.H);
+  let k = Hs.findIndex((h) => !(S.cla[h.id] && S.cla[h.id].ok)); if (k < 0) k = 0;
+  const h = Hs[k], r = rng("cla" + h.id);
+  const distract = (f) => shuffle(r, [...new Set(all.map((x) => x[f]).filter((v) => v !== h[f]))]).slice(0, 2);
+  const groups = [
+    ["tipo", "Tipo de peligro (OIT)", shuffle(r, Object.keys(OIT)).map((x) => [x, OIT[x]]), h.tipo],
+    ["riesgo", "Riesgo", shuffle(r, [h.riesgo, ...distract("riesgo")]).map((x) => [x, x]), h.riesgo],
+    ["dano", "Daño posible (no es el peligro)", shuffle(r, [h.dano, ...distract("dano")]).map((x) => [x, x]), h.dano],
+    ["sso", "Columna S / SO del formato del MTPE", [["S", "S · falta de medidas de seguridad"], ["SO", "SO · falta de medidas de salud ocupacional"]], h.sso],
+  ];
+  const st = (S.cla[h.id] = S.cla[h.id] || { sel: {}, ok: false });
+  shell("cla", `<div class="card"><div class="small muted">Peligro ${k + 1} de ${Hs.length}</div><h2>⚠️ ${esc(h.n)}</h2>
+    ${groups.map(([f, lab, opts]) => `<div class="grp" data-f="${f}"><b>${lab}</b><div class="opts row-opts">${opts.map(([v, t]) => `<button class="opt ${st.sel[f] === v ? (v === groups.find((g) => g[0] === f)[3] ? "right" : "wrong") : ""}" data-v="${esc(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}
+    <div class="feedback" id="cf"></div><div class="next-row"><button class="btn" id="ok" ${st.ok ? "" : "hidden"}>${k < Hs.length - 1 ? "Siguiente peligro →" : "Terminar ✓"}</button></div></div>`, caseSide());
+  const hint = { tipo: { loc: "Locativo: condición del lugar (pisos, escaleras, orden).", erg: "Ergonómico: posturas, carga y movimientos.", fis: "Físico: ruido, vibración, temperatura, radiación.", qui: "Químico: polvos, humos, líquidos, plaguicidas.", mec: "Mecánico: filos, objetos, máquinas, vehículos.", ele: "Eléctrico: contacto con la corriente.", bio: "Biológico: fluidos, virus, bacterias.", psi: "Psicosocial: contenido y organización del trabajo.", fq: "Fisicoquímico: incendio y explosión." } };
+  $$(".grp").forEach((g) => $$(".opt", g).forEach((b) => (b.onclick = () => {
+    const f = g.dataset.f, v = b.dataset.v, ans = groups.find((x) => x[0] === f)[3], ok = v === ans; st.sel[f] = v;
+    decide(`cla_${h.id}_${f}`, `Clasifica «${h.n}» · ${groups.find((x) => x[0] === f)[1]}`, ok);
+    $$(".opt", g).forEach((x) => x.classList.remove("right", "wrong")); b.classList.add(ok ? "right" : "wrong");
+    fb($("#cf"), ok, ok ? (f === "tipo" ? hint.tipo[ans] : f === "sso" ? (ans === "S" ? "Seguridad: el daño es un accidente (lesión inmediata)." : "Salud ocupacional: el daño es una enfermedad o deterioro de la salud.") : "Correcto.") : (f === "dano" ? "El daño es la consecuencia en la persona, no la condición peligrosa." : f === "riesgo" ? "El riesgo es el evento o la exposición que podría ocurrir con este peligro." : f === "tipo" ? "Revisa la clasificación de la OIT." : "¿El daño sería un accidente (S) o una enfermedad (SO)?"));
+    if (groups.every(([ff, , , a]) => st.sel[ff] === a)) { st.ok = true; $("#ok").hidden = false; }
+    save();
+  })));
+  $("#ok").onclick = () => { const nx = Hs.findIndex((x) => !(S.cla[x.id] && S.cla[x.id].ok)); nx < 0 ? finish("cla") : stCla(); };
+}
+
+// ═════════ 4 y 6. Evaluación (inicial y residual)
+function scorer(stage, h, evid, truth, store, after) {
+  const st = (store[h.id] = store[h.id] || { v: {}, ok: false, p: "", r: "", lv: "" });
+  return `<div class="evid">📋 <b>Evidencia observada:</b> ${esc(evid)}</div>
+    ${["A", "B", "C", "D", "S"].map((k) => `<div class="grp idx" data-k="${k}"><b>${IDX[k].t}</b> <span class="small muted">${IDX[k].q}</span><div class="opts row-opts">${IDX[k].o.map((t, i) => `<button class="opt ${st.v[k] === i + 1 ? (i + 1 === truth[k] ? "right" : "wrong") : ""}" data-n="${i + 1}"><b>${i + 1}</b> · ${esc(t)}</button>`).join("")}</div>${k === "D" ? `<div class="sumbar" id="sum-${stage}">P = A + B + C + D = <b id="pv">${["A", "B", "C", "D"].every((x) => st.v[x]) ? P(st.v) : "…"}</b></div>` : ""}</div>`).join("")}
+    <div class="calc"><label>P total <input id="pin" inputmode="numeric" value="${esc(st.p)}"></label><span>×</span><label>S <input id="sin" value="${st.v.S || ""}" disabled></label><span>=</span><label>R <input id="rin" inputmode="numeric" value="${esc(st.r)}"></label>
+      <label>Nivel <select id="lin"><option value="">—</option>${LEVELS.map((l) => `<option ${st.lv === l[2] ? "selected" : ""}>${l[2]}</option>`).join("")}</select></label><button class="btn" id="cal">Comprobar el cálculo</button></div>
+    <div class="feedback" id="ef"></div>`;
+}
+function bindScorer(stage, h, truth, store, onOk) {
+  const st = store[h.id];
+  $$(".idx").forEach((g) => $$(".opt", g).forEach((b) => (b.onclick = () => {
+    const k = g.dataset.k, n = +b.dataset.n, ok = n === truth[k]; st.v[k] = n;
+    decide(`${stage}_${h.id}_${k}`, `${stage === "eva" ? "Inicial" : "Residual"} · ${h.n.slice(0, 40)} · ${k}`, ok);
+    $$(".opt", g).forEach((x) => x.classList.remove("right", "wrong")); b.classList.add(ok ? "right" : "wrong");
+    $("#sin").value = st.v.S || ""; if (["A", "B", "C", "D"].every((x) => st.v[x])) $("#pv").textContent = P(st.v);
+    const why = { A: "Cuenta las personas expuestas que menciona la evidencia: 1–3 = 1; 4–12 = 2; más de 12 = 3.", B: "¿Hay procedimiento o control? Ninguno = 3; parcial o insuficiente = 2; suficiente y funciona = 1.", C: "¿Conocen el peligro y lo previenen? No lo conocen = 3; lo conocen, pero no actúan = 2; lo previenen = 1.", D: "Diario = 3; algunas veces al mes = 2; esporádico, anual = 1.", S: "Temporal o reversible = 2; permanente, irreversible o mortal = 3; sin incapacidad = 1. La severidad no cambia por la frecuencia." };
+    fb($("#ef"), ok, ok ? `${k} = ${n}.` : why[k]); save();
+  })));
+  $("#cal").onclick = () => {
+    st.p = $("#pin").value.trim(); st.r = $("#rin").value.trim(); st.lv = $("#lin").value;
+    if (!["A", "B", "C", "D", "S"].every((k) => st.v[k] === truth[k])) return fb($("#ef"), null, "Primero puntúa correctamente los cinco índices con la evidencia.", "Falta puntuar");
+    const p = P(truth), r = p * truth.S, lv = level(r)[2], m = [];
+    if (+st.p !== p) m.push(`P es la <b>suma</b> de los cuatro índices: ${truth.A} + ${truth.B} + ${truth.C} + ${truth.D} = ${p}.`);
+    if (+st.r !== r) m.push(`R = P × S = ${p} × ${truth.S} = ${r}. ${+st.r === p + truth.S ? "Sumaste en lugar de multiplicar." : ""}`);
+    if (st.lv !== lv) m.push(`Con ${r} puntos el nivel es <b>${lv}</b> (${level(r)[0]}–${level(r)[1]}).`);
+    const ok = decide(`${stage}_${h.id}_calc`, `${stage === "eva" ? "Inicial" : "Residual"} · ${h.n.slice(0, 40)} · cálculo y nivel`, !m.length);
+    if (ok) { st.ok = true; fb($("#ef"), true, `P ${p} × S ${truth.S} = <b>R ${r} · ${lv}</b>. ${level(r)[3]}`); onOk(); } else fb($("#ef"), false, m.join(" "));
+    save();
+  };
+}
+function stEva() {
+  const Hs = EV(); let k = Hs.findIndex((h) => !(S.eva[h.id] && S.eva[h.id].ok)); if (k < 0) k = 0; const h = Hs[k];
+  shell("eva", `<div class="card"><div class="small muted">Fila ${k + 1} de ${Hs.length} de tu matriz · riesgo inicial</div><h2>🧮 ${esc(h.n)}</h2>
+    <p class="small"><b>Regla:</b> primero suma A + B + C + D (4–12); después multiplica por S (1–3). Controles existentes: <b>${esc(h.ex)}</b>.</p>${scorer("eva", h, h.ev, h.ini, S.eva)}
+    <div class="next-row"><button class="btn" id="ok" ${S.eva[h.id].ok ? "" : "hidden"}>${k < Hs.length - 1 ? "Siguiente fila →" : "Terminar ✓"}</button></div></div>`, caseSide() + riskTable());
+  bindScorer("eva", h, h.ini, S.eva, () => ($("#ok").hidden = false));
+  $("#ok").onclick = () => { const nx = Hs.findIndex((x) => !(S.eva[x.id] && S.eva[x.id].ok)); nx < 0 ? finish("eva") : stEva(); };
+}
+const riskTable = () => `<div class="small" style="margin-top:10px"><b>Rangos de riesgo</b>${LEVELS.map(([a, b, n, , c]) => `<div class="lvl"><span style="background:${c}">${a === b ? a : a + "–" + b}</span>${n}</div>`).join("")}</div>`;
+
+// ═════════ 5. Controles
+function stCon() {
+  const Hs = EV(); let k = Hs.findIndex((h) => !(S.con[h.id] && S.con[h.id].ok)); if (k < 0) k = 0; const h = Hs[k];
+  const st = (S.con[h.id] = S.con[h.id] || { lv: {}, main: null, ok: false, okLv: false, resp: "" });
+  const ord = shuffle(rng("con" + h.id), h.ctrl.map((_, i) => i)), R0 = P(h.ini) * h.ini.S;
+  shell("con", `<div class="card"><div class="small muted">Fila ${k + 1} de ${Hs.length} · riesgo inicial <b style="color:${level(R0)[4]}">${R0} · ${level(R0)[2]}</b></div><h2>🛡️ ${esc(h.n)}</h2>
+    <p class="small"><b>Paso 1.</b> Ubica cada medida propuesta en la jerarquía de controles.</p>
+    ${ord.map((i) => `<div class="ctrl" data-i="${i}"><span>${esc(h.ctrl[i][0])}</span><select class="clv"><option value="">— Nivel —</option>${HIER.map((x, j) => `<option value="${j}" ${String(st.lv[i]) === String(j) ? "selected" : ""}>${j + 1}. ${x}</option>`).join("")}</select></div>`).join("")}
+    <button class="btn ghost" id="chk1">Comprobar la jerarquía</button><div class="feedback" id="c1"></div>
+    <div id="p2" ${st.okLv ? "" : "hidden"}><p class="small" style="margin-top:14px"><b>Paso 2.</b> ¿Qué medida implementas como <b>control principal</b>? Debe ser eficaz y factible en el puesto.</p>
+    <div class="opts">${ord.map((i) => `<button class="opt ${st.main === i ? (h.ctrl[i][1] <= 2 ? "right" : "wrong") : ""}" data-m="${i}">${esc(h.ctrl[i][0])} <span class="tag">${HIER[h.ctrl[i][1]]}</span></button>`).join("")}</div><div class="feedback" id="c2"></div>
+    <label class="field" style="margin-top:10px"><span><b>Paso 3.</b> Responsable, plazo y cómo verificarás que el control funciona</span><textarea id="resp" rows="3" placeholder="Ej.: Jefa de campo; 15 días; observaré la ruta y volveré a puntuar A, B, C, D y S.">${esc(st.resp)}</textarea></label></div>
+    <div class="next-row"><button class="btn" id="ok" hidden>${k < Hs.length - 1 ? "Siguiente fila →" : "Terminar ✓"}</button></div></div>`, caseSide());
+  $$(".clv").forEach((s) => (s.onchange = () => { st.lv[s.closest(".ctrl").dataset.i] = s.value; save(); }));
+  const ready = () => { $("#ok").hidden = !(st.okLv && st.main != null && h.ctrl[st.main][1] <= 2 && $("#resp").value.trim().length >= 40); };
+  $("#chk1").onclick = () => {
+    const bad = h.ctrl.map((c, i) => (String(st.lv[i]) === String(c[1]) ? null : i)).filter((x) => x !== null);
+    $$(".ctrl").forEach((el) => el.classList.toggle("wrongc", bad.includes(+el.dataset.i)));
+    if (!decide(`con_${h.id}_lv`, `Controles · ${h.n.slice(0, 40)} · jerarquía`, !bad.length)) return fb($("#c1"), false, `Revisa ${bad.length} medida(s) marcada(s). Recuerda: eliminar la fuente; sustituirla; modificarla físicamente (ingeniería); procedimientos, señales, capacitación o pausas (administrativo); y EPP como barrera personal.`);
+    st.okLv = true; fb($("#c1"), true, "Jerarquía correcta."); $("#p2").hidden = false; save(); bindMain(); ready();
+  };
+  const bindMain = () => $$("[data-m]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.m, lvl = h.ctrl[i][1], ok = lvl <= 2; st.main = i;
+    decide(`con_${h.id}_main`, `Controles · ${h.n.slice(0, 40)} · control principal`, ok);
+    $$("[data-m]").forEach((x) => x.classList.remove("right", "wrong")); b.classList.add(ok ? "right" : "wrong");
+    fb($("#c2"), ok, ok ? `Actúa sobre la fuente o el puesto (${HIER[lvl]}). Las medidas administrativas y el EPP pueden complementarlo.` : `Con un riesgo ${level(R0)[2].toLowerCase()}, ${lvl === 4 ? "el EPP no puede ser el control principal: es una barrera complementaria." : "una medida administrativa depende de que las personas la cumplan; prioriza eliminar, sustituir o modificar físicamente el peligro."}`);
+    save(); ready();
+  }));
+  if (st.okLv) bindMain();
+  $("#resp").oninput = () => { st.resp = $("#resp").value; save(); ready(); }; ready();
+  $("#ok").onclick = () => { st.ok = true; log(`Control principal · ${h.n}: ${h.ctrl[st.main][0]} (${HIER[h.ctrl[st.main][1]]})`); save(); const nx = Hs.findIndex((x) => !(S.con[x.id] && S.con[x.id].ok)); nx < 0 ? finish("con") : stCon(); };
+}
+// ═════════ 6. Residual
+function stRes() {
+  const Hs = EV(); let k = Hs.findIndex((h) => !(S.res[h.id] && S.res[h.id].ok)); if (k < 0) k = 0; const h = Hs[k], R0 = P(h.ini) * h.ini.S;
+  shell("res", `<div class="card"><div class="small muted">Fila ${k + 1} de ${Hs.length} · inicial <b style="color:${level(R0)[4]}">${R0} · ${level(R0)[2]}</b></div><h2>🔁 ${esc(h.n)}</h2>
+    <p class="small">Proponer un control no reduce el riesgo automáticamente. Vuelve a observar y puntúa con la <b>nueva evidencia</b>.</p>${scorer("res", h, h.res.t, h.res, S.res)}
+    <div class="next-row"><button class="btn" id="ok" ${S.res[h.id].ok ? "" : "hidden"}>${k < Hs.length - 1 ? "Siguiente fila →" : "Terminar ✓"}</button></div></div>`, caseSide() + riskTable());
+  bindScorer("res", h, h.res, S.res, () => { const R1 = P(h.res) * h.res.S; toast(R1 >= 17 ? `El residual sigue ${level(R1)[2].toLowerCase()}: hacen falta más controles.` : `El riesgo bajó de ${R0} a ${R1}.`, 4000); $("#ok").hidden = false; });
+  $("#ok").onclick = () => { const nx = Hs.findIndex((x) => !(S.res[x.id] && S.res[x.id].ok)); nx < 0 ? finish("res") : stRes(); };
+}
+
+// ═════════ 7. Articula
+function stArt() {
+  const a = S.art, h = EV()[0], R0 = P(h.ini) * h.ini.S, R1 = P(h.res) * h.res.S;
+  const chips = (L, key) => shuffle(rng(key), L.map((x, i) => i)).map((i) => `<button class="chip ${(a[key] || []).includes(i) ? "on" : ""}" data-k="${key}" data-i="${i}">${esc(L[i][0])}</button>`).join("");
+  shell("art", `<div class="card"><h2>🗣️ Actividad 01: ventajas y desventajas del IPERC</h2><p class="small">Marca las afirmaciones que correspondan a cada lista.</p>
+    <h3>Ventajas</h3><div class="chips">${chips(VENT, "v")}</div><h3>Desventajas o limitaciones</h3><div class="chips">${chips(DESV, "d")}</div>
+    <button class="btn ghost" id="chk">Comprobar</button><div class="feedback" id="af"></div>
+    <h2 style="margin-top:18px">Explica tu decisión en una frase</h2><p class="small muted">Modelo de ErgoLab: «El peligro es el suelo húmedo; A 2 + B 3 + C 2 + D 3 = P 10. La lesión temporal vale S 2. El riesgo es 20, importante. Acondicionamos la ruta y reevaluamos para comprobar el control.»</p>
+    <label class="field"><span>Tu frase para «${esc(h.n)}» (inicial ${R0}, residual ${R1})</span><textarea id="fr" rows="3">${esc(a.fr || "")}</textarea></label>
+    <label class="field"><span>¿Qué factores consideraste para decidir si un riesgo era alto, medio o bajo?</span><textarea id="q1" rows="3">${esc(a.q1 || "")}</textarea></label>
+    <label class="field"><span>¿En qué ámbitos de tu vida diaria o de tu práctica como fisioterapeuta aplicarías lo aprendido?</span><textarea id="q2" rows="3">${esc(a.q2 || "")}</textarea></label>
+    <div class="feedback" id="af2"></div><div class="next-row"><button class="btn big" id="ok">Terminar y ver mi informe →</button></div></div>`);
+  $$(".chip").forEach((b) => (b.onclick = () => { const k = b.dataset.k, i = +b.dataset.i; a[k] = a[k] || []; a[k] = a[k].includes(i) ? a[k].filter((x) => x !== i) : a[k].concat(i); b.classList.toggle("on"); save(); }));
+  $("#chk").onclick = () => {
+    const ok = [["v", VENT], ["d", DESV]].every(([k, L]) => L.every(([, c], i) => !!c === (a[k] || []).includes(i)));
+    a.okVD = decide("art_vd", "Ventajas y desventajas del IPERC", ok) || a.okVD;
+    fb($("#af"), ok, ok ? "Correcto: el IPERC prioriza y organiza la prevención, pero depende de la observación y debe complementarse con métodos específicos." : "Revisa: el IPERC no elimina riesgos por sí solo ni reemplaza los controles; y sí depende de la observación y de la experiencia de quien evalúa."); save();
+  };
+  $("#ok").onclick = () => {
+    a.fr = $("#fr").value.trim(); a.q1 = $("#q1").value.trim(); a.q2 = $("#q2").value.trim(); save();
+    const miss = []; if (!a.okVD) miss.push("comprueba la actividad de ventajas y desventajas"); if (a.fr.length < 80 || !/\d/.test(a.fr)) miss.push("escribe tu frase con los números (P, S y R)"); if (a.q1.length < 40 || a.q2.length < 40) miss.push("responde las dos preguntas (mínimo 40 caracteres)");
+    if (miss.length) return fb($("#af2"), false, "Falta: " + miss.join("; ") + ".");
+    log("Completa la articulación"); finish("art");
+  };
+}
+
+// ═════════ final y PDF
+function summary() {
+  const t = theoryScore(), n = S.dec.length, f = S.dec.filter((x) => x.ok && !x.err).length, e = S.dec.reduce((s, x) => s + x.err, 0);
+  const h = hashStr(JSON.stringify([norm(S.name), S.code, S.case, S.start, S.end, n, e])).toString(16).toUpperCase().padStart(8, "0");
+  return { t, n, f, e, code: `ERG15-${h.slice(0, 4)}-${h.slice(4)}`, dur: fmtDur((S.end || Date.now()) - S.start) };
+}
+function final() {
+  header(); window.scrollTo(0, 0); const sm = summary();
+  $("#app").innerHTML = `<div class="card hero" style="text-align:center"><div style="font-size:48px">🦺</div><h1>¡Práctica de IPERC completa!</h1><p class="muted">${esc(S.name)} · ${esc(C().t)}</p>
+    <p><span class="pill ok">Teoría: ${sm.t.f} de ${sm.t.n} al primer intento</span> <span class="pill">Decisiones: ${sm.f} de ${sm.n} al primer intento</span> <span class="pill">Tiempo: ${sm.dur}</span></p>
+    ${matrixHTML()}
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn big" id="pdf">⬇ Descargar mi informe PDF</button><button class="btn ghost" id="map">← Ruta</button></div><p class="small muted">Código de verificación: <b>${sm.code}</b>. Sube el PDF a la tarea del aula virtual.</p><div class="feedback" id="pf"></div>
+    <button class="btn ghost sm" id="reset" style="margin-top:12px">Empezar de nuevo (borra el avance)</button></div>`;
+  $("#map").onclick = map;
+  $("#reset").onclick = () => { if ($("#reset").dataset.c) { try { localStorage.removeItem(CONFIG.key); } catch (e) { } S = null; home(); } else { $("#reset").dataset.c = 1; $("#reset").textContent = "Toca otra vez para confirmar"; } };
+  $("#pdf").onclick = async () => { const fn = `IPERC_S15_${norm(S.name).replace(/[^a-z0-9]+/g, "_")}.pdf`; const r = await saveFile(fn, makePDF(sm)); fb($("#pf"), r !== "declined", r === "declined" ? "Descarga cancelada." : esc(fn), r === "declined" ? "Atención" : "PDF generado"); log("Descarga el informe PDF"); };
+}
+function matrixHTML() {
+  return `<div class="mtx"><table><tr><th>Peligro</th><th>Tipo</th><th>Riesgo</th><th>Daño</th><th>S/SO</th><th>A</th><th>B</th><th>C</th><th>D</th><th>P</th><th>S</th><th>R inicial</th><th>Control principal</th><th>R residual</th></tr>${EV().map((h) => { const r0 = P(h.ini) * h.ini.S, r1 = P(h.res) * h.res.S, c = S.con[h.id]; return `<tr><td>${esc(h.n)}</td><td>${OIT[h.tipo]}</td><td>${esc(h.riesgo)}</td><td>${esc(h.dano)}</td><td>${h.sso}</td>${["A", "B", "C", "D"].map((k) => `<td>${h.ini[k]}</td>`).join("")}<td>${P(h.ini)}</td><td>${h.ini.S}</td><td style="background:${level(r0)[4]};color:#fff">${r0} ${level(r0)[2]}</td><td>${c && c.main != null ? esc(h.ctrl[c.main][0]) + ` (${HIER[h.ctrl[c.main][1]]})` : "—"}</td><td style="background:${level(r1)[4]};color:#fff">${r1} ${level(r1)[2]}</td></tr>`; }).join("")}</table></div>`;
+}
+async function saveFile(name, blob) {
+  if (window.claude && typeof window.claude.use === "function") { try { const d = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 6000))]); if (d) { await d.save({ filename: name, data: blob }); return "saved"; } } catch (e) { if (e && e.code === "declined") return "declined"; } }
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); return "fallback";
+}
+const pdfEnc = (v) => { const w = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151 }; return Array.from(String(v).normalize("NFC").replace(/[✓]/g, "OK").replace(/[✗]/g, "X").replace(/[→]/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/×/g, "x").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, ""), (ch) => { const p = ch.codePointAt(0); return (w[ch] ?? (p <= 255 ? p : 63)).toString(16).padStart(2, "0"); }).join(""); };
+function wrap(v, width, size, bold) {
+  const k = size / 10 * (bold ? 1.06 : 1), gl = (ch) => { const b = ch.normalize("NFD")[0] || ""; if (/[ilIjtf.,:;!'|()\[\]]/.test(b)) return 3.2 * k; if (/[mwMW@%&]/.test(b)) return 8.8 * k; if (/[A-Z]/.test(b)) return 6.9 * k; if (b === " ") return 2.8 * k; return 5.6 * k; };
+  const wOf = (s) => Array.from(s).reduce((t, ch) => t + gl(ch), 0);
+  return String(v ?? "").split(/\r?\n/).flatMap((p) => { const out = []; let line = ""; for (const word of p.split(/\s+/).filter(Boolean)) { const c = line ? line + " " + word : word; if (wOf(c) <= width) { line = c; continue; } if (line) out.push(line); line = word; while (wOf(line) > width) { let cut = line.length - 1; while (cut > 1 && wOf(line.slice(0, cut)) > width) cut--; out.push(line.slice(0, cut)); line = line.slice(cut); } } out.push(line); return out; });
+}
+function makePDF(sm) {
+  const pages = []; let ct, y, PW = 595, PH = 842; const X = 40;
+  const T = (v, x, yy, size = 10, bold = false, col = "0.1 0.12 0.15") => ct.push(`${col} rg BT /F${bold ? 2 : 1} ${size} Tf 1 0 0 1 ${x} ${yy} Tm <${pdfEnc(v)}> Tj ET\n`);
+  const R = (x, yy, w, h, col) => ct.push(`${col} rg ${x} ${yy} ${w} ${h} re f\n`);
+  const L = (x1, y1, x2, y2, col = "0.1 0.12 0.15", w = 0.8) => ct.push(`${col} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S\n`);
+  const page = (land) => { ct = []; ct.land = !!land; pages.push(ct); PW = land ? 842 : 595; PH = land ? 595 : 842; y = PH - 52; };
+  const W = () => PW - 2 * X;
+  const need = (h) => { if (y - h < 56) page(ct.land); };
+  const Pg = (t, o = {}) => { const s = o.size || 10, lh = s * 1.4; for (const ln of wrap(t, W() - (o.ind || 0), s, o.bold)) { need(lh); T(ln, X + (o.ind || 0), y, s, o.bold, o.col); y -= lh; } y -= o.gap ?? 4; };
+  const H = (t) => { need(40); y -= 6; T(t, X, y, 12.5, true, "0.03 0.24 0.3"); y -= 6; L(X, y, X + W(), y, "0.03 0.66 0.68", 1); y -= 14; };
+  const hex = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+  const TB = (cols, head, rows, size = 8.5, fills) => {
+    const lh = size * 1.32, draw = (cells, bold, fill) => { const wr = cells.map((t, i) => wrap(t, cols[i] - 5, size, bold)); const h = Math.max(...wr.map((x) => x.length)) * lh + 5; need(h + 2); let x = X; wr.forEach((ls, i) => { if (fill && fill[i]) R(x, y - h, cols[i], h, fill[i]); ls.forEach((ln, j) => T(ln, x + 2, y - size - j * lh, size, bold, fill && fill[i] ? "1 1 1" : undefined)); x += cols[i]; }); y -= h; };
+    need(lh * 3); L(X, y, X + W(), y, undefined, 1); y -= 2; draw(head, true); L(X, y, X + W(), y, undefined, 0.6); y -= 2; rows.forEach((r, i) => draw(r, false, fills && fills[i])); L(X, y, X + W(), y, undefined, 1); y -= 12;
+  };
+  page(false); const c = C();
+  R(0, 772, 595, 70, "0.027 0.067 0.125"); R(0, 768, 595, 4, "0.027 0.66 0.68");
+  T("ErgoPrac · " + CONFIG.inst, X, 818, 10, true, "1 1 1"); T(CONFIG.curso, X, 802, 9, false, "0.8 0.9 0.95"); T("Informe de práctica · Semana 15 · IPERC", X, 782, 15, true, "1 1 1");
+  y = 746;
+  [["Estudiante", S.name], ["Código / sección", `${S.code}${S.sec ? " · " + S.sec : ""}`], ["Caso", c.t], ["Área · proceso", `${c.area} · ${c.proc}`], ["Actividad", c.act], ["Fecha y tiempo", `${new Date(S.end || Date.now()).toLocaleDateString("es-PE")} · ${sm.dur}`], ["Docente", CONFIG.docente], ["Verificación", sm.code]].forEach(([k, v]) => { const w = wrap(v, 400, 9.5); T(k, X, y, 9.5, true); w.forEach((ln, j) => T(ln, X + 110, y - j * 13, 9.5)); y -= 13 * w.length + 2; });
+  y -= 4; H("1. Resultados");
+  TB([300, 110, 105], ["Componente", "Al primer intento", "Errores corregidos"], [["Teoría con preguntas", `${sm.t.f} de ${sm.t.n}`, String(sm.t.e)], ["Decisiones de la práctica", `${sm.f} de ${sm.n}`, String(sm.e)], ["Observación de peligros", `${S.found.length} de ${c.H.length}`, `${S.hints} pista(s)`]]);
+  H("2. Identificación y clasificación de peligros");
+  TB([150, 70, 120, 140, 35], ["Peligro", "Tipo (OIT)", "Riesgo", "Daño posible", "S/SO"], c.H.map((h) => [h.n, OIT[h.tipo], h.riesgo, h.dano, h.sso]));
+  page(true); H("3. Matriz IPERC (formato sugerido por el MTPE · método A + B + C + D × S)");
+  const rows = EV().map((h) => { const r0 = P(h.ini) * h.ini.S, r1 = P(h.res) * h.res.S, cc = S.con[h.id]; return { cells: [h.n, OIT[h.tipo], h.riesgo, h.dano, h.sso, h.ex, ...["A", "B", "C", "D"].map((k) => String(h.ini[k])), String(P(h.ini)), String(h.ini.S), `${r0} ${level(r0)[2]}`, cc && cc.main != null ? `${h.ctrl[cc.main][0]} (${HIER[h.ctrl[cc.main][1]]})` : "", `${P(h.res)} x ${h.res.S} = ${r1} ${level(r1)[2]}`], fill: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, hex(level(r0)[4]), 0, hex(level(r1)[4])] }; });
+  TB([105, 52, 80, 80, 28, 60, 18, 18, 18, 18, 20, 20, 58, 120, 67], ["Peligro", "Tipo", "Riesgo", "Daño", "S/SO", "Control existente", "A", "B", "C", "D", "P", "S", "R inicial", "Control principal", "R residual"], rows.map((r) => r.cells), 7.6, rows.map((r) => r.fill));
+  Pg("A: personas expuestas · B: procedimientos existentes · C: capacitación · D: exposición al peligro · P = A + B + C + D · R = P x S. Rangos: 4 trivial; 5–8 tolerable; 9–16 moderado; 17–24 importante; 25–36 intolerable.", { size: 8.5, col: "0.36 0.38 0.42" });
+  EV().forEach((h) => { const cc = S.con[h.id] || {}; Pg(`${h.n}: responsable, plazo y verificación — ${cc.resp || "—"}`, { size: 9 }); });
+  page(false); H("4. Articula");
+  Pg("Ventajas marcadas: " + (S.art.v || []).map((i) => VENT[i][0]).join("; ") + ".", { size: 9.5 });
+  Pg("Desventajas marcadas: " + (S.art.d || []).map((i) => DESV[i][0]).join("; ") + ".", { size: 9.5 });
+  Pg("Mi decisión en una frase:", { bold: true, size: 10, gap: 1 }); Pg(S.art.fr || "", { size: 10 });
+  Pg("¿Qué factores consideré para decidir si un riesgo era alto, medio o bajo?", { bold: true, size: 10, gap: 1 }); Pg(S.art.q1 || "", { size: 10 });
+  Pg("¿Dónde aplicaría lo aprendido?", { bold: true, size: 10, gap: 1 }); Pg(S.art.q2 || "", { size: 10 });
+  H("Anexo. Bitácora");
+  TB([330, 90, 95], ["Etapa", "Tiempo", "Estado"], STAGES.map((x) => { const st = S.st[x.id]; return [x.t, st && st.end ? fmtDur(st.end - st.start) : "—", st && st.end ? "Completa" : "Pendiente"]; }));
+  TB([380, 60, 75], ["Decisión", "Errores", "Resultado"], S.dec.map((d) => [d.label, String(d.err), d.ok ? (d.err ? "Corregida" : "Al primer intento") : "Pendiente"]), 8);
+  Pg("Registro de acciones", { bold: true, size: 9.5, gap: 1 }); S.log.forEach((l) => Pg(`${fmtT(l.t)}  ${l.m}`, { size: 7.8, col: "0.36 0.38 0.42", gap: 0 }));
+  y -= 6; Pg("Fuentes: ErgoLab · semana 15 (IPERC); diapositivas de la sesión 15; Ley N.° 29783 y D. S. 005-2012-TR; EsSalud-CEPRIT (2014).", { size: 8, col: "0.36 0.38 0.42" });
+  pages.forEach((pg, i) => { ct = pg; T(`${S.name} · ${sm.code}`, X, 28, 8, false, "0.36 0.38 0.42"); T(`${i + 1}/${pages.length}`, (pg.land ? 842 : 595) - 60, 28, 8, true); });
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] >>`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  pages.forEach((pg, i) => { const s = pg.join(""); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pg.land ? "842 595" : "595 842"}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`); objs.push(`<< /Length ${s.length} >>\nstream\n${s}endstream`); });
+  let pdf = "%PDF-1.4\n"; const off = []; objs.forEach((o, i) => { off.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xr = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+(() => { const s = load(); if (s && s.v === 1 && s.start) { S = s; S.end && STAGES.every((x) => done(x.id)) ? final() : map(); } else home(); })();
+
+</script></body></html>
