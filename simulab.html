@@ -648,24 +648,27 @@ const CONFIG = {
   // Video incrustado junto a la página (mismo directorio). Si no existe, se muestra el mensaje escrito.
   videoFile: "simulab_docente.mp4",
   maxMin: 120,
-  modo: "",  // vacío = el estudiante elige (S12, S13, S14 o integrado). Para fijar una: "S14" o ?modo=S14 en el enlace
+  modo: "",  // vacío = el estudiante elige (S12, S13, S14, S15 o integrado). Para fijar una: "S15" o ?modo=S15 en el enlace
 };
 const MODES = {
   S12: { t: "Semana 12 · Signos vitales", ic: "🩺", d: "Temperatura, pulso radial y carotídeo, frecuencia respiratoria, SpO₂ y el reto con flechas de presión arterial y pulso.", est: "≈ 90 min" },
   S13: { t: "Semana 13 · Administración de medicamentos", ic: "💉", d: "Inyección intramuscular, inhalador sin cámara y con aerocámara, y reto de vías de administración.", est: "≈ 75 min" },
   S14: { t: "Semana 14 · Primeros auxilios", ic: "🩹", d: "Repaso teórico (botiquín, heridas y fracturas), manejo de heridas, control de hemorragias y manejo de fracturas, con informe final.", est: "≈ 75 min" },
+  S15: { t: "Semana 15 · Emergencias y RCP", ic: "❤️‍🩹", d: "Supersesión: repaso teórico, Heimlich en el adulto, desobstrucción en el lactante, RCP con compresiones a ritmo real, ventilaciones y DAE, e intoxicación o anafilaxia, con informe final.", est: "≈ 100 min" },
   MIX: { t: "Itinerario integrado al azar", ic: "🎲", d: "Te tocan 2 estaciones de signos vitales y 2 de medicamentos al azar, más el reto con flechas.", est: "≈ 90 min" },
 };
 const REFLECT = {
   S12: ["¿De qué manera es útil que el fisioterapeuta valore los signos vitales de su paciente?", "¿Es importante valorar los signos vitales antes y después de una actividad física? ¿Por qué?"],
   S13: ["¿Por qué un fisioterapeuta debe conocer los medicamentos que toman o consumen sus pacientes?", "Si tenemos un paciente asmático, ¿podrá realizar actividad física? ¿Qué precauciones tomarías?"],
   S14: ["Si estuviéramos frente a una emergencia en la que un paciente sangra abundantemente, pero verificamos que también tiene una fractura, ¿qué consideras que debemos atender primero? ¿Por qué?", "¿Para qué y en qué casos consideras que será útil aprender primeros auxilios? Explica tu respuesta."],
+  S15: ["¿Cuál es la diferencia entre urgencia y emergencia? ¿Cuál tiene prioridad en la atención y por qué? Explícalo con un caso de la práctica de hoy.", "¿Por qué un fisioterapeuta debe saber realizar la RCP y la maniobra de Heimlich? ¿Cómo aplicarías lo aprendido en tu práctica clínica?"],
   MIX: ["¿Por qué es importante que el fisioterapeuta valore los signos vitales antes y después de la actividad física?", "¿Por qué un fisioterapeuta debe conocer los medicamentos que toman sus pacientes?"],
 };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LSKEY = "simulab_fisio_v1";
+const INF = (m) => m === "S14" || m === "S15";
 const FIXED = (() => { let q = ""; try { q = (new URLSearchParams(location.search).get("modo") || "").toUpperCase(); } catch (e) { } if (q === "TODAS") return null; if (q && MODES[q]) return q; return MODES[CONFIG.modo] ? CONFIG.modo : null; })();
 let S = null, STC = {}, CLEAN = [], KEY = null;
 
@@ -699,6 +702,7 @@ function buildItinerary(mode, rng) {
   if (mode === "S12") return ["temp", "pulse", "resp", "spo2", "game"];
   if (mode === "S13") return ["im", "inh", "inhc", "vias"];
   if (mode === "S14") return ["teoria", "herida", "hemorragia", "fractura"];
+  if (mode === "S15") return ["teo15", "heimlich", "lactante", "rcp", "urgtox"];
   const a = shuffle(rng, POOL.S12).slice(0, 2), b = shuffle(rng, ["im", "inh", "inhc", "vias"]).slice(0, 2);
   return [...a, ...b, "game"];
 }
@@ -748,10 +752,10 @@ function renderHome() {
           <li><b>Lee el caso</b> de cada estación: paciente, indicación e instrumento.</li>
           <li><b>Avanza paso a paso</b>: eliges, tocas la zona anatómica, cuentas, cargas o registras.</li>
           <li>Si te equivocas, recibes <b>retroalimentación</b> y vuelves a intentarlo; queda en tu bitácora.</li>
-          ${FIXED === "S14" ? `<li>En la hemorragia, <b>mantén presionado</b> el botón (o la barra espaciadora) para aplicar presión directa sin soltar.</li>` : `<li>Completa el <b>reto con flechas</b> del teclado (presión arterial y pulso), si tu itinerario lo incluye.</li>`}
-          <li>Responde la <b>reflexión final</b> y <b>descarga tu ${FIXED === "S14" ? "informe" : "constancia"} PDF</b> para subirlo al aula virtual.</li>
+          ${FIXED === "S15" ? `<li>En la RCP, <b>toca el botón o la barra espaciadora al ritmo de 100 a 120 compresiones por minuto</b>; en las ventilaciones, mantén presionado alrededor de 1 segundo.</li>` : FIXED === "S14" ? `<li>En la hemorragia, <b>mantén presionado</b> el botón (o la barra espaciadora) para aplicar presión directa sin soltar.</li>` : `<li>Completa el <b>reto con flechas</b> del teclado (presión arterial y pulso), si tu itinerario lo incluye.</li>`}
+          <li>Responde la <b>reflexión final</b> y <b>descarga tu ${INF(FIXED) ? "informe" : "constancia"} PDF</b> para subirlo al aula virtual.</li>
         </ol>
-        <p class="hint">Duración máxima: ${CONFIG.maxMin} minutos. ${FIXED === "S14" ? "Al final descargarás tu informe en PDF." : "Usa audífonos o activa el sonido para los latidos y ruidos de Korotkoff."}</p>
+        <p class="hint">Duración máxima: ${CONFIG.maxMin} minutos. ${INF(FIXED) ? "Al final descargarás tu informe en PDF. Activa el sonido: escucharás las compresiones y el metrónomo." : "Usa audífonos o activa el sonido para los latidos y ruidos de Korotkoff."}</p>
       </div>
     </div>
   </div>`;
@@ -827,7 +831,7 @@ function renderStation() {
   $("#app").innerHTML = `
   <div class="layout">
     <aside class="card case">
-      <div class="row" style="justify-content:space-between"><span class="pill">${({ S12: "Semana 12", S13: "Semana 13", S14: "Semana 14" })[st.week] || ""}</span><button class="btn ghost" id="back" style="padding:6px 10px;font-size:13px">← Itinerario</button></div>
+      <div class="row" style="justify-content:space-between"><span class="pill">${({ S12: "Semana 12", S13: "Semana 13", S14: "Semana 14", S15: "Semana 15" })[st.week] || ""}</span><button class="btn ghost" id="back" style="padding:6px 10px;font-size:13px">← Itinerario</button></div>
       <h3 style="margin-top:10px">${st.icon} ${esc(st.title)}</h3>
       <div class="patient"><div class="avatar">${p.av}</div><div><b>${esc(p.n)}</b>${p.e ? `<br><span class="small muted">${p.e} años</span>` : ""}<br><span class="small">${esc(p.ctx)}</span></div></div>
       ${st.extra ? `<div class="small">${st.extra}</div>` : ""}
@@ -1235,7 +1239,7 @@ function renderReflect() {
   $("#app").innerHTML = `<div class="card" style="max-width:820px;margin:0 auto"><h1>Reflexión final</h1><p class="muted">Responde con tus palabras (mínimo 40 caracteres cada una). Tus respuestas forman parte de la constancia.</p>
     ${qs.map((q, i) => `<div class="field"><label for="q${i}">${i + 1}. ${q}</label><textarea id="q${i}" rows="4">${esc(S.reflect[i] || "")}</textarea></div>`).join("")}
     <div class="field"><label for="q9">3. ¿Qué paso te costó más y cómo lo mejorarás? (opcional)</label><textarea id="q9" rows="2">${esc(S.reflect[2] || "")}</textarea></div>
-    <div class="row"><button class="btn ghost" id="rb">← Itinerario</button><button class="btn big" id="rf">Generar mi constancia →</button></div><div class="feedback" id="fb"></div></div>`;
+    <div class="row"><button class="btn ghost" id="rb">← Itinerario</button><button class="btn big" id="rf">Generar mi ${INF(S.mode) ? "informe" : "constancia"} →</button></div><div class="feedback" id="fb"></div></div>`;
   $("#rb").onclick = renderItin;
   $("#rf").onclick = () => {
     const a = qs.map((q, i) => $("#q" + i).value.trim()); a.push($("#q9").value.trim());
@@ -1266,16 +1270,16 @@ function renderCert() {
     <p><span class="pill ok">${sm.nFirst} de ${sm.nSteps} pasos al primer intento (${sm.pct} %)</span> <span class="pill">Tiempo total: ${sm.dur}</span></p></div>
     <table class="sum"><thead><tr><th>Estación</th><th>Primer intento</th><th>Errores corregidos</th><th>Tiempo</th></tr></thead><tbody>
     ${sm.rows.map((r) => `<tr><td>${itemIcon(r.id)} ${esc(r.title)}${r.txt ? `<br><span class="small muted">${esc(r.txt)}</span>` : ""}</td><td>${r.first}</td><td>${r.err}</td><td>${r.dur}</td></tr>`).join("")}</tbody></table>
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="pdf">⬇ Descargar ${S.mode === "S14" ? "informe" : "constancia"} PDF</button><button class="btn ghost" id="cb">← Itinerario</button></div>
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="pdf">⬇ Descargar ${INF(S.mode) ? "informe" : "constancia"} PDF</button><button class="btn ghost" id="cb">← Itinerario</button></div>
     <p class="hint" style="text-align:center">Código de verificación: <b>${sm.code}</b>. Sube el PDF a la tarea del aula virtual.</p>
     <div class="feedback" id="fb"></div>
     <details style="margin-top:12px"><summary class="small">Ver mi bitácora (${S.log.length} registros)</summary><div class="log">${S.log.map((l) => `${fmtT(l.t)} · ${esc(l.m)}`).join("<br>")}</div></details></div>`;
   $("#cb").onclick = renderItin;
   $("#pdf").onclick = async () => {
     const b = $("#pdf"); b.disabled = true; b.textContent = "Generando…";
-    try { const bytes = await buildPDF(sm); const fn = `${S.mode === "S14" ? "Informe" : "Constancia"}_SimuLab_${S.mode}_${norm(S.student.name).replace(/[^a-z0-9]+/g, "_")}.pdf`; const r = await saveFile(fn, bytes); if (r === "declined") showFb("info", "Descarga cancelada", "Puedes volver a intentarlo."); else { showFb("ok", "Constancia generada", `Archivo: <b>${esc(fn)}</b>. Súbelo al aula virtual.`); log("Descarga la constancia PDF"); } }
+    try { const bytes = await buildPDF(sm); const fn = `${INF(S.mode) ? "Informe" : "Constancia"}_SimuLab_${S.mode}_${norm(S.student.name).replace(/[^a-z0-9]+/g, "_")}.pdf`; const r = await saveFile(fn, bytes); if (r === "declined") showFb("info", "Descarga cancelada", "Puedes volver a intentarlo."); else { showFb("ok", "Constancia generada", `Archivo: <b>${esc(fn)}</b>. Súbelo al aula virtual.`); log("Descarga la constancia PDF"); } }
     catch (e) { showFb("bad", "No se pudo generar el PDF", esc(e && e.message || e)); }
-    b.disabled = false; b.textContent = `⬇ Descargar ${S.mode === "S14" ? "informe" : "constancia"} PDF`;
+    b.disabled = false; b.textContent = `⬇ Descargar ${INF(S.mode) ? "informe" : "constancia"} PDF`;
   };
 }
 async function saveFile(name, bytes) {
@@ -1323,7 +1327,7 @@ async function buildPDF(sm) {
     y -= h; pg.drawLine({ start: { x: M, y: y + 1 }, end: { x: W - M, y: y + 1 }, thickness: o.bold ? 1.2 : 0.4, color: o.bold ? TEAL : rgb(0.8, 0.84, 0.88) });
   };
   newPage();
-  text(S.mode === "S14" ? "INFORME DE PRÁCTICA SIMULADA" : "CONSTANCIA DE PRÁCTICA SIMULADA", { size: 18, bold: true, color: NAVY }); gap(2);
+  text(INF(S.mode) ? "INFORME DE PRÁCTICA SIMULADA" : "CONSTANCIA DE PRÁCTICA SIMULADA", { size: 18, bold: true, color: NAVY }); gap(2);
   text(MODES[S.mode].t, { size: 12, bold: true, color: TEAL }); gap(6);
   text(`Se deja constancia de que ${S.student.name}, código ${S.student.code}${S.student.sec ? `, sección ${S.student.sec}` : ""}, ${sm.allDone ? "completó" : "realizó parcialmente"} el itinerario de simulación práctica del curso ${CONFIG.curso}, siguiendo los pasos y checklists de las guías de práctica, con retroalimentación inmediata en cada decisión.`, { size: 10.5 }); gap(6);
   const fd = new Date(S.startedAt), ff = new Date(S.finishedAt || Date.now());
@@ -1605,6 +1609,386 @@ TYPES.press = function (s, area, api) {
   KEY = (e) => { if (e.code === "Space") { e.preventDefault(); e.type === "keydown" ? (!e.repeat && down()) : up(); } };
   CLEAN.push(() => clearInterval(iv));
 };
+
+// ═════════════════════════ S15 · Atención de emergencias: asfixia, intoxicaciones, anafilaxia y RCP
+const BLUEFACE = "#9fb7d9";
+Object.assign(SV, {
+  choke(state = "universal") { // adulto de frente con signo universal
+    const face = state === "ok" ? SKIN : BLUEFACE;
+    return `<svg viewBox="0 0 260 260" width="260" role="img" aria-label="Persona atragantada">
+      <circle cx="130" cy="52" r="30" fill="${face}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M118 62 Q130 ${state === "ok" ? 70 : 58} 142 62" stroke="#5a3a2a" stroke-width="3" fill="none"/>${state === "ok" ? "" : `<circle cx="120" cy="46" r="3"/><circle cx="140" cy="46" r="3"/>`}
+      <rect x="120" y="80" width="20" height="14" fill="${face}"/>
+      <path d="M78 98 Q130 86 182 98 L194 250 L66 250 Z" fill="${CLOTH}" stroke="#5f97b6" stroke-width="2"/>
+      ${state === "universal" ? `<path d="M80 104 Q92 92 118 90" stroke="${SKIN}" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M180 104 Q168 92 142 90" stroke="${SKIN}" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <text x="130" y="20" font-size="13" text-anchor="middle" fill="#b3261e" font-weight="700">✋ signo universal de asfixia</text>`
+        : state === "tos" ? `<path d="M80 104 L66 180" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/><path d="M180 104 Q170 80 150 70" stroke="${SKIN}" stroke-width="16" stroke-linecap="round" fill="none"/><text x="196" y="50" font-size="16" fill="#5d6b78">«¡cof, cof!»</text>`
+        : `<path d="M80 104 L66 180" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/><path d="M180 104 L194 180" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/>`}
+    </svg>`;
+  },
+  heimlich(zones = false, push = 0, obj = false) { // víctima de frente, brazos del reanimador rodeando la cintura
+    return `<svg viewBox="0 0 300 300" width="300" role="img" aria-label="Maniobra de Heimlich">
+      <circle cx="150" cy="44" r="28" fill="${obj ? SKIN : BLUEFACE}" stroke="${SKIN_D}" stroke-width="2"/>
+      ${obj ? `<circle cx="196" cy="${30 - push * 4}" r="8" fill="#a0522d"><animate attributeName="cy" values="40;-10" dur=".6s" fill="freeze"/></circle><text x="214" y="30" font-size="12" fill="#1e9e5a" font-weight="700">¡expulsado!</text>` : ""}
+      <rect x="140" y="70" width="20" height="14" fill="${SKIN}"/>
+      <path d="M96 86 Q150 76 204 86 L214 290 L86 290 Z" fill="${CLOTH}" stroke="#5f97b6" stroke-width="2"/>
+      <line x1="150" y1="92" x2="150" y2="150" stroke="#5f97b6" stroke-dasharray="3 3"/><text x="160" y="120" font-size="10" fill="#3d6f8c">esternón</text>
+      <path d="M140 152 L150 162 L160 152" stroke="#3d6f8c" fill="none"/><text x="166" y="160" font-size="10" fill="#3d6f8c">apéndice xifoides</text>
+      <circle cx="150" cy="214" r="4" fill="#3d6f8c"/><text x="160" y="218" font-size="10" fill="#3d6f8c">ombligo</text>
+      <path d="M60 200 Q100 ${186 - push * 6} 140 ${190 - push * 6}" stroke="${SKIN_D}" stroke-width="20" stroke-linecap="round" fill="none" opacity=".9"/>
+      <path d="M240 200 Q200 ${186 - push * 6} 160 ${190 - push * 6}" stroke="${SKIN_D}" stroke-width="20" stroke-linecap="round" fill="none" opacity=".9"/>
+      ${!zones ? `<circle cx="150" cy="${190 - push * 6}" r="15" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>` : ""}
+      ${push ? `<path d="M150 ${238 - push * 6} L150 ${178 - push * 10}" stroke="#e67e22" stroke-width="5" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#e67e22"/></marker></defs>` : ""}
+      ${zones ? `<rect class="hz" data-z="pecho" x="118" y="96" width="64" height="40" rx="10" fill="rgba(7,169,173,.14)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="xifo" x="122" y="142" width="56" height="24" rx="10" fill="rgba(7,169,173,.14)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="sobre" x="122" y="174" width="56" height="34" rx="10" fill="rgba(7,169,173,.14)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="bajo" x="122" y="226" width="56" height="34" rx="10" fill="rgba(7,169,173,.14)" stroke="#07a9ad" stroke-dasharray="4 3"/>` : ""}
+      <text x="150" y="298" font-size="11" text-anchor="middle" fill="#5d6b78">te colocas detrás: aquí ves a la víctima de frente</text></svg>`;
+  },
+  baby(pos = "prono", zones = false, hit = 0) {
+    const arm = `<path d="M20 196 L300 150 L306 176 L26 222 Z" fill="${SKIN_D}" opacity=".85"/><text x="318" y="214" font-size="11" text-anchor="end" fill="#5d6b78">tu antebrazo sobre el muslo</text>`;
+    if (pos === "prono") return `<svg viewBox="0 0 330 240" width="420" role="img" aria-label="Lactante boca abajo sobre el antebrazo">${arm}
+      <ellipse cx="160" cy="146" rx="78" ry="34" fill="#f6d2b5" stroke="${SKIN_D}" stroke-width="2" transform="rotate(-10 160 146)"/>
+      <circle cx="74" cy="178" r="28" fill="${hit >= 5 ? "#f6d2b5" : BLUEFACE}" stroke="${SKIN_D}" stroke-width="2"/><path d="M58 196 Q70 206 86 200" stroke="#5a3a2a" stroke-width="2" fill="none"/>
+      <path d="M200 118 L236 104 M206 136 L246 132" stroke="#f6d2b5" stroke-width="12" stroke-linecap="round"/>
+      <path d="M126 128 Q136 118 146 128 M150 124 Q160 114 170 124" stroke="#d7a582" stroke-width="2" fill="none"/>
+      ${hit ? `<text x="150" y="96" font-size="18" text-anchor="middle">${"✋".repeat(Math.min(hit, 5))}</text>` : ""}
+      ${zones ? `<ellipse class="hz" data-z="interesc" cx="148" cy="130" rx="26" ry="16" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <circle class="hz" data-z="cabeza" cx="74" cy="172" r="22" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <ellipse class="hz" data-z="lumbar" cx="214" cy="140" rx="22" ry="14" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>` : ""}
+      <text x="74" y="228" font-size="11" text-anchor="middle" fill="#5d6b78">cabeza más baja</text></svg>`;
+    return `<svg viewBox="0 0 330 240" width="420" role="img" aria-label="Lactante boca arriba sobre el antebrazo">${arm}
+      <ellipse cx="160" cy="146" rx="78" ry="34" fill="#f6d2b5" stroke="${SKIN_D}" stroke-width="2" transform="rotate(-10 160 146)"/>
+      <circle cx="74" cy="178" r="28" fill="${hit >= 5 ? "#f6d2b5" : BLUEFACE}" stroke="${SKIN_D}" stroke-width="2"/><circle cx="66" cy="170" r="2.5"/><circle cx="82" cy="168" r="2.5"/>
+      <line x1="122" y1="132" x2="170" y2="124" stroke="#c8866a" stroke-dasharray="3 3"/><circle cx="124" cy="132" r="3" fill="#c8866a"/><circle cx="168" cy="124" r="3" fill="#c8866a"/><text x="146" y="112" font-size="10" text-anchor="middle" fill="#9a5a40">línea de los pezones</text>
+      ${hit ? `<text x="150" y="98" font-size="16" text-anchor="middle">${"✌️".repeat(Math.min(hit, 5))}</text>` : ""}
+      ${zones ? `<rect class="hz" data-z="bajo_pezones" x="132" y="132" width="34" height="24" rx="8" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3" transform="rotate(-10 149 144)"/>
+        <rect class="hz" data-z="cuello" x="96" y="150" width="26" height="26" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="abdomen" x="186" y="122" width="40" height="30" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3" transform="rotate(-10 206 137)"/>` : ""}
+    </svg>`;
+  },
+  supine(o = {}) { // adulto en decúbito supino visto desde arriba
+    const c = o.comp || 0, rise = o.rise || 0;
+    return `<svg viewBox="0 0 360 300" width="360" role="img" aria-label="Adulto en decúbito supino">
+      <rect x="0" y="0" width="360" height="300" fill="#eef1f4" rx="12"/>
+      <circle cx="180" cy="${48 - (o.tilt ? 6 : 0)}" r="32" fill="${o.blue === false ? SKIN : BLUEFACE}" stroke="${SKIN_D}" stroke-width="2"/>
+      ${o.tilt ? `<path d="M206 22 Q232 30 226 56" stroke="#e67e22" stroke-width="3" fill="none"/><text x="236" y="30" font-size="11" fill="#b85c00">frente-mentón</text>` : ""}
+      ${o.mask ? `<path d="M156 52 Q180 36 204 52 L198 74 Q180 82 162 74 Z" fill="rgba(180,215,240,.85)" stroke="#4a86c5" stroke-width="2"/><path d="M168 46 L166 70 M192 46 L194 70" stroke="#1f3a5f" stroke-width="2"/><text x="214" y="70" font-size="11" fill="#1f3a5f">C-E</text>` : ""}
+      <rect x="166" y="78" width="28" height="18" fill="${SKIN}"/>
+      <path d="M96 96 Q180 ${86 - rise * 10} 264 96 L${258 - c * 3} 280 L${102 + c * 3} 280 Z" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/>
+      <path d="M100 100 L40 220 M260 100 L320 220" stroke="${SKIN}" stroke-width="26" stroke-linecap="round"/>
+      <line x1="180" y1="100" x2="180" y2="196" stroke="#c8866a" stroke-width="2"/><path d="M170 196 L180 208 L190 196" stroke="#c8866a" fill="none" stroke-width="2"/>
+      <circle cx="140" cy="160" r="4" fill="#c8866a"/><circle cx="220" cy="160" r="4" fill="#c8866a"/>
+      ${c ? `<ellipse cx="180" cy="164" rx="${18 + c * 10}" ry="${10 + c * 6}" fill="rgba(52,73,94,.25)"/><g transform="translate(0 ${c * 6})"><rect x="160" y="148" width="40" height="22" rx="10" fill="${SKIN_D}"/><rect x="164" y="138" width="32" height="22" rx="10" fill="#e2b58f"/></g>` : ""}
+      ${o.pads ? `<rect x="112" y="104" width="44" height="34" rx="6" fill="${o.pads > 0 ? "#fff" : "none"}" stroke="#555" opacity="${o.pads >= 1 ? 1 : 0}"/><rect x="236" y="176" width="34" height="46" rx="6" fill="#fff" stroke="#555" opacity="${o.pads >= 2 ? 1 : 0}"/>` : ""}
+      ${o.zones === "manos" ? `<rect class="hz" data-z="centro" x="160" y="146" width="40" height="34" rx="10" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="alto" x="160" y="102" width="40" height="34" rx="10" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="xifo" x="160" y="200" width="40" height="30" rx="10" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="izq" x="214" y="130" width="40" height="40" rx="10" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>` : ""}
+      ${o.zones === "parches" ? `<rect class="hz" data-z="pad_der" x="110" y="102" width="48" height="38" rx="8" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="pad_izq" x="232" y="172" width="42" height="54" rx="8" fill="rgba(7,169,173,.16)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="pad_centro" x="160" y="140" width="40" height="40" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="pad_abd" x="150" y="230" width="60" height="36" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>` : ""}
+      <text x="16" y="292" font-size="11" fill="#5d6b78">← derecha del paciente</text><text x="344" y="292" font-size="11" text-anchor="end" fill="#5d6b78">izquierda del paciente →</text></svg>`;
+  },
+  standing(zones = false) {
+    return `<svg viewBox="0 0 220 320" width="220" role="img" aria-label="Persona de pie">
+      <circle cx="110" cy="36" r="24" fill="${SKIN}" stroke="${SKIN_D}" stroke-width="2"/><path d="M98 44 Q110 40 122 44" stroke="#5a3a2a" stroke-width="2" fill="none"/>
+      <ellipse cx="96" cy="40" rx="6" ry="4" fill="#e8a0a0" opacity=".8"/><ellipse cx="124" cy="40" rx="6" ry="4" fill="#e8a0a0" opacity=".8"/>
+      <path d="M74 66 Q110 58 146 66 L150 170 L70 170 Z" fill="${CLOTH}" stroke="#5f97b6" stroke-width="2"/>
+      <path d="M74 70 L52 160 M146 70 L168 160" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/>
+      <path d="M78 170 L82 304 L104 304 L108 180 L112 180 L116 304 L138 304 L142 170 Z" fill="#5d7a99" stroke="#41607f" stroke-width="2"/>
+      ${zones ? `<rect class="hz" data-z="muslo" x="114" y="186" width="30" height="56" rx="8" fill="rgba(7,169,173,.18)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="deltoides" x="138" y="66" width="26" height="30" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="abdomen" x="92" y="120" width="36" height="36" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <rect class="hz" data-z="pantorrilla" x="80" y="250" width="26" height="40" rx="8" fill="rgba(7,169,173,.12)" stroke="#07a9ad" stroke-dasharray="4 3"/>
+        <text x="182" y="216" font-size="10" fill="#5d6b78">cara externa</text><text x="182" y="228" font-size="10" fill="#5d6b78">del muslo</text>` : ""}</svg>`;
+  },
+});
+
+// ───── tipos de paso de la semana 15
+TYPES.thrust = function (s, area, api) {
+  let n = 0, cyc = 1, last = 0, waiting = false;
+  const draw = (push = 0, obj = false) => ($("#thf").innerHTML = SV.heimlich(false, push, obj));
+  area.innerHTML = `<div class="fig" id="thf"></div><div class="row" style="justify-content:center"><span class="counter" id="thn">0 / 5</span></div>
+    <button class="tap" id="thb">Compresión rápida hacia adentro y hacia arriba (o ESPACIO)</button><div id="thq"></div><p class="hint">Cada compresión debe ser un empujón rápido y separado, «como si quisieras levantar a la persona».</p>`;
+  draw();
+  const go = () => {
+    if (waiting || $("#next").hidden === false) return; audio(); const now = performance.now();
+    if (n > 0 && now - last > 3000) api.info("Las compresiones deben ser seguidas y rápidas: no hagas pausas largas entre una y otra.");
+    last = now; n++; beep(140, 0.08, 0.2, "triangle"); draw(2); setTimeout(() => !waiting && draw(0), 180); $("#thn").textContent = `${n} / 5`;
+    if (n < 5) return;
+    if (cyc >= s.expelAt) { waiting = true; draw(0, true); beep(900, 0.1); api.ok(`¡El objeto salió en el ciclo ${cyc}! La persona tose y empieza a respirar.`, `${cyc} ciclo(s) de 5 compresiones`); return; }
+    waiting = true;
+    $("#thq").innerHTML = `<div class="feedback info" style="display:block"><span class="ft">Ciclo ${cyc}: el objeto no salió</span>Sigue consciente, cianótico y sin poder hablar. ¿Qué haces?</div>
+      <div class="opts">${shuffle(mulberry32(cyc * 99), [["r", "Verifico y repito otras 5 compresiones abdominales"], ["a", "Le doy agua para que pase el bocado"], ["d", "Intento sacar el objeto con los dedos a ciegas"], ["e", "Espero a que llegue la ambulancia sin hacer nada"]]).map(([k, t]) => `<button class="opt" data-k="${k}">${t}</button>`).join("")}</div>`;
+    $$("#thq .opt").forEach((b) => (b.onclick = () => {
+      if (b.dataset.k === "r") { cyc++; n = 0; waiting = false; $("#thq").innerHTML = ""; $("#thn").textContent = "0 / 5"; api.info(`Bien: ciclo ${cyc}. Repite las 5 compresiones.`); }
+      else { b.classList.add("wrong"); b.disabled = true; api.bad({ a: "No se da nada por boca: puede empeorar la obstrucción.", d: "El barrido a ciegas puede empujar el objeto más adentro. Solo se retira si lo ves.", e: "Mientras siga consciente, continúa las compresiones hasta que salga el objeto o pierda el conocimiento." }[b.dataset.k]); }
+    }));
+  };
+  $("#thb").onclick = go; KEY = (e) => { if (e.code === "Space" && e.type === "keydown" && !e.repeat) { e.preventDefault(); go(); } };
+};
+TYPES.taps = function (s, area, api) {
+  let n = 0;
+  area.innerHTML = `<div class="fig" id="tpf">${s.draw(0)}</div><div class="row" style="justify-content:center"><span class="counter" id="tpn">0 / ${s.n}</span></div><p class="hint" style="text-align:center">Toca la zona correcta ${s.n} veces: cada toque es ${s.what}.</p>`;
+  $("#tpf").addEventListener("click", (e) => {
+    const el = e.target.closest(".hz"); if (!el || n >= s.n || $("#next").hidden === false) return; const z = el.dataset.z;
+    if (z !== s.zone) { el.classList.add("wrong"); return api.bad(s.wrong[z] || "Esa no es la zona correcta."); }
+    n++; audio(); beep(s.snd || 220, 0.06, 0.15, "triangle"); $("#tpn").textContent = `${n} / ${s.n}`;
+    $("#tpf").innerHTML = s.draw(n);
+    if (n >= s.n) api.ok(s.done, `${n} en la zona correcta`);
+  });
+};
+TYPES.cpr = function (s, area, api) {
+  let n = 0, times = [], met = null, lastBeat = 0;
+  area.innerHTML = `<div class="grid2" style="align-items:center"><div class="fig" id="cpf">${SV.supine({ comp: 0 })}</div>
+    <div><div class="counter" id="cpn" style="font-size:44px">0</div><div class="small muted">compresiones de 30</div>
+    <div style="margin:10px 0"><div class="small">Ritmo actual: <b id="cpr">—</b> por minuto (objetivo 100–120)</div><div class="bar"><i id="cpb" style="width:0%"></i></div></div>
+    <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cpm" style="width:auto" ${s.metro ? "checked" : ""}> metrónomo de ayuda (110/min)</label>
+    <button class="tap" id="cpt">Comprime (toca o ESPACIO) y cuenta en voz alta</button>
+    <button class="btn ghost" id="cpz" hidden>↺ Repetir las 30 compresiones</button></div></div>
+    <p class="hint">${s.metro ? "Sigue el metrónomo para aprender el ritmo." : "Ahora intenta mantener el ritmo sin el metrónomo (puedes activarlo si lo necesitas)."} Recuerda: deprimir al menos 5 cm y dejar que el tórax se reexpanda por completo entre compresiones.</p>`;
+  const metro = () => { clearInterval(met); met = null; if ($("#cpm").checked) met = setInterval(() => beep(1250, 0.03, 0.05, "square"), 545); };
+  $("#cpm").onchange = metro; metro(); CLEAN.push(() => clearInterval(met));
+  const reset = () => { n = 0; times = []; $("#cpn").textContent = "0"; $("#cpr").textContent = "—"; $("#cpb").style.width = "0%"; $("#cpt").disabled = false; $("#cpz").hidden = true; };
+  const push = () => {
+    if (n >= 30 || $("#next").hidden === false) return; audio(); const t = performance.now(); times.push(t); n++;
+    thump(); $("#cpf").innerHTML = SV.supine({ comp: 1 }); setTimeout(() => $("#cpf") && ($("#cpf").innerHTML = SV.supine({ comp: 0 })), 140);
+    $("#cpn").textContent = n;
+    if (times.length >= 3) { const ivs = times.slice(-5).map((x, i, a) => (i ? x - a[i - 1] : null)).filter(Boolean), m = ivs.reduce((a, b) => a + b, 0) / ivs.length, r = Math.round(60000 / m);
+      $("#cpr").textContent = r; $("#cpb").style.width = Math.min(100, (r / 160) * 100) + "%"; $("#cpb").style.background = r >= 100 && r <= 120 ? "#1e9e5a" : r < 100 ? "#c98613" : "#d64541"; }
+    if (n === 30) {
+      $("#cpt").disabled = true; const ivs = times.slice(1).map((x, i) => x - times[i]), mean = ivs.reduce((a, b) => a + b, 0) / ivs.length, rate = Math.round(60000 / mean);
+      const inr = ivs.filter((v) => v >= 480 && v <= 630).length / ivs.length, dur = ((times[29] - times[0]) / 1000).toFixed(1);
+      if (rate >= 100 && rate <= 120 && inr >= 0.6) api.ok(`30 compresiones en ${dur} s · ritmo promedio <b>${rate}/min</b> · ${Math.round(inr * 100)} % de compresiones dentro del rango.`, `${rate}/min, ${Math.round(inr * 100)} % en rango`);
+      else { $("#cpz").hidden = false; api.bad(`Ritmo promedio ${rate}/min (${Math.round(inr * 100)} % dentro del rango). ${rate < 100 ? "Muy lento: el cerebro recibe poca sangre. Acelera." : rate > 120 ? "Demasiado rápido: el corazón no alcanza a llenarse y la profundidad disminuye. Ve más despacio." : "Ritmo irregular: mantén una cadencia constante."} Repite las 30.`); }
+    }
+  };
+  $("#cpt").onclick = push; $("#cpz").onclick = reset;
+  KEY = (e) => { if (e.code === "Space" && e.type === "keydown" && !e.repeat) { e.preventDefault(); push(); } };
+};
+TYPES.breath = function (s, area, api) {
+  let good = 0, t0 = 0, held = false, lastUp = 0, raf;
+  const draw = (rise) => ($("#brf").innerHTML = SV.supine({ rise, tilt: !s.bag, mask: s.bag }));
+  area.innerHTML = `<div class="fig" id="brf"></div><div class="row" style="justify-content:center"><span class="counter" id="brn">0 / 2</span></div>
+    <button class="tap" id="brb">${s.bag ? "Mantén presionado: comprime la bolsa" : "Mantén presionado: insufla aire (boca a boca)"} (o mantén ESPACIO)</button>
+    <p class="hint">Cada ventilación dura alrededor de 1 segundo, lo justo para ver que el tórax se eleva. Suelta y deja que el pecho baje antes de la siguiente.</p>`;
+  draw(0);
+  const anim = () => { if (!held) return; const t = (performance.now() - t0) / 1000; draw(Math.min(1.4, t)); raf = requestAnimationFrame(anim); };
+  const down = () => { if (held || $("#next").hidden === false) return; audio();
+    if (good > 0 && performance.now() - lastUp < 900) { return api.bad("Espera a que el tórax baje por completo antes de la segunda ventilación."); }
+    held = true; t0 = performance.now(); raf = requestAnimationFrame(anim); };
+  const up = () => { if (!held) return; held = false; cancelAnimationFrame(raf); lastUp = performance.now(); const t = (lastUp - t0) / 1000; draw(0);
+    if (t < 0.6) return api.bad(`${t.toFixed(1)} s: insuflación muy corta, el tórax casi no se eleva. Insufla alrededor de 1 segundo.`);
+    if (t > 1.6) return api.bad(`${t.toFixed(1)} s: insuflación excesiva. Puedes llevar aire al estómago (distensión gástrica) y provocar vómito. Basta con alrededor de 1 segundo.`);
+    good++; beep(500, 0.12, 0.06); $("#brn").textContent = `${good} / 2`;
+    if (good === 2) api.ok(`Dos ventilaciones eficaces: el tórax se elevó y bajó entre ambas${s.bag ? ", con buen sello de la mascarilla" : ""}.`, "2 ventilaciones de ≈1 s");
+  };
+  const b = $("#brb"); b.style.touchAction = "none"; b.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.addEventListener("pointerdown", (e) => { try { b.setPointerCapture(e.pointerId); } catch (x) { } down(); }); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+  KEY = (e) => { if (e.code === "Space") { e.preventDefault(); e.type === "keydown" ? (!e.repeat && down()) : up(); } };
+  CLEAN.push(() => cancelAnimationFrame(raf));
+};
+TYPES.check10 = function (s, area, api) {
+  let t0 = 0, raf, on = false;
+  area.innerHTML = `<div class="grid2" style="align-items:center"><div class="fig" id="ckf">${SV.supine({})}</div>
+    <div><div class="counter" id="ckt">0,0 s</div><div class="small muted">Observa el tórax y palpa el pulso carotídeo a la vez (máximo 10 s).</div>
+    <button class="btn" id="cks" style="margin-top:10px">▶ Iniciar la comprobación</button>
+    <div class="opts" id="cko" style="margin-top:10px">${s.opts.map(([t], i) => `<button class="opt" data-i="${i}" disabled>${t}</button>`).join("")}</div></div></div>`;
+  const fr = () => { const t = (performance.now() - t0) / 1000; $("#ckt").textContent = `${t.toFixed(1).replace(".", ",")} s`; $("#ckt").style.color = t > 10 ? "#d64541" : "";
+    const gasp = s.gasp && (t % 4.2) < 0.5; $("#ckf").innerHTML = SV.supine({ rise: gasp ? 0.6 : 0 }); if (gasp && (t % 4.2) < 0.05) beep(160, 0.25, 0.05, "sawtooth"); raf = requestAnimationFrame(fr); };
+  $("#cks").onclick = () => { audio(); on = true; t0 = performance.now(); $("#cks").disabled = true; $$("#cko .opt").forEach((b) => (b.disabled = false)); raf = requestAnimationFrame(fr); };
+  CLEAN.push(() => cancelAnimationFrame(raf));
+  $$("#cko .opt").forEach((b) => (b.onclick = () => {
+    const t = (performance.now() - t0) / 1000, [txt, ok, fb] = s.opts[+b.dataset.i];
+    if (t < 5) return api.bad("Demasiado rápido: observa al menos 5 segundos para no confundir una respiración lenta.");
+    if (t > 10) { cancelAnimationFrame(raf); $("#cks").disabled = false; $("#cks").textContent = "↺ Repetir la comprobación"; $$("#cko .opt").forEach((x) => (x.disabled = true)); return api.bad(`Tardaste ${t.toFixed(1)} s. No dediques más de 10 segundos: cada segundo sin compresiones reduce la supervivencia.`); }
+    if (!ok) { b.classList.add("wrong"); b.disabled = true; return api.bad(fb); }
+    cancelAnimationFrame(raf); b.classList.add("right"); $$("#cko .opt").forEach((x) => (x.disabled = true)); api.ok(`${fb} Comprobación en ${t.toFixed(1)} s.`, `${t.toFixed(1)} s`);
+  }));
+};
+
+// ───── casos
+const PA_ASF = [
+  { n: "Jorge Rivas", e: 45, s: "M", av: "👨🏽", ctx: "se atraganta con un trozo de carne en el almuerzo del centro de rehabilitación", partial: false },
+  { n: "Rosa Quispe", e: 67, s: "F", av: "👵🏽", ctx: "se atraganta con un caramelo durante su sesión de fisioterapia y tose con fuerza", partial: true },
+  { n: "Kevin Torres", e: 22, s: "M", av: "🧑🏻", ctx: "se lleva las manos al cuello en la cafetería del instituto mientras comía un pan", partial: false },
+];
+const PA_LAC = [
+  { n: "Mateo", e: "", m: 8, av: "👶🏽", ctx: "8 meses; se atraganta con una pieza pequeña de un juguete mientras su madre espera la sesión de fisioterapia" },
+  { n: "Valentina", e: "", m: 6, av: "👶🏻", ctx: "6 meses; se atraganta con un trozo de fruta que le dio su hermano mayor en la sala de espera" },
+  { n: "Thiago", e: "", m: 10, av: "👶🏾", ctx: "10 meses; se mete a la boca una uva entera y deja de emitir sonidos" },
+];
+const PA_RCP = [
+  { n: "Alberto Huamán", e: 58, s: "M", av: "👨🏽‍🦳", ctx: "se desploma en la sala de fisioterapia al bajar de la bicicleta estática" },
+  { n: "Carmen Soto", e: 63, s: "F", av: "👩🏽‍🦳", ctx: "cae al suelo de forma súbita en el pasillo del centro de rehabilitación" },
+  { n: "Raúl Medina", e: 49, s: "M", av: "👨🏻", ctx: "colapsa en el gimnasio terapéutico durante una prueba de esfuerzo" },
+];
+const PA_URG = [
+  { n: "Lucía Ramos", e: 3, s: "F", av: "👧🏽", ctx: "su madre la encuentra en la sala de espera con un frasco de jarabe anticatarral abierto y a medio vaciar", k: "farmaco" },
+  { n: "Pedro Ayala", e: 72, s: "M", av: "👴🏽", ctx: "bebió por error lejía guardada en una botella de gaseosa; refiere ardor en la boca y la garganta", k: "caustico" },
+  { n: "Ana Gutiérrez", e: 28, s: "F", av: "👩🏻", ctx: "la picó una abeja en el jardín de la clínica; es alérgica y lleva consigo un autoinyector de adrenalina", k: "anafilaxia" },
+];
+
+function stTeo15(rng) {
+  const bank = [
+    { check: "Distingue urgencia de emergencia", type: "choice", prompt: "Un paciente se desploma, no responde y no respira. ¿Es urgencia o emergencia?", opts: [ch("Emergencia: hay riesgo vital inmediato y se atiende primero", 1, "Correcto: la emergencia compromete la vida y tiene prioridad sobre la urgencia."), ch("Urgencia: puede esperar unas horas", 0, "Sin respiración, cada minuto cuenta: es una emergencia."), ch("Ninguna: hay que esperar a que despierte", 0, "No responder ni respirar es la situación más grave.")] },
+    { check: "Identifica la prioridad de atención", type: "choice", prompt: "En la sala hay un paciente con un esguince doloroso de tobillo y otro que se está asfixiando. ¿A quién atiendes primero?", opts: [ch("Al que se asfixia: es una emergencia", 1, "Correcto: primero lo que amenaza la vida (la vía aérea)."), ch("Al del esguince, que llegó antes", 0, "El orden de llegada no define la prioridad en emergencias."), ch("A los dos a la vez", 0, "Prioriza: la asfixia no puede esperar.")] },
+    { check: "Reconoce los signos del síndrome asfíctico", type: "choice", prompt: "¿Qué es la cianosis en el síndrome asfíctico?", opts: [ch("Coloración morada o azulada de piel y mucosas por disminución del oxígeno", 1, "Correcto."), ch("Pequeñas manchas rojas puntiformes en la piel", 0, "Esas son las hemorragias petequiales."), ch("Hinchazón por obstrucción del retorno venoso", 0, "Eso es congestión y edema.")] },
+    { check: "Clasifica las asfixias mecánicas", type: "choice", prompt: "La ahorcadura y la estrangulación pertenecen al grupo de asfixias por…", opts: [ch("Compresión del cuello", 1, "Correcto. Los otros grupos son la sofocación y la sumersión."), ch("Sofocación", 0, "La sofocación es por obstrucción de orificios o vías respiratorias, compresión toracoabdominal o falta de aire respirable."), ch("Sumersión", 0, "La sumersión es por ingreso de líquido en las vías respiratorias.")] },
+    { check: "Identifica la obstrucción de la vía aérea por cuerpo extraño", type: "choice", prompt: "Un atragantamiento con un trozo de comida que ocluye la vía respiratoria es una asfixia por…", opts: [ch("Sofocación (oclusión de las vías respiratorias)", 1, "Correcto: es la indicación de la maniobra de Heimlich."), ch("Sumersión", 0, "No hay ingreso de líquido."), ch("Compresión del cuello", 0, "No hay compresión externa del cuello.")] },
+    { check: "Evalúa una intoxicación", type: "choice", prompt: "Un niño ingirió un jarabe y no se sabe cuánto tomó. ¿Qué dosis consideras?", opts: [ch("La cantidad máxima posible según lo que falta en el frasco", 1, "Correcto: es lo que indica la evaluación de intoxicaciones."), ch("La mínima, para no alarmar", 0, "Subestimar la dosis puede retrasar el tratamiento."), ch("Ninguna: si no tiene síntomas no pasa nada", 0, "Los preescolares suelen estar asintomáticos al inicio.")] },
+    { check: "Reconoce los tóxicos frecuentes en niños", type: "choice", prompt: "Según la teoría, ¿qué grupo se implica con más frecuencia en las intoxicaciones?", opts: [ch("Los fármacos, seguidos de los productos domésticos y el etanol", 1, "Correcto: entre los fármacos destacan antitérmicos, benzodiacepinas, antiinflamatorios, anticatarrales y antihistamínicos."), ch("Las plantas ornamentales", 0, "Son mucho menos frecuentes."), ch("Las picaduras de insectos", 0, "No son la causa principal.")] },
+    { check: "Define el paro cardiaco", type: "choice", prompt: "El paro cardiaco se confirma por…", opts: [ch("Ausencia de pulso central (carotídeo) e inconsciencia", 1, "Correcto: cese de la actividad mecánica del corazón."), ch("Presión arterial alta", 0, "No define el paro."), ch("Respiración rápida con pulso presente", 0, "Si hay pulso no hay paro cardiaco.")] },
+    { check: "Diferencia muerte clínica de muerte biológica", type: "choice", prompt: "¿Qué diferencia la muerte clínica de la biológica?", opts: [ch("La clínica ocurre en los primeros minutos del paro y es reversible; la biológica sigue después (más de 10 min) con daño irreversible", 1, "Correcto: por eso la RCP debe iniciarse de inmediato."), ch("Son lo mismo", 0, "Difieren en tiempo y en reversibilidad."), ch("La biológica es reversible con RCP", 0, "El daño de la muerte biológica es irreversible.")] },
+    { check: "Reconoce los ritmos desfibrilables", type: "choice", prompt: "¿Qué arritmias son completamente reversibles con la desfibrilación?", opts: [ch("Fibrilación ventricular y taquicardia ventricular sin pulso", 1, "Correcto: causan alrededor del 75 % de las muertes súbitas y la desfibrilación es su tratamiento específico."), ch("Asistolia", 0, "La asistolia no es desfibrilable."), ch("Bradicardia sinusal", 0, "No se trata con desfibrilación.")] },
+    { check: "Diferencia soporte vital básico y avanzado", type: "choice", prompt: "¿Qué corresponde al soporte vital AVANZADO?", opts: [ch("Desfibrilador convencional, acceso vascular, intubación, ventilación mecánica, oxígeno y fármacos", 1, "Correcto: es la continuación del soporte vital básico."), ch("Compresiones y ventilación boca a boca", 0, "Eso es soporte vital básico."), ch("Uso del DAE por un testigo", 0, "El DAE forma parte del soporte vital básico.")] },
+    { check: "Actúa ante un envenenamiento por cáusticos", type: "choice", prompt: "Una persona bebió lejía. ¿Qué NO debes hacer?", opts: [ch("Provocarle el vómito", 1, "Correcto: el cáustico volvería a quemar el esófago y la boca."), ch("Llamar al SAMU (106) y guardar el envase", 0, "Eso sí debes hacerlo."), ch("Vigilar su respiración y conciencia", 0, "Eso sí debes hacerlo.")] },
+    { check: "Reconoce el shock anafiláctico", type: "choice", prompt: "¿Qué cuadro sugiere un shock anafiláctico tras una picadura?", opts: [ch("Dificultad para respirar, hinchazón de labios y lengua, ronchas generalizadas y mareo", 1, "Correcto: es una emergencia; se activa el SAMU y se usa la adrenalina indicada."), ch("Dolor e hinchazón leve solo en el sitio de la picadura", 0, "Es una reacción local."), ch("Fiebre después de tres días", 0, "No es el cuadro de la anafilaxia.")] },
+  ];
+  const steps = shuffle(rng, bank).slice(0, 9);
+  steps.push({ check: "Ordena la cadena de supervivencia", type: "order", prompt: "Ordena los eslabones de la cadena de supervivencia del adulto (AHA).", items: ["Reconocimiento y acceso precoz al sistema de emergencias", "RCP precoz, iniciando con compresiones", "Desfibrilación precoz", "Soporte vital avanzado y cuidados integrados posparo"] });
+  return { id: "teo15", title: "Repaso teórico de emergencias", icon: "📚", week: "S15", est: 15, patient: { n: "Repaso teórico", e: "", av: "📚", ctx: "urgencia y emergencia, asfixias, intoxicaciones, anafilaxia y RCP" }, extra: "Conceptos de la teoría de la semana 15.", truth: {}, steps };
+}
+function stHeimlich(rng) {
+  const p = pick(rng, PA_ASF), first = p.n.split(" ")[0], expelAt = 1 + Math.floor(rng() * 2);
+  const steps = [];
+  if (p.partial) {
+    steps.push({ check: "Reconoce la obstrucción parcial", type: "choice", prompt: `${first} tose con fuerza y puede decir «¡me atoré!». ¿Qué haces?`, figure: SV.choke("tos"),
+      opts: [ch("La animo a seguir tosiendo y me quedo a su lado vigilando; no hago compresiones mientras tosa con eficacia", 1, "Correcto: la tos eficaz es el mejor mecanismo para expulsar el objeto."), ch("Le hago la maniobra de Heimlich de inmediato", 0, "Si tose con fuerza, la obstrucción es parcial: las compresiones no están indicadas aún."), ch("Le doy golpes fuertes en la espalda mientras tose", 0, "Puedes desplazar el objeto y empeorar la obstrucción.")] });
+    steps.push({ check: "Reconoce la obstrucción completa", type: "choice", prompt: `De pronto ${first} deja de toser, no puede hablar, se lleva las manos al cuello y sus labios se ponen morados. ¿Qué ocurre?`, figure: SV.choke("universal"),
+      opts: [ch("La obstrucción se volvió completa: hay que actuar ya con compresiones abdominales", 1, "Correcto: signo universal de asfixia, sin tos eficaz ni voz."), ch("Está mejorando porque ya no tose", 0, "Dejar de toser y no hablar es un signo de gravedad."), ch("Es un ataque de ansiedad", 0, "La cianosis y el signo universal indican asfixia.")] });
+  } else steps.push({ check: "Reconoce la obstrucción completa de la vía aérea", type: "choice", prompt: `${first} ${p.ctx}. No puede hablar ni toser y su cara se pone azulada. ¿Qué reconoces?`, figure: SV.choke("universal"),
+    opts: [ch("Obstrucción completa de la vía aérea por cuerpo extraño: signo universal de asfixia", 1, "Correcto: no puede hablar, toser ni respirar."), ch("Obstrucción parcial: hay que esperar a que tosa", 0, "No tose ni habla: la obstrucción es completa."), ch("Un desmayo común", 0, "Está consciente y con signos de asfixia.")] });
+  steps.push(
+    { check: "Pregunta, informa y pide ayuda", type: "choice", prompt: "¿Qué haces antes de la maniobra?",
+      opts: [ch("Le pregunto «¿te estás atragantando?»; si asiente, le digo que lo voy a ayudar y pido a alguien que llame al 116 o al SAMU (106)", 1, "Correcto: obtienes su colaboración y activas la ayuda sin perder tiempo."), ch("Busco primero el número de su familiar", 0, "Lo urgente es desobstruir la vía aérea y activar la ayuda."), ch("Le pido que se acueste en la camilla", 0, "Consciente, la maniobra se hace de pie (o sentado).")] },
+    { check: "Se coloca en posición (pasos 1 a 5 de la guía)", type: "order", prompt: "Ordena cómo te colocas para la maniobra de Heimlich en el adulto.",
+      items: ["Ponerme de pie detrás de la persona", "Colocar un pie ligeramente delante del otro para mantener el equilibrio", "Rodear su cintura con mis brazos e inclinarla ligeramente hacia adelante", "Hacer un puño con una mano y colocarlo ligeramente por encima del ombligo", "Agarrar el puño con la otra mano"] },
+    { check: "Ubica el puño por encima del ombligo", type: "hotspot", prompt: "Toca dónde debe quedar el puño (lado del pulgar contra el abdomen).", svg: SV.heimlich(true),
+      zones: { sobre: { ok: 1, fb: "Correcto: en la línea media, ligeramente por encima del ombligo y lejos del apéndice xifoides." }, xifo: { fb: "Sobre el apéndice xifoides puedes fracturarlo y lesionar el hígado: baja el puño." }, pecho: { fb: "Sobre el esternón no es la maniobra de Heimlich (salvo en embarazadas u obesos)." }, bajo: { fb: "Por debajo del ombligo la presión no llega al diafragma. Sube el puño." } }, after: () => SV.heimlich(false) },
+    { check: "Da 5 compresiones abdominales y repite si es necesario", type: "thrust", prompt: "Da compresiones rápidas <b>hacia adentro y hacia arriba</b>. Después de cada 5, verifica si salió el objeto.", expelAt },
+    { check: "Actúa si la persona pierde el conocimiento", type: "choice", prompt: "Pregunta de seguridad: si en algún momento hubiera perdido el conocimiento, ¿qué harías?",
+      opts: [ch("La bajo con cuidado al suelo, activo la emergencia si nadie lo hizo e inicio RCP (30:2); antes de ventilar miro la boca y retiro el objeto solo si lo veo", 1, "Correcto: las compresiones torácicas también ayudan a desobstruir."), ch("Sigo con compresiones abdominales de pie", 0, "Inconsciente no puede sostenerse: se pasa a RCP."), ch("Hago un barrido a ciegas con los dedos", 0, "El barrido a ciegas puede empujar el objeto.")] },
+    { check: "Adapta la maniobra en situaciones especiales", type: "choice", prompt: "Si la persona fuera una embarazada avanzada o una persona con obesidad, ¿dónde presionarías?",
+      opts: [ch("En el tórax: compresiones torácicas sobre la mitad inferior del esternón", 1, "Correcto: no se comprime el abdomen."), ch("Igual, sobre el ombligo y con más fuerza", 0, "En embarazadas no se comprime el abdomen."), ch("En la espalda baja", 0, "No es una maniobra de desobstrucción.")] },
+    { check: "Da recomendaciones después de la desobstrucción", type: "choice", prompt: `${first} respira y habla. ¿Qué haces?`, figure: SV.choke("ok"),
+      opts: [ch("Lo siento, vigilo su respiración y le recomiendo una evaluación médica: las compresiones pueden causar lesiones internas", 1, "Correcto: toda persona que recibió la maniobra debe ser evaluada."), ch("Le digo que siga almorzando", 0, "Debe ser evaluado antes de volver a comer."), ch("Lo dejo ir solo a casa sin indicaciones", 0, "Puede haber lesiones o restos del objeto.")] },
+  );
+  return { id: "heimlich", title: "Maniobra de Heimlich en el adulto", icon: "🫁", week: "S15", est: 20, patient: p, extra: `<b>Situación:</b> obstrucción de la vía aérea por cuerpo extraño en un adulto consciente (estación 1 de la guía).`, truth: { partial: p.partial, expelAt }, steps };
+}
+function stLactante(rng) {
+  const p = pick(rng, PA_LAC);
+  const wrongB = { cabeza: "Nunca golpees la cabeza o la nuca: apunta los dedos hacia arriba y golpea entre los omóplatos.", lumbar: "En la zona lumbar los golpes no ayudan a expulsar el objeto. Golpea entre los omóplatos." };
+  const wrongC = { cuello: "Demasiado arriba. Coloca dos dedos en el centro del pecho, justo debajo de la línea de los pezones.", abdomen: "En el lactante NO se comprime el abdomen (riesgo de lesión de órganos). Usa el pecho, debajo de la línea de los pezones." };
+  const steps = [
+    { check: "Reconoce la obstrucción completa en el lactante", type: "choice", prompt: `${p.n} (${p.ctx}). No llora, no tose, no emite sonidos y se pone morado. ¿Qué haces?`,
+      opts: [ch("Reconozco una obstrucción completa, pido a alguien que llame al 116 o al SAMU (106) y empiezo de inmediato con golpes en la espalda y compresiones en el pecho", 1, "Correcto: en el lactante se alternan 5 golpes en la espalda y 5 compresiones torácicas."), ch("Hago la maniobra de Heimlich abdominal como en el adulto", 0, "En menores de 1 año no se hacen compresiones abdominales: se dañan el hígado y el bazo."), ch("Lo pongo de cabeza y lo sacudo", 0, "Sacudirlo puede causar lesiones graves.")] },
+    { check: "Coloca al lactante boca abajo en el antebrazo (pasos 1 y 2)", type: "order", prompt: "Ordena cómo colocas al bebé para los golpes en la espalda.",
+      items: ["Sentarme y sostener al bebé boca abajo sobre mi antebrazo", "Apoyar el antebrazo sobre mi muslo", "Tomar al bebé del mentón y la mandíbula para sostenerle la cabeza, sin tapar la boca", "Colocar la cabeza más abajo que el tronco"] },
+    { check: "Elige cómo dar los golpes en la espalda", type: "choice", prompt: "¿Cómo golpeas?",
+      opts: [ch("Con el talón de la mano, suave pero firme, en la mitad de la espalda, con los dedos apuntando hacia arriba para no golpear la cabeza", 1, "Correcto: la gravedad y los golpes ayudan a expulsar el objeto."), ch("Con el puño cerrado y toda mi fuerza", 0, "Es excesivo para un lactante."), ch("Con las yemas de los dedos, muy suave", 0, "No genera la fuerza necesaria para desplazar el objeto.")] },
+    { check: "Da 5 golpes entre los omóplatos (paso 3)", type: "taps", prompt: "Da <b>5 golpes</b> en la espalda tocando la zona correcta.", zone: "interesc", n: 5, what: "un golpe con el talón de la mano", snd: 260, wrong: wrongB,
+      draw: (k) => SV.baby("prono", true, k), done: "Cinco golpes entre los omóplatos. El objeto aún no sale: ahora compresiones en el pecho." },
+    { check: "Gira al bebé boca arriba (pasos 5 y 6)", type: "choice", prompt: "Sigue sin respirar. ¿Cómo lo giras?",
+      opts: [ch("Lo sostengo entre mis dos antebrazos protegiendo la cabeza y lo giro boca arriba sobre el otro antebrazo, apoyado en el muslo, con la cabeza más baja que el tronco", 1, "Correcto: lo giras como un «sándwich», sin soltar la cabeza."), ch("Lo levanto de los pies para girarlo", 0, "Pierdes el control de la cabeza y el cuello."), ch("Lo dejo en la camilla para tener las manos libres", 0, "Pierdes la ventaja de la gravedad y el tiempo.")] },
+    { check: "Da 5 compresiones torácicas con dos dedos (pasos 7 y 8)", type: "taps", prompt: "Da <b>5 compresiones</b> con dos dedos tocando la zona correcta.", zone: "bajo_pezones", n: 5, what: "una compresión con dos dedos", snd: 180, wrong: wrongC,
+      draw: (k) => SV.baby("supino", true, k), done: "Cinco compresiones con dos dedos, justo debajo de la línea de los pezones." },
+    { check: "Comprime a la profundidad correcta", type: "slider", prompt: "¿Cuánto debe bajar el pecho del lactante en cada compresión?", min: 0, max: 7, step: 0.5, target: 4, tol: 0, unit: "cm",
+      draw: (v) => `<svg viewBox="0 0 300 120" width="300"><rect x="20" y="20" width="260" height="70" rx="20" fill="#f6d2b5" stroke="${SKIN_D}"/><rect x="130" y="${2 + v * 6}" width="40" height="24" rx="8" fill="#e2b58f"/><line x1="20" y1="${20 + v * 6}" x2="280" y2="${20 + v * 6}" stroke="#d64541" stroke-dasharray="4 3"/><text x="150" y="112" font-size="12" text-anchor="middle" fill="#5d6b78">${v} cm ≈ ${Math.round(v / 12 * 100)} % del diámetro del tórax</text></svg>`,
+      fbs: { 2: "Muy superficial: no genera presión suficiente.", 6: "Demasiado profundo para un lactante.", 6.5: "Demasiado profundo para un lactante.", 7: "Demasiado profundo para un lactante." } },
+    { check: "Repite y deja que el pecho se eleve entre compresiones", type: "choice", prompt: "El objeto aún no sale y el bebé sigue consciente. ¿Qué haces?",
+      opts: [ch("Repito ciclos de 5 golpes en la espalda y 5 compresiones torácicas, dejando que el pecho se eleve entre compresiones, hasta que salga el objeto o pierda el conocimiento", 1, "Correcto (paso 9 de la guía)."), ch("Le doy agua para que pase", 0, "No se da nada por boca."), ch("Busco el objeto con el dedo a ciegas", 0, "Solo se retira si lo ves.")] },
+    { check: "Pide ayuda médica e inicia RCP si no respira (pasos 10 y 11)", type: "choice", prompt: "Si el bebé dejara de responder y no respirara, aunque veas la vía aérea despejada, ¿qué harías?",
+      opts: [ch("Me aseguro de que se haya llamado al 116 o al SAMU (106) e inicio RCP del lactante sobre una superficie firme", 1, "Correcto: las compresiones de la RCP también ayudan a desplazar el objeto."), ch("Espero a que vuelva a respirar solo", 0, "Sin respiración hay que iniciar RCP."), ch("Sigo con golpes en la espalda indefinidamente", 0, "Inconsciente y sin respirar, corresponde RCP.")] },
+    { check: "Indica evaluación médica tras la desobstrucción", type: "choice", prompt: "¡El objeto salió y el bebé llora! ¿Qué recomiendas a la madre?", figure: SV.baby("supino", false, 5),
+      opts: [ch("Llevarlo a evaluación médica aunque se vea bien, y mantener objetos pequeños y alimentos peligrosos fuera de su alcance", 1, "Correcto: siempre se evalúa tras una obstrucción y se previene la siguiente."), ch("Nada: si llora, está bien", 0, "Puede haber lesiones o restos del objeto."), ch("Darle de comer de inmediato para calmarlo", 0, "Primero debe ser evaluado.")] },
+  ];
+  return { id: "lactante", title: "Maniobra de desobstrucción en el lactante", icon: "👶", week: "S15", est: 20, patient: { ...p, e: "" }, extra: `<b>Situación:</b> lactante consciente con obstrucción completa de la vía aérea (estación 2 de la guía).`, truth: {}, steps };
+}
+function stRCP(rng) {
+  const p = pick(rng, PA_RCP), first = p.n.split(" ")[0], shock = rng() < 0.6;
+  const steps = [
+    { check: "Verifica que la escena sea segura", type: "choice", prompt: `${first} ${p.ctx}. ¿Qué haces primero?`,
+      opts: [ch("Verifico que la escena sea segura para mí y para el paciente (cables, agua, equipos en movimiento)", 1, "Correcto: no te conviertas en otra víctima."), ch("Lo levanto para sentarlo en una silla", 0, "Moverlo sin evaluar puede ser peligroso y retrasa la atención."), ch("Le doy agua con azúcar", 0, "Nunca se da nada por boca a quien no responde.")] },
+    { check: "Se acerca, se arrodilla y evalúa la respuesta", type: "choice", prompt: "Te acercas rápidamente y te arrodillas a la altura de su tórax. ¿Cómo evalúas si responde?",
+      opts: [ch("Toco o sacudo suavemente sus hombros y pregunto en voz alta: «¿Está bien?»", 1, "Correcto: estímulo verbal y táctil a la vez."), ch("Le echo agua en la cara", 0, "No es un método de evaluación."), ch("Le pellizco fuerte el brazo y espero un minuto", 0, "Pierdes tiempo valioso.")] },
+    { check: "Activa la cadena de supervivencia (116 o SAMU 106) y pide el DAE", type: "choice", prompt: "No responde. ¿Qué haces?",
+      opts: [ch("Grito pidiendo ayuda: «¡Tú, llama al 116 o al SAMU 106 y trae el DAE!», señalando a alguien concreto", 1, "Correcto: activas el primer eslabón de la cadena y el desfibrilador llega antes."), ch("Corro a buscar el DAE y lo dejo solo varios minutos sin avisar a nadie", 0, "Primero pide ayuda; si estás solo con un teléfono, llama en altavoz."), ch("Le tomo la presión arterial", 0, "No es momento: primero activar la emergencia.")] },
+    { check: "Comprueba la respiración y el pulso en 10 segundos o menos", type: "check10", gasp: true, prompt: "Comprueba respiración y pulso carotídeo <b>a la vez</b>, en no menos de 5 ni más de 10 segundos.",
+      opts: [["No respira con normalidad (solo jadeos) y no tiene pulso", 1, "Correcto: los jadeos agónicos no son respiración normal; es un paro cardiaco."], ["Respira con normalidad y tiene pulso", 0, "Observa bien: el tórax no se mueve con regularidad; solo hay jadeos ocasionales."], ["Respira, porque de vez en cuando hace un ruido", 0, "Esos ruidos son jadeos agónicos: no es respiración normal."]] },
+    { check: "Coloca al paciente y se posiciona para las compresiones", type: "choice", prompt: "Vas a iniciar compresiones. ¿Cómo preparas al paciente?",
+      opts: [ch("Boca arriba sobre una superficie firme, con el tórax descubierto; me arrodillo a un lado de su tórax", 1, "Correcto: en superficie blanda las compresiones pierden eficacia."), ch("Lo dejo sobre la colchoneta blanda de ejercicios", 0, "La superficie blanda absorbe la compresión."), ch("Lo siento contra la pared", 0, "Las compresiones se hacen en decúbito supino.")] },
+    { check: "Coloca las manos en el centro del pecho (pasos 7 y 8)", type: "hotspot", prompt: "Toca dónde colocas la base de la palma, con una mano encima de la otra.", svg: SV.supine({ zones: "manos" }),
+      zones: { centro: { ok: 1, fb: "Correcto: centro del pecho, mitad inferior del esternón, entre los pezones; brazos rectos y hombros sobre las manos." }, alto: { fb: "Demasiado arriba: la compresión es menos eficaz. Baja a la mitad inferior del esternón." }, xifo: { fb: "Sobre el apéndice xifoides puedes lesionar el hígado. Sube un poco." }, izq: { fb: "No se comprime sobre el corazón a la izquierda: se comprime el esternón en el centro." } } },
+    { check: "Comprime a la profundidad correcta (paso 9)", type: "slider", prompt: "¿Cuánto debe bajar el esternón del adulto en cada compresión?", min: 2, max: 8, step: 0.5, target: 5.5, tol: 0.5, unit: "cm",
+      draw: (v) => `<svg viewBox="0 0 300 120" width="300"><rect x="20" y="20" width="260" height="70" rx="20" fill="${SKIN}" stroke="${SKIN_D}"/><rect x="128" y="${-10 + v * 6}" width="44" height="26" rx="8" fill="#e2b58f"/><line x1="20" y1="${10 + v * 6}" x2="280" y2="${10 + v * 6}" stroke="#d64541" stroke-dasharray="4 3"/><text x="150" y="112" font-size="12" text-anchor="middle" fill="#5d6b78">${v} cm</text></svg>`,
+      fbs: { 2: "Muy superficial: no genera flujo sanguíneo.", 3: "Muy superficial: no genera flujo sanguíneo.", 4: "Aún insuficiente: al menos 5 cm.", 4.5: "Aún insuficiente: al menos 5 cm.", 7: "Más de 6 cm aumenta el riesgo de lesiones.", 7.5: "Más de 6 cm aumenta el riesgo de lesiones.", 8: "Más de 6 cm aumenta el riesgo de lesiones." } },
+    { check: "Realiza 30 compresiones a 100–120 por minuto contando en voz alta (pasos 10 y 11)", type: "cpr", metro: true, prompt: "Primer ciclo: <b>30 compresiones</b> al ritmo de 100 a 120 por minuto. Cuenta en voz alta." },
+    { check: "Abre la vía aérea con la maniobra frente-mentón (pasos 12 y 13)", type: "order", prompt: "Ordena cómo abres la vía aérea y te preparas para ventilar.",
+      items: ["Colocar una mano en la frente y dos dedos debajo de la barbilla", "Inclinar la cabeza hacia atrás y abrir la boca", "Apretar suavemente la nariz para cerrarla", "Sellar mis labios alrededor de su boca (con barrera de protección si la tengo)"], after: () => SV.supine({ tilt: true }) },
+    { check: "Da 2 respiraciones y deja bajar el pecho (pasos 15 a 17)", type: "breath", prompt: "Da <b>2 ventilaciones</b> de alrededor de 1 segundo cada una, viendo cómo se eleva el tórax." },
+    { check: "Repite el ciclo 30:2 (paso 18)", type: "cpr", metro: false, prompt: "Segundo ciclo: <b>30 compresiones</b>, ahora intenta sostener el ritmo sin el metrónomo." },
+    { check: "Prepara la ventilación con bolsa-válvula-mascarilla (pasos 20 a 22)", type: "order", prompt: "Llega un colega con el ambú. Ordena cómo preparas la ventilación con bolsa-mascarilla.",
+      items: ["Mantener al paciente en supino con la cabeza ligeramente extendida (posición de olfateo)", "Elevar el mentón o traccionar la mandíbula con los dedos", "Colocar la mascarilla sobre la boca y la nariz", "Sellar la mascarilla con la técnica C-E"], after: () => SV.supine({ mask: true }) },
+    { check: "Identifica la técnica C-E", type: "choice", prompt: "En la técnica C-E, ¿qué hace cada parte de la mano?",
+      opts: [ch("Pulgar e índice forman una «C» que presiona la mascarilla; los otros tres dedos forman una «E» que eleva la mandíbula", 1, "Correcto: sellas la mascarilla y mantienes la vía aérea abierta."), ch("La «C» eleva la mandíbula y la «E» aprieta la bolsa", 0, "La bolsa la comprime la otra mano (o un segundo reanimador)."), ch("Se presiona la mascarilla con toda la palma, sin elevar la mandíbula", 0, "Sin elevar la mandíbula, la lengua obstruye la vía aérea.")] },
+    { check: "Ventila con la bolsa viendo elevarse el tórax (pasos 23 y 24)", type: "breath", bag: true, prompt: "Comprime la bolsa para dar <b>2 ventilaciones</b> de alrededor de 1 segundo, observando la elevación del tórax." },
+    { check: "Usa el DAE en cuanto llega", type: "order", prompt: "Llega el DAE. Ordena su uso sin interrumpir las compresiones más de lo necesario.",
+      items: ["Encender el DAE y seguir sus instrucciones de voz", "Colocar los parches sobre el pecho desnudo y seco", "Pedir que nadie toque al paciente mientras analiza el ritmo", shock ? "Si recomienda descarga: «¡Fuera todos!» y presionar el botón de descarga" : "Si no recomienda descarga: no se presiona ningún botón", "Reanudar de inmediato las compresiones (30:2)"] },
+    { check: "Coloca los parches del DAE", type: "seq", any: true, prompt: "Toca las <b>dos zonas</b> donde van los parches del DAE.", draw: (k) => SV.supine({ zones: "parches", pads: k }), order: ["pad_der", "pad_izq"],
+      wrongZones: { pad_centro: "Sobre el esternón la corriente no atraviesa bien el corazón.", pad_abd: "En el abdomen la corriente no pasa por el corazón." }, wrong: "Esa no es una posición de los parches.", done: "Correcto: uno debajo de la clavícula derecha y otro en el costado izquierdo, debajo de la axila.", after: () => SV.supine({ pads: 2 }) },
+    { check: "Actúa según el análisis del DAE", type: "choice", prompt: shock ? "El DAE dice: «Descarga recomendada. Apártense del paciente». ¿Qué haces?" : "El DAE dice: «Descarga no recomendada. Inicie RCP». ¿Qué haces?",
+      opts: shock ? [ch("Compruebo que nadie lo toque («¡Fuera todos!»), presiono la descarga y reanudo de inmediato las compresiones", 1, "Correcto: tras la descarga no se busca el pulso; se sigue con RCP durante 2 minutos."), ch("Tomo el pulso un minuto antes de la descarga", 0, "Retrasa la desfibrilación, que es el tratamiento de la FV."), ch("Lo sujeto de la mano para tranquilizarlo durante la descarga", 0, "Recibirías la descarga: nadie debe tocarlo.")]
+        : [ch("Reanudo de inmediato la RCP 30:2 y sigo las indicaciones del DAE, que volverá a analizar cada 2 minutos", 1, "Correcto: un ritmo no desfibrilable (p. ej., asistolia) requiere RCP de alta calidad."), ch("Apago el DAE porque no sirve", 0, "Déjalo conectado: volverá a analizar."), ch("Presiono la descarga de todos modos", 0, "Solo se descarga si el DAE lo indica.")] },
+    { check: "Continúa la RCP hasta que llegue ayuda o responda (paso 19)", type: "choice", prompt: "¿Hasta cuándo continúas?",
+      opts: [ch("Hasta que llegue el equipo de emergencia, la persona empiece a responder o a respirar con normalidad, o yo ya no pueda continuar; si hay otro reanimador, nos turnamos cada 2 minutos", 1, "Correcto: el relevo cada 2 minutos (unos 5 ciclos) mantiene la calidad."), ch("Exactamente 5 ciclos y paro", 0, "Los 5 ciclos marcan el relevo, no el final."), ch("Hasta que me canse un poco", 0, "Si te cansas, pide relevo sin interrumpir.")] },
+    { check: "Coloca en posición lateral de seguridad si recupera la respiración", type: "choice", prompt: `${first} empieza a moverse y a respirar con normalidad, pero no despierta del todo. ¿Qué haces?`, figure: SV.supine({ blue: false }),
+      opts: [ch("Lo coloco en posición lateral de seguridad, vigilo su respiración y estoy listo para reiniciar la RCP mientras llega el equipo", 1, "Correcto: protege la vía aérea y vigilas que no vuelva a pararse."), ch("Lo siento y le doy agua", 0, "No está del todo consciente: riesgo de aspiración."), ch("Me voy a registrar el evento", 0, "No lo dejes solo: puede volver a pararse.")] },
+  ];
+  return { id: "rcp", title: "Reanimación cardiopulmonar del adulto", icon: "❤️‍🩹", week: "S15", est: 30, patient: p, extra: `<b>Situación:</b> paro cardiorrespiratorio presenciado en el servicio de fisioterapia (estación 3 de la guía). El DAE ${shock ? "detectará un ritmo desfibrilable" : "analizará el ritmo"}.`, truth: { shock }, steps };
+}
+function stUrgTox(rng) {
+  const p = pick(rng, PA_URG), first = p.n.split(" ")[0], k = p.k;
+  const steps = [
+    { check: "Valora la escena y se protege", type: "choice", prompt: `${first}: ${p.ctx}. ¿Qué haces primero?`,
+      opts: [ch(k === "anafilaxia" ? "Verifico que no haya más abejas cerca y me acerco con calma" : "Verifico la escena, alejo el producto de otras personas y uso guantes si hay restos del tóxico", 1, "Correcto: seguridad para ti, el paciente y los demás."), ch("Pruebo el producto para saber qué es", 0, "Nunca: podrías intoxicarte."), ch("Lo llevo corriendo a la calle a tomar aire", 0, "Movilizarlo sin evaluar no ayuda.")] },
+    { check: "Evalúa la conciencia y la respiración", type: "choice", prompt: "¿Qué evalúas a continuación?",
+      opts: [ch("Si responde y si respira con normalidad; si no respira, inicio RCP y activo la emergencia", 1, "Correcto: lo vital primero."), ch("Le pregunto por su seguro médico", 0, "No es prioritario."), ch("Le tomo la temperatura", 0, "No es lo primero en una emergencia.")] },
+  ];
+  if (k === "anafilaxia") steps.push(
+    { check: "Reconoce los signos de anafilaxia", type: "pick", prompt: `${first} dice que le pica todo el cuerpo y le cuesta respirar. Selecciona los signos que indican un shock anafiláctico.`,
+      items: [["", "Dificultad para respirar o silbidos al respirar", 1], ["", "Hinchazón de labios, lengua o párpados", 1], ["", "Ronchas (urticaria) generalizadas", 1], ["", "Mareo, palidez o desmayo (presión baja)", 1], ["", "Voz ronca o dificultad para tragar", 1], ["", "Dolor de rodilla crónico", 0], ["", "Fiebre de tres días", 0]],
+      okMsg: "Correcto: compromiso respiratorio y circulatorio tras la exposición a un alérgeno. Es una emergencia.", extraMsg: "no es un signo de anafilaxia" },
+    { check: "Activa la emergencia", type: "choice", prompt: "¿Qué haces ahora?",
+      opts: [ch("Pido que llamen al SAMU (106) o al 116 diciendo «shock anafiláctico» y la ayudo a usar su autoinyector sin demora", 1, "Correcto: la adrenalina es el tratamiento de primera línea y no debe retrasarse."), ch("Le doy un antihistamínico y espero 30 minutos", 0, "El antihistamínico no trata el shock: la adrenalina sí."), ch("Le aplico hielo y la mando a casa", 0, "Es una emergencia que puede ser mortal.")] },
+    { check: "Ubica el sitio del autoinyector", type: "hotspot", prompt: "Toca dónde se aplica el autoinyector de adrenalina.", svg: SV.standing(true),
+      zones: { muslo: { ok: 1, fb: "Correcto: cara anterolateral (externa) del muslo; puede aplicarse sobre la ropa." }, deltoides: { fb: "El autoinyector se aplica en el muslo, donde la absorción es más rápida." }, abdomen: { fb: "No se aplica en el abdomen." }, pantorrilla: { fb: "No: es la cara externa del muslo." } } },
+    { check: "Usa el autoinyector", type: "order", prompt: "Ordena el uso del autoinyector (sigue siempre las instrucciones del dispositivo).",
+      items: ["Sujetar el autoinyector con la mano, sin poner el dedo en la punta", "Retirar el seguro", "Apoyar la punta en la cara externa del muslo, en ángulo recto, y presionar con firmeza hasta oír el clic", "Mantenerlo presionado el tiempo que indica el dispositivo y retirarlo", "Anotar la hora de la aplicación para informar al SAMU"] },
+    { check: "Coloca a la paciente en la posición adecuada", type: "choice", prompt: "¿En qué posición la colocas?",
+      opts: [ch("Acostada con las piernas elevadas; si le cuesta respirar, semisentada. Nunca la pongo de pie ni la hago caminar", 1, "Correcto: ponerla de pie puede hacer caer más la presión arterial."), ch("De pie para que respire mejor", 0, "De pie puede desmayarse y empeorar el shock."), ch("Boca abajo", 0, "Dificulta la respiración y la vigilancia.")] },
+    { check: "Vigila y considera la segunda dosis", type: "choice", prompt: "Pasan unos minutos y no mejora. ¿Qué haces?",
+      opts: [ch("Si tiene un segundo autoinyector, se aplica a los 5–15 minutos según su indicación; sigo vigilando la respiración y, si deja de respirar, inicio RCP", 1, "Correcto: la reacción puede requerir una segunda dosis y empeorar en minutos."), ch("Le doy algo de comer para que se reanime", 0, "No se da nada por boca."), ch("Me retiro porque ya aplicamos la adrenalina", 0, "Debe ser trasladada y vigilada aunque mejore.")] },
+  );
+  else steps.push(
+    { check: "Recoge la información de la evaluación de la intoxicación", type: "pick", prompt: "Selecciona los datos que debes averiguar (diapositiva «Intoxicaciones – evaluación»).",
+      items: [["", "¿Qué producto es y si realmente es tóxico? (guardar el envase)", 1], ["", "Dosis o cantidad (la máxima posible si no se sabe)", 1], ["", "Tiempo transcurrido desde la exposición", 1], ["", "Síntomas actuales", 1], ["", "Medicinas que hay en casa, si se desconoce el tóxico", 1], ["", "Tratamiento realizado hasta el momento", 1], ["", "Antecedentes personales y tratamientos actuales", 1], ["", "Color favorito del paciente", 0], ["", "Marca del celular de la familia", 0]],
+      okMsg: "Correcto: estos datos orientan al equipo de salud.", extraMsg: "no aporta a la evaluación" },
+    { check: "Activa la emergencia y conserva el envase", type: "choice", prompt: "¿Qué haces con la información?",
+      opts: [ch("Llamo al SAMU (106) o al 116, informo el producto, la cantidad, la hora y los síntomas, y envío el envase con el paciente", 1, "Correcto: el envase permite identificar el tóxico y su antídoto."), ch("Busco un remedio casero en internet", 0, "Pierdes tiempo y puedes empeorarlo."), ch("Boto el envase para que nadie más lo tome", 0, "El envase es información clave: guárdalo.")] },
+    { check: "Evita las medidas contraindicadas", type: "choice", prompt: k === "caustico" ? "Un familiar quiere que vomite la lejía. ¿Qué respondes?" : "Un familiar quiere provocarle el vómito y darle leche. ¿Qué respondes?",
+      opts: [ch(k === "caustico" ? "No: el cáustico quemaría de nuevo el esófago. No se provoca el vómito ni se dan leche, aceite o bicarbonato; solo lo indicado por el personal de salud" : "No: no se provoca el vómito ni se da leche, aceite o sal; el carbón activado solo lo decide y administra el personal de salud", 1, "Correcto."), ch("Sí, mientras más rápido vomite, mejor", 0, "Provocar el vómito puede causar aspiración y nuevas lesiones."), ch("Le doy aceite para neutralizar", 0, "No hay que neutralizar en casa: puede empeorar las lesiones.")] },
+    { check: "Coloca en posición lateral de seguridad si se deprime la conciencia", type: "choice", prompt: `Mientras llega la ambulancia, ${first} se pone somnoliento y vomita, pero respira. ¿Qué haces?`,
+      opts: [ch("Lo coloco en posición lateral de seguridad para evitar la aspiración, vigilo la respiración y estoy listo para iniciar RCP", 1, "Correcto: protege la vía aérea."), ch("Lo siento derecho y le doy agua", 0, "Con la conciencia disminuida puede aspirar."), ch("Lo dejo boca arriba para observarlo mejor", 0, "Boca arriba puede aspirar el vómito.")] },
+  );
+  steps.push({ check: "Entrega la información al equipo de emergencia", type: "choice", prompt: "Llega el SAMU. ¿Qué les informas?",
+    opts: [ch(k === "anafilaxia" ? "Qué la picó, la hora, los signos, la hora de la adrenalina y cómo evolucionó" : "Qué producto, cuánto, a qué hora, los síntomas, lo que se hizo y el envase", 1, "Correcto: la información ordenada ahorra tiempo al equipo."), ch("Solo su nombre", 0, "Es información insuficiente."), ch("Nada: ellos se encargan", 0, "Tu información es clave para el tratamiento.")] });
+  return { id: "urgtox", title: k === "anafilaxia" ? "Shock anafiláctico" : "Intoxicación y envenenamiento", icon: k === "anafilaxia" ? "🐝" : "☠️", week: "S15", est: 15, patient: p, extra: `<b>Situación:</b> atención de emergencia en el servicio, mientras llega el equipo de salud.`, truth: { k }, steps };
+}
+Object.assign(BUILD, { teo15: stTeo15, heimlich: stHeimlich, lactante: stLactante, rcp: stRCP, urgtox: stUrgTox });
+POOL.S15 = ["teo15", "heimlich", "lactante", "rcp", "urgtox"];
 
 // ───────── teclado global
 ["keydown", "keyup"].forEach((t) => document.addEventListener(t, (e) => {
